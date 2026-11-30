@@ -98,7 +98,7 @@ public class AuditLogUtilTest {
 
 	/** No UserDetailsService bean in this context: a login id must be masked, not throw. */
 	@Test
-	public void should_maskLoginId_when_userDetailsServiceIsAbsent() {
+	public void saveAuditDetailsMasksLoginIdWithoutUserDetailsServiceTest() {
 		auditRequestDto.setSessionUserId("resident@example.com");
 		auditRequestDto.setSessionUserName("resident@example.com");
 		Mockito.doReturn(true).when(auditLogUtilSpy).callAuditManager(Mockito.any());
