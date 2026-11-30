@@ -527,6 +527,48 @@ public class DocumentServiceUtilTest {
 	}
 
 	@Test
+	public void pdfTrailerHasEncryptDetectsHashEscapedEncryptName() {
+		byte[] pdf = "%PDF-1.4\ntrailer\n<</Size 1 /Encr#79pt 2 0 R>>\nstartxref\n9\n%%EOF"
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertTrue(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptIgnoresLongerNameThanEncrypt() {
+		byte[] pdf = "%PDF-1.4\ntrailer\n<</Size 1 /Encryption 2 0 R>>\nstartxref\n9\n%%EOF"
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertFalse(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptWhenIdLiteralContainsDictEndBeforeEncrypt() {
+		byte[] pdf = ("%PDF-1.4\ntrailer\n<< /Size 6 /Root 1 0 R /ID [(>>0123456789abcd)(0123456789abcdef)] /Encrypt 3 0 R >>\nstartxref\n9\n%%EOF")
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertTrue(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptWhenEncryptPrecedesIdLiteralWithDictEnd() {
+		byte[] pdf = ("%PDF-1.4\ntrailer\n<< /Size 6 /Encrypt 3 0 R /ID [(>>0123456789abcd)(0123456789abcdef)] >>\nstartxref\n9\n%%EOF")
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertTrue(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptWhenIdHexStringThenEncrypt() {
+		byte[] pdf = ("%PDF-1.4\ntrailer\n<< /Size 6 /Root 1 0 R /ID <>> /Encrypt 3 0 R >>\nstartxref\n9\n%%EOF")
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertTrue(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptWhenIdHasEscapedParenThenEncrypt() {
+		byte[] pdf = ("%PDF-1.4\ntrailer\n<< /Size 6 /Root 1 0 R /ID [(\\)>>0123)] /Encrypt 3 0 R >>\nstartxref\n9\n%%EOF")
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertTrue(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+	}
+
+	@Test
 	public void pdfTrailerHasEncryptIgnoresEncryptInPageContent() {
 		StringBuilder pdf = new StringBuilder();
 		pdf.append("%PDF-1.4\n");

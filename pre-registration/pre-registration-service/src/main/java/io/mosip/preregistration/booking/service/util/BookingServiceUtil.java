@@ -800,7 +800,8 @@ public class BookingServiceUtil {
 		String userId = authUserDetails().getUserId();
 		MainResponseDTO<String> response = commonServiceUtil.updatePreRegistrationStatus(preRegistrationId, status,
 				userId);
-		if (response != null && (response.getErrors() == null || response.getErrors().isEmpty())) {
+		if (response != null && (response.getErrors() == null || response.getErrors().isEmpty())
+				&& "STATUS_UPDATED_SUCESSFULLY".equals(response.getResponse())) {
 			return response;
 		}
 		String message = ErrorMessages.DEMOGRAPHIC_STATUS_UPDATION_FAILED.getMessage();

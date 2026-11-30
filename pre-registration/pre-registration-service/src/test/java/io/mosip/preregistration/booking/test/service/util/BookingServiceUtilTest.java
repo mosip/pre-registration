@@ -582,6 +582,19 @@ public class BookingServiceUtilTest {
 	}
 
 	@Test
+	public void updateDemographicStatusThrowsWhenUpdateIsNotConfirmed() {
+		MainResponseDTO<String> unconfirmed = new MainResponseDTO<>();
+		Mockito.when(commonServiceUtil.updatePreRegistrationStatus(Mockito.anyString(), Mockito.anyString(),
+				Mockito.anyString())).thenReturn(unconfirmed);
+		try {
+			serviceUtil.updateDemographicStatus("23587986034785", StatusCodes.BOOKED.getCode());
+			org.junit.Assert.fail("expected DemographicStatusUpdationException");
+		} catch (DemographicStatusUpdationException ex) {
+			assertEquals(ErrorCodes.PRG_BOOK_RCI_011.getCode(), ex.getErrorCode());
+		}
+	}
+
+	@Test
 	public void getDemographicStatusForCancelAlreadyCancelledThrows017() {
 		MainResponseDTO<String> status = new MainResponseDTO<>();
 		status.setResponse(StatusCodes.CANCELLED.getCode());
