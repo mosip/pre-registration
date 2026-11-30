@@ -78,6 +78,8 @@ public class CommonServiceUtilTest {
 		ReflectionTestUtils.setField(commonServiceUtil, "utcDateTimePattern", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
 		ReflectionTestUtils.setField(commonServiceUtil, "retrieveDetailsId",
 				"mosip.pre-registration.demographic.retrieve.details");
+		ReflectionTestUtils.setField(commonServiceUtil, "updateStatusId",
+				"mosip.pre-registration.demographic.update.status");
 		ReflectionTestUtils.setField(commonServiceUtil, "version", "1.0");
 		ReflectionTestUtils.setField(commonServiceUtil, "piiBackwardCompatibility", true);
 
@@ -173,6 +175,22 @@ public class CommonServiceUtilTest {
 
 		assertNotNull(response.getResponse());
 		Mockito.verify(userDetailsService).matchesUser(Mockito.eq(USER_ID), Mockito.any(), Mockito.anyBoolean());
+	}
+
+	/**
+	 * Unmapped exceptions are logged by DemographicExceptionCatcher and not rethrown.
+	 * Status update must still mark the response as failed so callers do not treat it as success.
+	 */
+	@Test
+	public void updatePreRegistrationStatusRecordsErrorWhenUnmappedExceptionIsNotRethrown() {
+		Mockito.when(demographicRepository.findBypreRegistrationId(PRE_REG_ID))
+				.thenThrow(new NullPointerException("unmapped"));
+
+		MainResponseDTO<String> response = commonServiceUtil.updatePreRegistrationStatus(PRE_REG_ID, "Booked", USER_ID);
+
+		assertEquals("STATUS_NOT_UPDATED_SUCESSFULLY", response.getResponse());
+		assertNotNull(response.getErrors());
+		assertEquals("PRG_CORE_REQ_016", response.getErrors().get(0).getErrorCode());
 	}
 
 	/** listAuth flattens granted authorities to plain role names. */

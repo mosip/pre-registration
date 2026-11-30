@@ -609,11 +609,22 @@ public class DocumentServiceUtil {
 			return "";
 		}
 		int depth = 0;
-		for (int i = open; i < text.length() - 1; i++) {
-			if (text.charAt(i) == '<' && text.charAt(i + 1) == '<') {
-				depth++;
-				i++;
-			} else if (text.charAt(i) == '>' && text.charAt(i + 1) == '>') {
+		for (int i = open; i < text.length(); i++) {
+			char c = text.charAt(i);
+			if (c == '(') {
+				i = skipPdfLiteralString(text, i);
+				continue;
+			}
+			if (c == '<') {
+				if (i + 1 < text.length() && text.charAt(i + 1) == '<') {
+					depth++;
+					i++;
+					continue;
+				}
+				i = skipPdfHexString(text, i);
+				continue;
+			}
+			if (c == '>' && i + 1 < text.length() && text.charAt(i + 1) == '>') {
 				depth--;
 				i++;
 				if (depth == 0) {
@@ -624,19 +635,96 @@ public class DocumentServiceUtil {
 		return text.substring(open);
 	}
 
+	private static int skipPdfLiteralString(String text, int openParen) {
+		int i = openParen + 1;
+		int parenDepth = 1;
+		while (i < text.length() && parenDepth > 0) {
+			char c = text.charAt(i);
+			if (c == '\\') {
+				i++;
+				if (i >= text.length()) {
+					break;
+				}
+				char escaped = text.charAt(i);
+				if (escaped == '\r') {
+					i++;
+					if (i < text.length() && text.charAt(i) == '\n') {
+						i++;
+					}
+					continue;
+				}
+				i++;
+				continue;
+			}
+			if (c == '(') {
+				parenDepth++;
+			} else if (c == ')') {
+				parenDepth--;
+			}
+			i++;
+		}
+		return i - 1;
+	}
+
+	private static int skipPdfHexString(String text, int openLt) {
+		int i = openLt + 1;
+		while (i < text.length()) {
+			if (text.charAt(i) == '>') {
+				return i;
+			}
+			i++;
+		}
+		return text.length() - 1;
+	}
+
 	private static boolean dictHasEncryptName(String dict) {
 		if (dict == null || dict.isEmpty()) {
 			return false;
 		}
 		int i = 0;
-		while ((i = dict.indexOf("/Encrypt", i)) >= 0) {
-			int after = i + "/Encrypt".length();
-			if (after >= dict.length() || !isPdfNameChar(dict.charAt(after))) {
+		while ((i = dict.indexOf('/', i)) >= 0) {
+			int start = i + 1;
+			int end = start;
+			while (end < dict.length() && isPdfNameChar(dict.charAt(end))) {
+				end++;
+			}
+			if (end > start && "Encrypt".equals(decodePdfName(dict.substring(start, end)))) {
 				return true;
 			}
-			i = after;
+			i = Math.max(end, i + 1);
 		}
 		return false;
+	}
+
+	private static String decodePdfName(String raw) {
+		StringBuilder decoded = new StringBuilder(raw.length());
+		for (int i = 0; i < raw.length(); i++) {
+			char c = raw.charAt(i);
+			if (c == '#' && i + 2 < raw.length()) {
+				int hi = hexValue(raw.charAt(i + 1));
+				int lo = hexValue(raw.charAt(i + 2));
+				if (hi >= 0 && lo >= 0) {
+					decoded.append((char) ((hi << 4) | lo));
+					i += 2;
+					continue;
+				}
+			}
+			decoded.append(c);
+		}
+		return decoded.toString();
+	}
+
+	private static int hexValue(char c) {
+		if (c >= '0' && c <= '9') {
+			return c - '0';
+		}
+		if (c >= 'A' && c <= 'F') {
+			return c - 'A' + 10;
+		}
+		if (c >= 'a' && c <= 'f') {
+			return c - 'a' + 10;
+		}
+		return -1;
 	}
 
 	private static int indexOfPdfKeyword(String text, String keyword) {

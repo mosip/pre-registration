@@ -76,8 +76,7 @@ import io.mosip.preregistration.core.common.service.UserDetailsService;
 /**
  * Business service for application service in MOSIP Pre-Registration.
  */
-public class 
- implements ApplicationServiceIntf {
+public class ApplicationService implements ApplicationServiceIntf {
 
 	@Value("${version}")
 	/**

@@ -14,7 +14,6 @@ import java.sql.PreparedStatement;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.UUID;
 
@@ -41,6 +40,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.mosip.kernel.core.logger.spi.Logger;
+import io.mosip.kernel.core.util.DateUtils2;
 import io.mosip.preregistration.core.code.AuditLogVariables;
 import io.mosip.preregistration.core.common.dto.AuditRequestDto;
 import io.mosip.preregistration.core.common.dto.AuditResponseDto;
@@ -162,7 +162,9 @@ public class AuditLogUtil {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In saveAuditDetails method of AugitLogUtil service - " + auditRequestDto);
 
-		auditRequestDto.setActionTimeStamp(LocalDateTime.now(ZoneId.of("UTC")));
+		if (auditRequestDto.getActionTimeStamp() == null) {
+			auditRequestDto.setActionTimeStamp(DateUtils2.getUTCCurrentDateTime());
+		}
 		auditRequestDto.setApplicationId(AuditLogVariables.MOSIP_1.toString());
 		auditRequestDto.setApplicationName(AuditLogVariables.PREREGISTRATION.toString());
 		auditRequestDto.setHostIp(hostIP);
@@ -293,7 +295,9 @@ public class AuditLogUtil {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In saveAuditDetails method of AugitLogUtil service - " + auditRequestDto);
 
-		auditRequestDto.setActionTimeStamp(LocalDateTime.now(ZoneId.of("UTC")));
+		if (auditRequestDto.getActionTimeStamp() == null) {
+			auditRequestDto.setActionTimeStamp(DateUtils2.getUTCCurrentDateTime());
+		}
 		auditRequestDto.setApplicationId(AuditLogVariables.MOSIP_1.toString());
 		auditRequestDto.setApplicationName(AuditLogVariables.PREREGISTRATION.toString());
 		auditRequestDto.setHostIp(hostIP);
@@ -349,7 +353,7 @@ public class AuditLogUtil {
 			return;
 		}
 		LocalDateTime actionTime = auditRequestDto.getActionTimeStamp() == null
-				? LocalDateTime.now(ZoneId.of("UTC"))
+				? DateUtils2.getUTCCurrentDateTime()
 				: auditRequestDto.getActionTimeStamp();
 		try (Connection connection = DriverManager.getConnection(auditJdbcUrl, auditJdbcUser, auditJdbcPassword);
 				PreparedStatement statement = connection.prepareStatement(
