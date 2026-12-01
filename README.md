@@ -52,10 +52,10 @@ Before you begin, ensure you have the following installed:
 - **Keycloak**: [Check here](https://github.com/mosip/keycloak)
 
 ### Runtime Dependencies
-- Add `kernel-auth-adapter.jar` to the classpath, or include it as a Maven dependency — [Download](https://oss.sonatype.org/#nexus-search;gav~~kernel-auth-adapter~1.3.0-SNAPSHOT~~)
-- Add `kernel-transliteration-icu4j.jar` to the classpath, or include it as a Maven dependency — [Download](https://oss.sonatype.org/#nexus-search;gav~~kernel-transliteration-icu4j~1.3.0-SNAPSHOT~~)
-- Add `kernel-ref-idobjectvalidator.jar` to the classpath, or include it as a Maven dependency — [Download](https://oss.sonatype.org/#nexus-search;gav~~kernel-ref-idobjectvalidator~1.3.0-SNAPSHOT~~)
-- Add `kernel-virusscanner-clamav.jar` to the classpath, or include it as a Maven dependency — [Download](https://oss.sonatype.org/#nexus-search;gav~~kernel-virusscanner-clamav~1.3.0-SNAPSHOT~~)
+- Add `kernel-auth-adapter.jar` to the classpath, or include it as a Maven dependency — [Download](https://central.sonatype.com/artifact/io.mosip.kernel/kernel-auth-adapter/1.3.0)
+- Add `kernel-transliteration-icu4j.jar` to the classpath, or include it as a Maven dependency — [Download](https://central.sonatype.com/artifact/io.mosip.kernel/kernel-transliteration-icu4j/1.3.1)
+- Add `kernel-ref-idobjectvalidator.jar` to the classpath, or include it as a Maven dependency — [Download](https://central.sonatype.com/artifact/io.mosip.kernel/kernel-ref-idobjectvalidator/1.3.1)
+- Add `kernel-virusscanner-clamav.jar` to the classpath, or include it as a Maven dependency — [Download](https://central.sonatype.com/artifact/io.mosip.kernel/kernel-virusscanner-clamav/1.3.1)
 
 ### Configuration
 - Pre-Registration module uses the following configuration files that are accessible in this [repository](https://github.com/mosip/mosip-config/tree/master).
@@ -89,6 +89,9 @@ The following properties must be configured with your environment-specific value
 - `mosip.security.origins` - Allowed CORS origins (default: localhost:8080)
 - `mosip.security.secure-cookie` - Enable secure cookies (default: false)
 - `mosip.pre-registration-services.cookie.security` - Cookie security flag (default: true)
+
+**PII Configuration:**
+- `mosip.prereg.pii.backward.compatibility` - Required; there is no default in code. When `true`, applications created before 1.3.1 (owned by the raw login id) are still matched alongside the `prereg.user_details` UUID, so keep it `true` when upgrading existing data. Set it to `false` only for fresh installs or after migration (mosip-config default: `true`)
 
 **Note**:
 - **If using config-server**: Properties marked as environment variables (e.g., `db.dbuser.password`, `keycloak.internal.url`, `keycloak.external.url`, `mosip.prereg.client.secret`) must be passed through the config-server's 'overrides' environment variables and should NOT be defined in property files. Refer to the config-server helm chart for more details.
