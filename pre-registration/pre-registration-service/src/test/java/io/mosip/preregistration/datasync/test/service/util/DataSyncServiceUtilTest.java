@@ -691,7 +691,22 @@ public class DataSyncServiceUtilTest {
 	@Test
 	public void getEncryptionKeyReturnsNullWhenMachineIdMissing() {
 		assertEquals(null, serviceUtil.getEncryptionKey(null));
-		assertEquals(null, serviceUtil.getEncryptionKey(""));
+	}
+
+	@Test
+	public void getEncryptionKeyThrows018WhenMachineIdBlank() {
+		try {
+			serviceUtil.getEncryptionKey("");
+			org.junit.Assert.fail("expected ZipFileCreationException");
+		} catch (ZipFileCreationException ex) {
+			assertEquals(ErrorCodes.PRG_DATA_SYNC_018.getCode(), ex.getErrorCode());
+		}
+		try {
+			serviceUtil.getEncryptionKey("   ");
+			org.junit.Assert.fail("expected ZipFileCreationException");
+		} catch (ZipFileCreationException ex) {
+			assertEquals(ErrorCodes.PRG_DATA_SYNC_018.getCode(), ex.getErrorCode());
+		}
 	}
 
 	@Test

@@ -254,10 +254,19 @@ echo Open %UI_URL%
 start "" "%UI_URL%"
 exit /b 0
 
+:now_epoch
+set "NOW_EPOCH=0"
+for /f "delims=." %%S in ('powershell -NoProfile -Command "Get-Date -UFormat %%s"') do set "NOW_EPOCH=%%S"
+exit /b 0
+
 :wait_ready
 set /a WAIT_MAX=%~1
-set /a WAIT_S=0
+call :now_epoch
+set /a WAIT_START=!NOW_EPOCH!
 :wait_ready_loop
+call :now_epoch
+set /a WAIT_S=NOW_EPOCH-WAIT_START
+if !WAIT_S! LSS 0 set /a WAIT_S=0
 if !WAIT_S! GEQ %WAIT_MAX% (
   echo error: ng serve did not become ready in %WAIT_MAX%s. See %LOG_FILE% and %ERR_FILE%
   exit /b 1
@@ -275,7 +284,6 @@ if defined PORT_PID (
   if not errorlevel 1 exit /b 0
 )
 ping -n 3 127.0.0.1 >nul
-set /a WAIT_S+=2
 echo     ... compiling ^(!WAIT_S!s / %WAIT_MAX%s^)
 goto :wait_ready_loop
 

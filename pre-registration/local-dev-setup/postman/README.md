@@ -12,24 +12,25 @@ Select environment **Pre-Registration-Local**.
 ```bash
 cd pre-registration/local-dev-setup
 bash run-prereg-local.sh up      # or run-prereg-local.bat up
-bash run-prereg-local.sh start
+bash run-prereg-local.sh run     # rebuild the JAR, then start :9090
 ```
 
 Optional: PRID generator on `:8100` for folder **11 - PRID generator**.
 
 Swagger (same APIs): http://localhost:9090/preregistration/v1/application-service/swagger-ui.html — Authorize uses header `Authorization`.
 
-## Suggested order
+## Suggested order (Collection Runner)
 
-1. **00 - Auth** → `Health (prereg)` then `Client token (prereg)` (saves `serviceToken` for datasync)
-2. **01 - Login** → `Send OTP (langcode)` → set env `otp` to `111111` → `Validate OTP` (saves `accessToken`)
-3. **03 - Demographic** → `Create Pre-Registration` (saves `preRegistrationId`)
-4. **04 - Documents** → `Upload document` (`postman/sample/IDProof.pdf`)
-5. **03** → `Update status` (`Pending_Appointment`) — after upload, not before
-6. **05 - Appointment** → `Get slot availability` then `Book appointment`
-7. Other folders as needed. **Copy document** needs a second create (`Create Pre-Registration (copy destination)`).
+1. **00 - Auth** → Health, then Client token (`serviceToken` for datasync)
+2. **01 - Login** → Send OTP (langcode) → set env `otp` to `111111` → Validate OTP (`accessToken`)
+3. **03 - Demographic** → Create Pre-Registration (`preRegistrationId` / `applicationId`)
+4. **02 - Applications** — after create, not before
+5. **04 - Documents** → Upload POA, then Update status to `Pending_Appointment`
+6. **05 - Appointment** → Get slot availability, then Book (do not cancel yet)
+7. **10 - Data sync** → archive while the appointment is still booked (`GET /sync/{id}/1001`)
+8. **99 - Cleanup** last — Cancel appointment, then Delete, then Invalidate token
 
-Do not run `Delete Pre-Registration` / `Invalidate token` until you are finished with that PRID / session. Do not run **Send OTP with captcha** in the same collection run as **Send OTP** (OTP cooldown `PRE-REG-OTP-408`). Folder **11** needs the PRID generator on `:8100`.
+Skip **01b - Optional OTP variants** (captcha send OTP returns `PRE-REG-OTP-408` after a successful Send OTP). Skip **07** and **11** unless you need those APIs. Folder **11** needs the PRID generator on `:8100`. **Copy document** needs `Create Pre-Registration (copy destination)` first.
 
 ## Variables
 

@@ -18,6 +18,7 @@ import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 import org.apache.log4j.PropertyConfigurator;
 import org.bouncycastle.openssl.jcajce.JcaPEMWriter;
+import org.testng.TestListenerAdapter;
 import org.testng.TestNG;
 
 import com.nimbusds.jose.jwk.KeyUse;
@@ -208,12 +209,14 @@ public class MosipTestRunner {
 	 * Runs every TestNG suite file whose name contains {@code mastertestsuite}.
 	 * Reports go to {@code testng-report}.
 	 *
-	 * @throws IllegalStateException if no master suite XML is found, so {@link #main} exits 1.
-	 * Test failures, skips, or 0 tests run still exit 0; see the report.
+	 * @throws IllegalStateException if no master suite XML is found, TestNG reports
+	 * failures, or zero tests were executed, so {@link #main} exits 1.
 	 */
 	public static void startTestRunner() {
 		File homeDir = null;
 		TestNG runner = new TestNG();
+		TestListenerAdapter results = new TestListenerAdapter();
+		runner.addListener(results);
 		List<String> suitefiles = new ArrayList<>();
 		String os = System.getProperty("os.name");
 		LOGGER.info(os);
@@ -240,6 +243,14 @@ public class MosipTestRunner {
 		}
 		if (suitefiles.isEmpty()) {
 			throw new IllegalStateException("No TestNG master suite XML found in " + homeDir);
+		}
+		int passed = results.getPassedTests().size();
+		int failed = results.getFailedTests().size();
+		int skipped = results.getSkippedTests().size();
+		LOGGER.info("TestNG finished: passed=" + passed + " failed=" + failed + " skipped=" + skipped);
+		if (failed > 0 || (passed + failed) == 0) {
+			throw new IllegalStateException("TestNG reported failures or zero executed tests (passed="
+					+ passed + ", failed=" + failed + ", skipped=" + skipped + ")");
 		}
 	}
 

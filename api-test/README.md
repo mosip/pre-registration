@@ -53,7 +53,7 @@ Full stack notes: [`pre-registration/local-dev-setup/README.md`](../pre-registra
 ```bat
 cd pre-registration\local-dev-setup
 run-prereg-local.bat up
-run-prereg-local.bat start
+run-prereg-local.bat run
 ```
 
 **Linux / macOS / Git Bash:**
@@ -61,7 +61,7 @@ run-prereg-local.bat start
 ```sh
 cd pre-registration/local-dev-setup
 bash run-local-stack.sh up
-bash run-prereg-local.sh start
+bash run-prereg-local.sh run
 ```
 
 Wait until the host app is up on `:9090`.

@@ -4,6 +4,9 @@ import static io.mosip.preregistration.application.constant.PreRegApplicationCon
 import static io.mosip.preregistration.application.constant.PreRegApplicationConstant.LOGGER_IDTYPE;
 import static io.mosip.preregistration.application.constant.PreRegApplicationConstant.LOGGER_SESSIONID;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.BeanCreationException;
@@ -26,8 +29,11 @@ import io.mosip.kernel.core.logger.spi.Logger;
 import io.mosip.kernel.core.idobjectvalidator.exception.IdObjectIOException;
 import io.mosip.kernel.core.idobjectvalidator.exception.IdObjectValidationFailedException;
 import io.mosip.kernel.core.util.exception.JsonMappingException;
+import io.mosip.preregistration.core.common.dto.ExceptionJSONInfoDTO;
 import io.mosip.preregistration.core.common.dto.MainResponseDTO;
 import io.mosip.preregistration.core.config.LoggerConfiguration;
+import io.mosip.preregistration.core.errorcodes.ErrorCodes;
+import io.mosip.preregistration.core.errorcodes.ErrorMessages;
 import io.mosip.preregistration.core.exception.DecryptionFailedException;
 import io.mosip.preregistration.core.exception.EncryptionFailedException;
 import io.mosip.preregistration.core.exception.HashingException;
@@ -170,6 +176,13 @@ public class DemographicExceptionCatcher {
 		} else {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 					"Unhandled demographic exception: " + ExceptionUtils.getStackTrace(ex));
+			List<ExceptionJSONInfoDTO> errors = mainResponsedto.getErrors();
+			if (errors == null) {
+				errors = new ArrayList<>();
+				mainResponsedto.setErrors(errors);
+			}
+			errors.add(new ExceptionJSONInfoDTO(ErrorCodes.PRG_CORE_REQ_016.getCode(),
+					ErrorMessages.INTERNAL_SERVER_ERROR.getMessage()));
 		}
 	}
 }

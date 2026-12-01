@@ -1040,8 +1040,11 @@ public class DataSyncServiceUtil {
 	 */
 	public String getEncryptionKey(String machineId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In callGetMachinePublickey  method of datasync service util");
-		if (machineId == null || machineId.isBlank()) {
+		if (machineId == null) {
 			return null;
+		}
+		if (machineId.isBlank()) {
+			throw missingMachineEncryptionKey();
 		}
 		String encryptionPublickey = null;
 		try {

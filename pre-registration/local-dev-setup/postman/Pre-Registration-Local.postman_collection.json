@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "MOSIP Pre-Registration (Local)",
-    "description": "Local-dev Postman collection for Pre-Registration HTTP APIs (`/preregistration/v1` on host :9090).\n\nHappy-path order (Collection Runner):\n1. **01 - Login** — Send OTP (langcode), copy OTP from mock-smtp UI http://localhost:8080 into env `otp`, Validate OTP.\n2. **03 - Demographic** — Create Pre-Registration (saves `preRegistrationId`).\n3. **04 - Documents** — Upload POA, then Update status to Pending_Appointment.\n4. **05 - Appointment** — Get slot availability (sets date/slot from JSON), then Book.\n5. **08 - Notification / Captcha** after the application exists.\n6. **99 - Cleanup** last (Delete application, Invalidate token).\n\nSkip **01b - Optional OTP variants** and **07** unless you need those APIs.\n\nSetup:\n1. Import this collection + environment `Pre-Registration-Local`.\n2. Start Docker deps (`run-prereg-local.bat up`) and the host app (`run-prereg-local.bat start`).\n3. Run **00 - Auth** → Client token (optional, for datasync / officer APIs).\n\nNotes:\n- `preregBaseUrl` = http://localhost:9090 (host JVM)\n- `bookingBaseUrl` = http://localhost:9090 (frozen `/preregistration/v1/appointment/**` on the same HTTP JVM)\n- `wiremockBaseUrl` = http://localhost:8082 (IAM)\n- `pridBaseUrl` = http://localhost:8100 (PRID generator, separate JVM)\n- Applicant APIs use `accessToken` (OTP cookie). Datasync uses `serviceToken` (mosip-prereg-client, no INDIVIDUAL).\n",
+    "description": "Local-dev Postman collection for Pre-Registration HTTP APIs (`/preregistration/v1` on host :9090).\n\nHappy-path order (Collection Runner):\n1. **00 - Auth** — Health, Client token (`serviceToken`).\n2. **01 - Login** — Send OTP (langcode), copy OTP from mock-smtp UI http://localhost:8080 into env `otp`, Validate OTP.\n3. **03 - Demographic** — Create Pre-Registration (saves `preRegistrationId` / `applicationId`).\n4. **02 - Applications** — after create, not before.\n5. **04 - Documents** — Upload POA, then Update status to Pending_Appointment.\n6. **05 - Appointment** — Get slot availability (sets date/slot from JSON), then Book. Do not cancel here.\n7. **10 - Data sync** — archive while booked (`GET /sync/{id}/1001`).\n8. **99 - Cleanup** last — Cancel appointment, Delete application, Invalidate token.\n\nSkip **01b - Optional OTP variants** (captcha send OTP returns PRE-REG-OTP-408 after Send OTP). Skip **07** and **11** unless you need those APIs.\n\nSetup:\n1. Import this collection + environment `Pre-Registration-Local`.\n2. Start Docker deps (`run-prereg-local.bat up`) then build and start the host app (`run-prereg-local.bat run`).\n3. Run **00 - Auth** → Client token (optional, for datasync / officer APIs).\n\nNotes:\n- `preregBaseUrl` = http://localhost:9090 (host JVM)\n- `bookingBaseUrl` = http://localhost:9090 (frozen `/preregistration/v1/appointment/**` on the same HTTP JVM)\n- `wiremockBaseUrl` = http://localhost:8082 (IAM)\n- `pridBaseUrl` = http://localhost:8100 (PRID generator, separate JVM)\n- Applicant APIs use `accessToken` (OTP cookie). Datasync uses `serviceToken` (mosip-prereg-client, no INDIVIDUAL).\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -91,6 +91,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n",
                   "try {\n",
                   "  const json = pm.response.json();\n",
                   "  const t = (json && json.response && json.response.token)\n",
@@ -125,7 +128,20 @@
               "type": "noauth"
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Health (PRID generator, optional :8100)",
@@ -149,7 +165,20 @@
               "type": "noauth"
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -178,7 +207,20 @@
               "type": "noauth"
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Send OTP (langcode)",
@@ -218,7 +260,20 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Validate OTP",
@@ -264,6 +319,12 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n",
+                  "pm.test('accessToken is saved', function () {\n",
+                  "  pm.expect(pm.environment.get('accessToken')).to.be.ok;\n",
+                  "});\n",
                   "const cookie = pm.response.headers.get('Set-Cookie') || '';\n",
                   "const m = cookie.match(/Authorization=([^;]+)/i);\n",
                   "if (m) pm.environment.set('accessToken', m[1]);\n",
@@ -276,337 +337,6 @@
               }
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "01b - Optional OTP variants",
-      "description": "Skip when running the happy path. Deprecated sendOtp and captcha variants.",
-      "item": [
-        {
-          "name": "Send OTP (deprecated)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/login/sendOtp",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "login",
-                "sendOtp"
-              ]
-            },
-            "description": "Often disabled (`mosip.preregistration.sendotp.allowapi=false`). Prefer /sendOtp/langcode.",
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id\": \"mosip.pre-registration.login.sendotp\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": { \"userId\": \"{{loginUser}}\" }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Send OTP with captcha",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/login/sendOtpWithCaptcha",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "login",
-                "sendOtpWithCaptcha"
-              ]
-            },
-            "description": "",
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id\": \"mosip.pre-registration.login.sendotp\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": {\n    \"langCode\": \"{{langCode}}\",\n    \"userId\": \"{{loginUser}}\",\n    \"captchaToken\": \"{{captchaToken}}\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "02 - Applications",
-      "item": [
-        {
-          "name": "Get all applications (current user)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/applications",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "applications"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Get all applications by type",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/applications?type=NEW_PREREGISTRATION",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "applications"
-              ],
-              "query": [
-                {
-                  "key": "type",
-                  "value": "NEW_PREREGISTRATION"
-                }
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Get application by id",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/applications/{{applicationId}}",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "applications",
-                "{{applicationId}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Get application status",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/applications/status/{{applicationId}}",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "applications",
-                "status",
-                "{{applicationId}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Get bookings for reg center",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/applications/bookings/{{registrationCenterId}}?appointmentDate={{appointmentDate}}",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "applications",
-                "bookings",
-                "{{registrationCenterId}}"
-              ],
-              "query": [
-                {
-                  "key": "appointmentDate",
-                  "value": "{{appointmentDate}}"
-                }
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Log UI audit",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/logAudit",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "logAudit"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id\": \"mosip.pre-registration.ui.audit\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": {\n    \"actionTimeStamp\": \"{{$isoTimestamp}}\",\n    \"description\": \"postman\",\n    \"eventId\": \"PREREG_POSTMAN\",\n    \"eventName\": \"Postman\",\n    \"eventType\": \"SYSTEM\",\n    \"id\": \"{{preRegistrationId}}\",\n    \"idType\": \"PRE_REGISTRATION_ID\",\n    \"moduleId\": \"PREREG\",\n    \"moduleName\": \"pre-registration\",\n    \"sessionUserId\": \"{{loginUser}}\",\n    \"sessionUserName\": \"{{loginUser}}\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
         }
       ]
     },
@@ -664,6 +394,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n",
                   "try {\n",
                   "  const json = pm.response.json();\n",
                   "  const prid = json && json.response && (json.response.preRegistrationId || json.response.applicationId);\n",
@@ -734,6 +467,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n",
                   "try {\n",
                   "  const json = pm.response.json();\n",
                   "  const prid = json && json.response && (json.response.preRegistrationId || json.response.applicationId);\n",
@@ -780,7 +516,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update demographic",
@@ -827,7 +576,20 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get demographic status",
@@ -866,7 +628,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get all demographic applications for user",
@@ -903,7 +678,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get info (demographic + documents)",
@@ -942,7 +730,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get updated date-time by PRIDs",
@@ -989,7 +790,345 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Applications",
+      "item": [
+        {
+          "name": "Get all applications (current user)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/applications",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "applications"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get all applications by type",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/applications?type=NEW_PREREGISTRATION",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "NEW_PREREGISTRATION"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get application by id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/applications/{{applicationId}}",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "applications",
+                "{{applicationId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get application status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/applications/status/{{applicationId}}",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "applications",
+                "status",
+                "{{applicationId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get bookings for reg center",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/applications/bookings/{{registrationCenterId}}?appointmentDate={{appointmentDate}}",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "applications",
+                "bookings",
+                "{{registrationCenterId}}"
+              ],
+              "query": [
+                {
+                  "key": "appointmentDate",
+                  "value": "{{appointmentDate}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log UI audit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/logAudit",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "logAudit"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"mosip.pre-registration.ui.audit\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": {\n    \"actionTimeStamp\": \"{{$isoTimestamp}}\",\n    \"description\": \"postman\",\n    \"eventId\": \"PREREG_POSTMAN\",\n    \"eventName\": \"Postman\",\n    \"eventType\": \"SYSTEM\",\n    \"id\": \"{{preRegistrationId}}\",\n    \"idType\": \"PRE_REGISTRATION_ID\",\n    \"moduleId\": \"PREREG\",\n    \"moduleName\": \"pre-registration\",\n    \"sessionUserId\": \"{{loginUser}}\",\n    \"sessionUserName\": \"{{loginUser}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1049,6 +1188,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n",
                   "const json = pm.response.json();\n",
                   "const id = json && json.response && json.response.docId;\n",
                   "pm.test('documentId is present', function () {\n",
@@ -1103,7 +1245,20 @@
             },
             "description": "Required before booking. YAML uses GET by mistake; the API is PUT."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get all documents for PRID",
@@ -1141,7 +1296,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get document by id",
@@ -1184,7 +1352,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update document ref id",
@@ -1232,7 +1413,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Copy document",
@@ -1279,7 +1473,20 @@
             },
             "description": "Needs a document on source PRID and a second application in destPreRegistrationId."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1332,6 +1539,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n",
                   "function asTime(v) {\n",
                   "  if (v == null) return '';\n",
                   "  if (typeof v === 'string') return v;\n",
@@ -1416,7 +1626,20 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get appointment",
@@ -1454,84 +1677,20 @@
             },
             "description": ""
           },
-          "response": []
-        },
-        {
-          "name": "Cancel appointment",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{accessToken}}",
-                "type": "text"
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
               }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/applications/appointment/{{preRegistrationId}}",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "applications",
-                "appointment",
-                "{{preRegistrationId}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Cancel appointment (internal)",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/internal/applications/appointment/{{preRegistrationId}}",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "internal",
-                "applications",
-                "appointment",
-                "{{preRegistrationId}}"
-              ]
-            },
-            "description": "Batch-job path."
-          },
-          "response": []
+            }
+          ]
         },
         {
           "name": "Multi book",
@@ -1582,7 +1741,20 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Discard booking",
@@ -1625,7 +1797,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1669,7 +1854,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get appointment",
@@ -1706,7 +1904,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Book",
@@ -1757,7 +1968,20 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Cancel",
@@ -1794,7 +2018,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Multi book",
@@ -1844,7 +2081,20 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "PRIDs for center",
@@ -1892,7 +2142,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Availability (GET slots)",
@@ -1930,7 +2193,302 @@
             },
             "description": "Native booking availability. There is no POST /appointment/availability/sync on the consolidated service."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 - Data sync",
+      "description": "Uses serviceToken (mosip-prereg-client / REGISTRATION_OFFICER).",
+      "item": [
+        {
+          "name": "Sync PRIDs by date range",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{serviceToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{serviceToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/sync",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "sync"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"mosip.pre-registration.datasync.fetch.ids\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": {\n    \"registrationCenterId\": \"{{registrationCenterId}}\",\n    \"fromDate\": \"2020-05-09\",\n    \"toDate\": \"2030-10-11\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sync V2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{serviceToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{serviceToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/syncV2",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "syncV2"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"mosip.pre-registration.datasync.fetch.ids\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": {\n    \"registrationCenterId\": \"{{registrationCenterId}}\",\n    \"fromDate\": \"2020-05-09\",\n    \"toDate\": \"2030-10-11\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get pre-reg archive",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{serviceToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{serviceToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/sync/{{preRegistrationId}}",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "sync",
+                "{{preRegistrationId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get pre-reg archive by machine",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{serviceToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{serviceToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/sync/{{preRegistrationId}}/1001",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "sync",
+                "{{preRegistrationId}}",
+                "1001"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consumed pre-reg ids",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{serviceToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{serviceToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/sync/consumedPreRegIds",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "sync",
+                "consumedPreRegIds"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"mosip.pre-registration.datasync.store\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": { \"preRegistrationIds\": [\"{{preRegistrationId}}\"] }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1988,6 +2546,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n",
                   "try {\n",
                   "  const json = pm.response.json();\n",
                   "  const id = json && json.response && json.response.applicationId;\n",
@@ -2034,7 +2595,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Create Update Registration application",
@@ -2087,6 +2661,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n",
                   "try {\n",
                   "  const json = pm.response.json();\n",
                   "  const id = json && json.response && json.response.applicationId;\n",
@@ -2133,7 +2710,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -2185,7 +2775,20 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Notification (multipart)",
@@ -2231,7 +2834,20 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Notification v2",
@@ -2278,7 +2894,20 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Internal notification",
@@ -2325,7 +2954,20 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Validate captcha",
@@ -2364,7 +3006,20 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -2415,7 +3070,20 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Generate QR code",
@@ -2461,7 +3129,20 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "UI spec latest",
@@ -2498,7 +3179,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "UI spec all",
@@ -2535,7 +3229,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Proxy masterdata (centers)",
@@ -2574,224 +3281,20 @@
             },
             "description": "Proxies GET to masterdata (WireMock :8082 locally)."
           },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "10 - Data sync",
-      "description": "Uses serviceToken (mosip-prereg-client / REGISTRATION_OFFICER).",
-      "item": [
-        {
-          "name": "Sync PRIDs by date range",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{serviceToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{serviceToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/sync",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "sync"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id\": \"mosip.pre-registration.datasync.fetch.ids\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": {\n    \"registrationCenterId\": \"{{registrationCenterId}}\",\n    \"fromDate\": \"2020-05-09\",\n    \"toDate\": \"2030-10-11\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
               }
             }
-          },
-          "response": []
-        },
-        {
-          "name": "Sync V2",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{serviceToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{serviceToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/syncV2",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "syncV2"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id\": \"mosip.pre-registration.datasync.fetch.ids\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": {\n    \"registrationCenterId\": \"{{registrationCenterId}}\",\n    \"fromDate\": \"2020-05-09\",\n    \"toDate\": \"2030-10-11\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get pre-reg archive",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{serviceToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{serviceToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/sync/{{preRegistrationId}}",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "sync",
-                "{{preRegistrationId}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Get pre-reg archive by machine",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{serviceToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{serviceToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/sync/{{preRegistrationId}}/1001",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "sync",
-                "{{preRegistrationId}}",
-                "1001"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Consumed pre-reg ids",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{serviceToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{serviceToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/sync/consumedPreRegIds",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "sync",
-                "consumedPreRegIds"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id\": \"mosip.pre-registration.datasync.store\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": { \"preRegistrationIds\": [\"{{preRegistrationId}}\"] }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
+          ]
         }
       ]
     },
@@ -2819,14 +3322,243 @@
               "type": "noauth"
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01b - Optional OTP variants",
+      "description": "Skip when running the happy path. Deprecated sendOtp and captcha variants.",
+      "item": [
+        {
+          "name": "Send OTP (deprecated)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/login/sendOtp",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "login",
+                "sendOtp"
+              ]
+            },
+            "description": "Often disabled (`mosip.preregistration.sendotp.allowapi=false`). Prefer /sendOtp/langcode.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"mosip.pre-registration.login.sendotp\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": { \"userId\": \"{{loginUser}}\" }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send OTP with captcha",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/login/sendOtpWithCaptcha",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "login",
+                "sendOtpWithCaptcha"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"mosip.pre-registration.login.sendotp\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": {\n    \"langCode\": \"{{langCode}}\",\n    \"userId\": \"{{loginUser}}\",\n    \"captchaToken\": \"{{captchaToken}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('captcha OTP skipped or PRE-REG-OTP-408', function () {\n",
+                  "  if (pm.response.code >= 200 && pm.response.code < 300) { return; }\n",
+                  "  const json = pm.response.json();\n",
+                  "  const codes = ((json && json.errors) || []).map(function (e) { return e.errorCode || e.errorcode; });\n",
+                  "  pm.expect(codes.join(',')).to.include('PRE-REG-OTP-408');\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
       "name": "99 - Cleanup",
-      "description": "Run last. Deletes the application then invalidates the OTP token.",
+      "description": "Run last. Cancel appointment after archive sync, then delete documents/application, then invalidate the OTP token.",
       "item": [
+        {
+          "name": "Cancel appointment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/applications/appointment/{{preRegistrationId}}",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "applications",
+                "appointment",
+                "{{preRegistrationId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel appointment (internal)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/internal/applications/appointment/{{preRegistrationId}}",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "internal",
+                "applications",
+                "appointment",
+                "{{preRegistrationId}}"
+              ]
+            },
+            "description": "Batch-job path."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "Delete document by id",
           "request": {
@@ -2868,7 +3600,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Delete all documents for PRID",
@@ -2906,7 +3651,20 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Delete Pre-Registration",
@@ -2944,7 +3702,20 @@
             },
             "description": "Destructive. Run last."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Invalidate token",
@@ -2981,7 +3752,20 @@
             },
             "description": "Logs the applicant out. Re-run Validate OTP afterwards."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 2xx', function () {\n",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);\n",
+                  "});\n"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

@@ -51,11 +51,14 @@ ARG container_user_uid=1002
 # can be passed during Docker build as build time environment for github branch to pickup configuration from.
 ARG container_user_gid=1001
 
-# Create user before COPY --chown so the jar is not duplicated by a later chown -R.
-# wget only: configure_start.sh fetches loader.path jars. No apk index left in the image.
+# wget only: configure_start.sh fetches loader.path jars and installs zip. No apk index left in the image.
 RUN apk add --no-cache wget \
 && addgroup -g ${container_user_gid} ${container_user_group} \
 && adduser -s /bin/sh -u ${container_user_uid} -G ${container_user_group} -h /home/${container_user} --disabled-password ${container_user}
+
+ENV container_user=${container_user}
+ENV container_user_uid=${container_user_uid}
+ENV container_user_gid=${container_user_gid}
 
 # set working directory for the user
 WORKDIR /home/${container_user}
@@ -77,8 +80,7 @@ COPY --chown=${container_user_uid}:${container_user_gid} configure_start.sh conf
 RUN sed -i 's/\r$//' configure_start.sh \
 && chmod +x configure_start.sh
 
-# select container user for all tasks
-USER ${container_user_uid}:${container_user_gid}
+# Entrypoint runs as root so configure_start.sh can apk add zip, then drops to mosip.
 
 EXPOSE 9090
 

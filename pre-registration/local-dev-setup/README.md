@@ -38,7 +38,7 @@ bash run-local-stack.sh up
 run-prereg-local.bat build
 ```
 
-Object store images are `pgsty/minio` and `pgsty/mc` (Docker Hub `minio/minio` / `minio/mc` were withdrawn). Postgres is `postgres:16-bookworm`.
+Object store images are `pgsty/minio:RELEASE.2026-08-04T00-00-00Z` and `pgsty/mc:RELEASE.2026-11-12T00-00-00Z` (Docker Hub `minio/minio` / `minio/mc` were withdrawn). Config server is `mosipid/config-server:1.1.2`. Postgres is `postgres:16-bookworm`.
 
 ### Verify deps
 
