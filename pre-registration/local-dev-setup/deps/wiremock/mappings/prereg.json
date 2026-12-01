@@ -6865,7 +6865,7 @@
           "errors": null,
           "response": {
             "machineId": "1001",
-            "encryptionPublicKey": null
+            "encryptionPublicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA17KsCKHMw5moob4tzurasjgKC_eBwFcE1Xj0_X3l8iv9y8iqJBp7VxW8dTVN_5eArIJNim7E9cHU5zzKtW4YwnQ8rmrb1h7-poxFICzJmZwJsiQSt9udAnwCGe8TW6oJapi6tBBM5Wcp_3PfG0gl8mm9z0cqwg-Nd7MK04Ps5C8PnnBE9ZvVhHQ-6mDdCdcDSACTML8bMVaFct7YhsWWHsz0eCCR6owERYp3luWsBvz43wDDoojQA93P1wbJ3Y9watryx3MCKR-r2agNCb5qX2p3msWoDm9iguKGdU9tkATbU5aSB2AbfSuXahBVAm7E82ip0DdY_bCvr2Gch4z0jwIDAQAB"
           }
         }
       }

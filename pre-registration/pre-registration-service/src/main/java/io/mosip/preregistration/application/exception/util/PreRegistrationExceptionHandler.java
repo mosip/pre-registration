@@ -612,8 +612,8 @@ public class PreRegistrationExceptionHandler {
 	public ResponseEntity<ResponseWrapper<ServiceError>> notFoundHandler(
 			final HttpServletRequest httpServletRequest, Exception e) throws IOException {
 		ResponseWrapper<ServiceError> errorResponse = setErrors(httpServletRequest);
-		ServiceError error = new ServiceError(ErrorCodes.PRG_CORE_REQ_016.getCode(),
-				e.getMessage() == null ? "No resource found" : e.getMessage());
+		ServiceError error = new ServiceError(ErrorCodes.PRG_CORE_REQ_025.getCode(),
+				ErrorMessages.RESOURCE_NOT_FOUND.getMessage());
 		errorResponse.getErrors().add(error);
 		return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
 	}

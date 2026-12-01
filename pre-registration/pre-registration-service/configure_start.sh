@@ -12,4 +12,12 @@ echo "Downloading kernel virusscanner (ClamAV) into loader.path (not a Maven dep
 wget -q --show-progress "${virusscanner_url_env}" -O "${loader_path_env}"/kernel-virusscanner-clamav.jar
 echo "Downloaded kernel virusscanner"
 
+# loader.path is searched before BOOT-INF/lib. PDFBox 2 inside the ClamAV SPI
+# shadows PDFBox 3 Loader.loadPDF. ClamAV itself does not need those classes.
+if command -v zip >/dev/null 2>&1; then
+	zip -d "${loader_path_env}/kernel-virusscanner-clamav.jar" \
+		'org/apache/pdfbox/*' 'org/apache/fontbox/*' >/dev/null 2>&1 || true
+	echo "Stripped bundled PDFBox from kernel-virusscanner-clamav.jar"
+fi
+
 exec "$@"

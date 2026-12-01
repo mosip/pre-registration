@@ -728,10 +728,14 @@ public class PreRegUtil extends AdminTestUtil {
 	public static Response sendRequestWithCookie(String method, String url, String body, String token,
 			String multipart, File file, String fileKeyName) {
 		if ("document".equals(multipart)) {
-			Map<String, String> formParams = new HashMap<>();
-			formParams.put("Document request", body);
-			return RestClient.postWithFormPathParamAndFile(url, formParams, new HashMap<>(), file, fileKeyName,
-					MediaType.MULTIPART_FORM_DATA, token);
+			io.restassured.specification.RequestSpecification spec = RestAssured.given().relaxedHTTPSValidation()
+					.cookie(GlobalConstants.AUTHORIZATION, token)
+					.contentType(MediaType.MULTIPART_FORM_DATA)
+					.formParam("Document request", body);
+			if (file != null) {
+				spec = spec.multiPart(fileKeyName, file, documentPartMime(file));
+			}
+			return spec.post(url);
 		}
 		if ("notification".equals(multipart)) {
 			Map<String, String> formParams = new HashMap<>();
@@ -757,6 +761,21 @@ public class PreRegUtil extends AdminTestUtil {
 		default:
 			throw new IllegalArgumentException("Unsupported method: " + method);
 		}
+	}
+
+	/** RestClient.multiPart(String, File) defaults PDFs to application/octet-stream; password checks require application/pdf. */
+	private static String documentPartMime(File file) {
+		String name = file.getName().toLowerCase(Locale.ROOT);
+		if (name.endsWith(".pdf")) {
+			return "application/pdf";
+		}
+		if (name.endsWith(".png")) {
+			return "image/png";
+		}
+		if (name.endsWith(".jpg") || name.endsWith(".jpeg")) {
+			return "image/jpeg";
+		}
+		return "application/octet-stream";
 	}
 
 	/** Sends the same request from {@code threads} threads released together; each waits at most 120 s. */

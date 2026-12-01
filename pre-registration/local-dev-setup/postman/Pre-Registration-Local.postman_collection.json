@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "MOSIP Pre-Registration (Local)",
-    "description": "Local-dev Postman collection for Pre-Registration HTTP APIs (`/preregistration/v1` on host :9090).\n\nSetup:\n1. Import this collection + environment `Pre-Registration-Local`.\n2. Start Docker deps (`run-prereg-local.bat up`) and the host app (`run-prereg-local.bat start`).\n3. Run **00 - Auth** \u2192 Client token (optional, for datasync / officer APIs).\n4. Run **01 - Login** \u2192 Send OTP, copy OTP from mock-smtp UI http://localhost:8080 (or set env `otp`), then Validate OTP (saves `accessToken`).\n5. Run **Create Pre-Registration** (saves `preRegistrationId`).\n\nNotes:\n- `preregBaseUrl` = http://localhost:9090 (host JVM)\n- `bookingBaseUrl` = http://localhost:9090 (frozen `/preregistration/v1/appointment/**` on the same HTTP JVM)\n- `wiremockBaseUrl` = http://localhost:8082 (IAM)\n- `pridBaseUrl` = http://localhost:8100 (PRID generator, separate JVM)\n- Applicant APIs use `accessToken` (OTP cookie). Datasync uses `serviceToken` (mosip-prereg-client, no INDIVIDUAL).\n",
+    "description": "Local-dev Postman collection for Pre-Registration HTTP APIs (`/preregistration/v1` on host :9090).\n\nHappy-path order (Collection Runner):\n1. **01 - Login** — Send OTP (langcode), copy OTP from mock-smtp UI http://localhost:8080 into env `otp`, Validate OTP.\n2. **03 - Demographic** — Create Pre-Registration (saves `preRegistrationId`).\n3. **04 - Documents** — Upload POA, then Update status to Pending_Appointment.\n4. **05 - Appointment** — Get slot availability (sets date/slot from JSON), then Book.\n5. **08 - Notification / Captcha** after the application exists.\n6. **99 - Cleanup** last (Delete application, Invalidate token).\n\nSkip **01b - Optional OTP variants** and **07** unless you need those APIs.\n\nSetup:\n1. Import this collection + environment `Pre-Registration-Local`.\n2. Start Docker deps (`run-prereg-local.bat up`) and the host app (`run-prereg-local.bat start`).\n3. Run **00 - Auth** → Client token (optional, for datasync / officer APIs).\n\nNotes:\n- `preregBaseUrl` = http://localhost:9090 (host JVM)\n- `bookingBaseUrl` = http://localhost:9090 (frozen `/preregistration/v1/appointment/**` on the same HTTP JVM)\n- `wiremockBaseUrl` = http://localhost:8082 (IAM)\n- `pridBaseUrl` = http://localhost:8100 (PRID generator, separate JVM)\n- Applicant APIs use `accessToken` (OTP cookie). Datasync uses `serviceToken` (mosip-prereg-client, no INDIVIDUAL).\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -221,6 +221,69 @@
           "response": []
         },
         {
+          "name": "Validate OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/login/validateOtp",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "login",
+                "validateOtp"
+              ]
+            },
+            "description": "Saves Authorization cookie into accessToken.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"mosip.pre-registration.login.useridotp\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": {\n    \"otp\": \"{{otp}}\",\n    \"userId\": \"{{loginUser}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cookie = pm.response.headers.get('Set-Cookie') || '';\n",
+                  "const m = cookie.match(/Authorization=([^;]+)/i);\n",
+                  "if (m) pm.environment.set('accessToken', m[1]);\n",
+                  "try {\n",
+                  "  const json = pm.response.json();\n",
+                  "  const t = json && json.response && (json.response.token || json.response.jwtToken);\n",
+                  "  if (t) pm.environment.set('accessToken', t);\n",
+                  "} catch (e) {}\n"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01b - Optional OTP variants",
+      "description": "Skip when running the happy path. Deprecated sendOtp and captcha variants.",
+      "item": [
+        {
           "name": "Send OTP (deprecated)",
           "request": {
             "method": "POST",
@@ -295,100 +358,6 @@
                 }
               }
             }
-          },
-          "response": []
-        },
-        {
-          "name": "Validate OTP",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/login/validateOtp",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "login",
-                "validateOtp"
-              ]
-            },
-            "description": "Saves Authorization cookie into accessToken.",
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id\": \"mosip.pre-registration.login.useridotp\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"{{$isoTimestamp}}\",\n  \"request\": {\n    \"otp\": \"{{otp}}\",\n    \"userId\": \"{{loginUser}}\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const cookie = pm.response.headers.get('Set-Cookie') || '';\n",
-                  "const m = cookie.match(/Authorization=([^;]+)/i);\n",
-                  "if (m) pm.environment.set('accessToken', m[1]);\n",
-                  "try {\n",
-                  "  const json = pm.response.json();\n",
-                  "  const t = json && json.response && (json.response.token || json.response.jwtToken);\n",
-                  "  if (t) pm.environment.set('accessToken', t);\n",
-                  "} catch (e) {}\n"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Invalidate token",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/login/invalidateToken",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "login",
-                "invalidateToken"
-              ]
-            },
-            "description": "Logs the applicant out. Re-run Validate OTP afterwards."
           },
           "response": []
         }
@@ -861,51 +830,6 @@
           "response": []
         },
         {
-          "name": "Update status",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/applications/prereg/status/{{preRegistrationId}}?statusCode=Pending_Appointment",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "applications",
-                "prereg",
-                "status",
-                "{{preRegistrationId}}"
-              ],
-              "query": [
-                {
-                  "key": "statusCode",
-                  "value": "Pending_Appointment"
-                }
-              ]
-            },
-            "description": "Required before booking. YAML uses GET by mistake; the API is PUT."
-          },
-          "response": []
-        },
-        {
           "name": "Get demographic status",
           "request": {
             "method": "GET",
@@ -1066,44 +990,6 @@
             }
           },
           "response": []
-        },
-        {
-          "name": "Delete Pre-Registration",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/applications/prereg/{{preRegistrationId}}",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "applications",
-                "prereg",
-                "{{preRegistrationId}}"
-              ]
-            },
-            "description": "Destructive. Run last."
-          },
-          "response": []
         }
       ]
     },
@@ -1163,15 +1049,61 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "try {\n",
-                  "  const json = pm.response.json();\n",
-                  "  const id = json && json.response && json.response.docId;\n",
-                  "  if (id) pm.environment.set('documentId', id);\n",
-                  "} catch (e) {}\n"
+                  "const json = pm.response.json();\n",
+                  "const id = json && json.response && json.response.docId;\n",
+                  "pm.test('documentId is present', function () {\n",
+                  "  pm.expect(id, json && json.errors).to.be.ok;\n",
+                  "});\n",
+                  "if (id) pm.environment.set('documentId', id);\n"
                 ]
               }
             }
           ]
+        },
+        {
+          "name": "Update status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/applications/prereg/status/{{preRegistrationId}}?statusCode=Pending_Appointment",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "applications",
+                "prereg",
+                "status",
+                "{{preRegistrationId}}"
+              ],
+              "query": [
+                {
+                  "key": "statusCode",
+                  "value": "Pending_Appointment"
+                }
+              ]
+            },
+            "description": "Required before booking. YAML uses GET by mistake; the API is PUT."
+          },
+          "response": []
         },
         {
           "name": "Get all documents for PRID",
@@ -1348,87 +1280,6 @@
             "description": "Needs a document on source PRID and a second application in destPreRegistrationId."
           },
           "response": []
-        },
-        {
-          "name": "Delete document by id",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/documents/{{documentId}}?preRegistrationId={{preRegistrationId}}",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "documents",
-                "{{documentId}}"
-              ],
-              "query": [
-                {
-                  "key": "preRegistrationId",
-                  "value": "{{preRegistrationId}}"
-                }
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Delete all documents for PRID",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              },
-              {
-                "key": "Cookie",
-                "value": "Authorization={{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{preregBaseUrl}}/preregistration/v1/documents/preregistration/{{preRegistrationId}}",
-              "host": [
-                "{{preregBaseUrl}}"
-              ],
-              "path": [
-                "preregistration",
-                "v1",
-                "documents",
-                "preregistration",
-                "{{preRegistrationId}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
         }
       ]
     },
@@ -1474,7 +1325,46 @@
             },
             "description": ""
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function asTime(v) {\n",
+                  "  if (v == null) return '';\n",
+                  "  if (typeof v === 'string') return v;\n",
+                  "  if (Array.isArray(v) && v.length >= 2) {\n",
+                  "    return String(v[0]).padStart(2, '0') + ':' + String(v[1]).padStart(2, '0') + ':00';\n",
+                  "  }\n",
+                  "  return String(v);\n",
+                  "}\n",
+                  "const json = pm.response.json();\n",
+                  "const days = json && json.response && json.response.centerDetails;\n",
+                  "if (!Array.isArray(days)) { return; }\n",
+                  "for (const day of days) {\n",
+                  "  if (day.holiday === true || day.isHoliday === true) continue;\n",
+                  "  const slots = day.timeSlots || [];\n",
+                  "  if (!slots.length) continue;\n",
+                  "  const slot = slots[0];\n",
+                  "  const date = day.date;\n",
+                  "  const from = asTime(slot.fromTime);\n",
+                  "  const to = asTime(slot.toTime);\n",
+                  "  pm.environment.set('appointmentDate', date);\n",
+                  "  pm.variables.set('appointmentDate', date);\n",
+                  "  pm.environment.set('slotFrom', from);\n",
+                  "  pm.environment.set('slotTo', to);\n",
+                  "  pm.test('availability returned a bookable slot', function () {\n",
+                  "    pm.expect(date).to.be.ok;\n",
+                  "    pm.expect(from).to.be.ok;\n",
+                  "  });\n",
+                  "  return;\n",
+                  "}\n"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Book appointment",
@@ -2331,7 +2221,7 @@
                 {
                   "key": "NotificationRequestDTO",
                   "type": "text",
-                  "value": "{\"id\":\"mosip.pre-registration.notification.notify\",\"version\":\"1.0\",\"requesttime\":\"{{$isoTimestamp}}\",\"request\":{\"eng\":{\"name\":\"TEST_FULLNAME\",\"preRegistrationId\":\"{{preRegistrationId}}\",\"appointmentDate\":\"{{appointmentDate}}\",\"appointmentTime\":\"{{slotFrom}}\",\"mobNum\":\"9090872300\",\"emailID\":\"{{loginUser}}\",\"additionalRecipient\":false,\"isBatch\":false}}}"
+                  "value": "{\"id\":\"mosip.pre-registration.notification.notify\",\"version\":\"1.0\",\"requesttime\":\"{{$isoTimestamp}}\",\"request\":{\"eng\":{\"name\":\"Postman Test User\",\"preRegistrationId\":\"{{preRegistrationId}}\",\"appointmentDate\":\"{{appointmentDate}}\",\"appointmentTime\":\"{{slotFrom}}\",\"mobNum\":\"9090872300\",\"emailID\":\"{{loginUser}}\",\"additionalRecipient\":false,\"isBatch\":false}}}"
                 },
                 {
                   "key": "langCode",
@@ -2378,7 +2268,7 @@
                 {
                   "key": "NotificationRequestDTO",
                   "type": "text",
-                  "value": "{\"id\":\"mosip.pre-registration.notification.notify\",\"version\":\"1.0\",\"requesttime\":\"{{$isoTimestamp}}\",\"request\":{\"eng\":{\"name\":\"TEST_FULLNAME\",\"preRegistrationId\":\"{{preRegistrationId}}\",\"appointmentDate\":\"{{appointmentDate}}\",\"appointmentTime\":\"{{slotFrom}}\",\"mobNum\":\"9090872300\",\"emailID\":\"{{loginUser}}\",\"additionalRecipient\":false,\"isBatch\":false}}}"
+                  "value": "{\"id\":\"mosip.pre-registration.notification.notify\",\"version\":\"1.0\",\"requesttime\":\"{{$isoTimestamp}}\",\"request\":{\"eng\":{\"name\":\"Postman Test User\",\"preRegistrationId\":\"{{preRegistrationId}}\",\"appointmentDate\":\"{{appointmentDate}}\",\"appointmentTime\":\"{{slotFrom}}\",\"mobNum\":\"9090872300\",\"emailID\":\"{{loginUser}}\",\"additionalRecipient\":false,\"isBatch\":false}}}"
                 },
                 {
                   "key": "langCode",
@@ -2928,6 +2818,168 @@
             "auth": {
               "type": "noauth"
             }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "99 - Cleanup",
+      "description": "Run last. Deletes the application then invalidates the OTP token.",
+      "item": [
+        {
+          "name": "Delete document by id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/documents/{{documentId}}?preRegistrationId={{preRegistrationId}}",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "documents",
+                "{{documentId}}"
+              ],
+              "query": [
+                {
+                  "key": "preRegistrationId",
+                  "value": "{{preRegistrationId}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Delete all documents for PRID",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/documents/preregistration/{{preRegistrationId}}",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "documents",
+                "preregistration",
+                "{{preRegistrationId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Pre-Registration",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/applications/prereg/{{preRegistrationId}}",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "applications",
+                "prereg",
+                "{{preRegistrationId}}"
+              ]
+            },
+            "description": "Destructive. Run last."
+          },
+          "response": []
+        },
+        {
+          "name": "Invalidate token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "Authorization={{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{preregBaseUrl}}/preregistration/v1/login/invalidateToken",
+              "host": [
+                "{{preregBaseUrl}}"
+              ],
+              "path": [
+                "preregistration",
+                "v1",
+                "login",
+                "invalidateToken"
+              ]
+            },
+            "description": "Logs the applicant out. Re-run Validate OTP afterwards."
           },
           "response": []
         }

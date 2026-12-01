@@ -83,13 +83,18 @@ public class MosipTestRunner {
 
 	/**
 	 * Runs the whole API test rig: setup (including DB cleanup), every master TestNG suite, then
-	 * {@code System.exit(0)}. Test data is left in the DB after the run for inspection; the next
+	 * {@code System.exit}. Test data is left in the DB after the run for inspection; the next
 	 * run's setup deletes it.
+	 * <p>
+	 * Setup or run failure is logged and the JVM exits with status 1. Keycloak users are still
+	 * removed when partner setup ran. HealthChecker/OTPListener threads otherwise keep the JVM
+	 * alive, so this method always {@code System.exit}s.
 	 *
 	 * @param arg not used; configuration comes from system properties and the prereg properties
 	 */
 	public static void main(String[] arg) {
 
+		int exitCode = 0;
 		try {
 			LOGGER.info("** ------------- API Test Rig Run Started --------------------------------------------- **");
 			
@@ -129,26 +134,36 @@ public class MosipTestRunner {
 			if (!testCasesToExecuteString.isBlank()) {
 				PreRegUtil.testCasesInRunScope = DependencyResolver.getDependencies(testCasesToExecuteString);
 			}
-			 
 
 			startTestRunner();
 		} catch (Exception e) {
-			LOGGER.error("Exception " + e.getMessage());
-		}
-		
-		if (!shouldSkipPartnerSetup()) {
-			KeycloakUserManager.removeUser();
-			KeycloakUserManager.closeKeycloakInstance();
+			LOGGER.error("Exception", e);
+			exitCode = 1;
+		} catch (Error e) {
+			LOGGER.fatal("Fatal error during test run", e);
+			exitCode = 1;
+		} finally {
+			OTPListener.bTerminate = true;
+			HealthChecker.bTerminate = true;
+			if (!shouldSkipPartnerSetup()) {
+				try {
+					KeycloakUserManager.removeUser();
+				} catch (Exception cleanupEx) {
+					LOGGER.error("Keycloak user removal failed", cleanupEx);
+				} finally {
+					try {
+						KeycloakUserManager.closeKeycloakInstance();
+					} catch (Exception closeEx) {
+						LOGGER.error("Keycloak instance close failed", closeEx);
+					}
+				}
+			}
 		}
 
-		OTPListener.bTerminate = true;
-
-		HealthChecker.bTerminate = true;
-		
 		// Used for generating the test case interdependency JSON file
 		//AdminTestUtil.generateTestCaseInterDependencies(getGlobalResourcePath() + "/config/testCaseInterDependency.json");
 
-		System.exit(0);
+		System.exit(exitCode);
 
 	}
 	
@@ -190,9 +205,11 @@ public class MosipTestRunner {
 	}
 
 	/**
-	 * The method to start mosip testng execution
-	 * 
-	 * @throws IOException
+	 * Runs every TestNG suite file whose name contains {@code mastertestsuite}.
+	 * Reports go to {@code testng-report}.
+	 *
+	 * @throws IllegalStateException if no master suite XML is found, so {@link #main} exits 1.
+	 * Test failures, skips, or 0 tests run still exit 0; see the report.
 	 */
 	public static void startTestRunner() {
 		File homeDir = null;
@@ -220,8 +237,9 @@ public class MosipTestRunner {
 					runner.run();
 				}
 			}
-		} else {
-			LOGGER.error("No files found in directory: " + homeDir);
+		}
+		if (suitefiles.isEmpty()) {
+			throw new IllegalStateException("No TestNG master suite XML found in " + homeDir);
 		}
 	}
 

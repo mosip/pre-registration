@@ -11,7 +11,7 @@ Laptop runs use the copies under [`pre-registration/local-dev-setup/deps/mosip-c
 
 Host JVM profile `local` also loads `pre-registration-service/src/main/resources/application-local.properties`.
 
-See [Module Configuration](https://docs.mosip.io/1.2.0/id-lifecycle-management/supporting-services/module-configuration) for where these files sit in a MOSIP deployment.
+Cluster deployments load the same filenames from [mosip-config](https://github.com/mosip/mosip-config) through Spring Cloud Config. MOSIP's published layout notes are still the 1.2 line: [Module Configuration](https://docs.mosip.io/1.2.0/id-lifecycle-management/supporting-services/module-configuration) (no 1.4.x page yet).
 
 ## Few important configurations
 

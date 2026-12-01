@@ -8,8 +8,8 @@ This folder runs the **consolidated** Pre-Registration HTTP service on a laptop.
 |------|--------|
 | Docker Desktop **running** | Compose v2. ~5 GB images + Maven cache |
 | JDK **21** | `java -version` |
-| Maven **≥ 3.9** | MOSIP `settings.xml` in `~/.m2` for `prep` / api-test |
-| Git | Windows: Git Bash **or** `run-prereg-local.bat` from **cmd** (not Git Bash for the JVM) |
+| Maven **3.9.6 or later** | MOSIP `settings.xml` in `~/.m2` for `prep` / api-test |
+| Git | Windows: Git Bash is required for `up` / `prep`. Start the JVM with `run-prereg-local.bat` from **cmd**, not Git Bash |
 | RAM | 8 GB+ recommended |
 
 Working directory for every command below:
@@ -29,7 +29,7 @@ run-prereg-local.bat up
 **Linux / macOS / Git Bash:**
 
 ```sh
-./run-local-stack.sh up
+bash run-local-stack.sh up
 ```
 
 `up` also runs `prep` (clones mosip-ref-impl and builds the two `loader.path` jars — needs network the first time). It does **not** pass `--build`. Rebuild images only when you change a Dockerfile:
@@ -59,7 +59,7 @@ run-prereg-local.bat run
 ```
 
 ```sh
-./run-prereg-local.sh run
+bash run-prereg-local.sh run
 ```
 
 `run` = Maven package + start. It does **not** start Docker. Use `start` only after a finished `rebuild` / `run`.
@@ -77,7 +77,7 @@ Expect HTTP 200 from:
 - http://localhost:9090/preregistration/v1/actuator/health
 - http://localhost:9090/preregistration/v1/swagger-ui/index.html
 
-Log line: `Started PreRegistrationBootApplication`. Logs: `.local/logs/prereg-service.log`.
+Log line: `Started PreRegistrationBootApplication`. Logs: `.local/logs/prereg-service.log` (Windows also writes `prereg-service.err.log`).
 
 Local OTP is always `111111`.
 
@@ -111,8 +111,8 @@ run-local-smoke.bat
 
 | Process | Port | How |
 |---------|------|-----|
-| Batchjob | 9097 | `../pre-registration-batchjob/run-local.bat start` |
-| PRID generator | 8100 | `../pridgenerator-service/run-local.bat start` (Postman folder 11) |
+| Batchjob | 9097 | `../pre-registration-batchjob/run-local.bat init` once, then `start` |
+| PRID generator | 8100 | `../pridgenerator-service/run-local.bat init` once, then `start` (Postman folder 11) |
 
 ## Stop / wipe
 
@@ -131,9 +131,14 @@ run-prereg-local.bat wipe
 | keymanager `set: pipefail: invalid option name` | CRLF on `bootstrap.sh`. This repo has `.gitattributes` (`*.sh eol=lf`); compose also strips CR. Re-clone or `git add --renormalize .` |
 | `Port 9090 was already in use` | `run-prereg-local.bat stop` then `start` |
 | Git Bash `Selector.open()` / UnixDomainSockets | Start the JVM from **cmd** or PowerShell, or keep `-Djdk.net.unixdomain.tmpdir` (set by `run-local.sh` / `run-local.bat`) |
-| Document upload hangs ~2.5 min | MinIO is down. Check `:9000`. Local profile sets `object.store.s3.max.retry=0` |
+| Document upload hangs ~2.5 min | MinIO is down. Check `:9000`. Local profile sets `object.store.connection.max.retry=1` |
 | `PRG_PAM_DOC_010` virus scan | Local config has `mosip.preregistration.document.scan=false` (no ClamAV container) |
 | `up` fails offline at `--build` | `up` no longer passes `--build`. Use cached images. |
 | `.bat` ignores `docker-compose.override.yml` | `run-prereg-local.bat` now `cd`s into `deps` so Compose auto-loads the override |
+| `Permission denied` on `./run-*.sh` | Use `bash run-….sh …`, or `git update-index --chmod=+x` on the launcher |
 
 Detail: [`LOCAL-DEV-SETUP.md`](LOCAL-DEV-SETUP.md).
+
+## License
+
+[Mozilla Public License 2.0](../../LICENSE)

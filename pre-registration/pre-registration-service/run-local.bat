@@ -282,7 +282,8 @@ if exist "%LOG_FILE%" (
 )
 echo     ... still starting ^(!WAIT_ELAPSED!s / !WAIT_MAX!s^)
 ping -n 3 127.0.0.1 >nul
-set /a WAIT_ELAPSED+=2
+REM ping -n 3 is ~2s; curl --max-time 3. Count both so the 90s cap is wall-clock.
+set /a WAIT_ELAPSED+=5
 goto :wait_ready_loop
 
 :wait_ready_fail

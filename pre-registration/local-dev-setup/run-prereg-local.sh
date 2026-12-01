@@ -43,9 +43,7 @@ EOF
 
 stop_app() {
   info "Stopping host pre-registration-service if it is running..."
-  if [[ -x "$SERVICE_DIR/run-local.sh" ]]; then
-    (cd "$SERVICE_DIR" && LOCAL_DIR="$LOCAL_DIR" ./run-local.sh stop) || true
-  fi
+  LOCAL_DIR="$LOCAL_DIR" bash "$SERVICE_DIR/run-local.sh" stop || true
 }
 
 rebuild() {
@@ -66,28 +64,28 @@ start_app() {
   export loader_path_env="$LOADER_PATH"
   export LOCAL_DIR
   export PORT
-  (cd "$SERVICE_DIR" && ./run-local.sh start)
+  (cd "$SERVICE_DIR" && bash ./run-local.sh start)
 }
 
 smoke() {
-  (cd "$SERVICE_DIR" && PORT="$PORT" LOCAL_DIR="$LOCAL_DIR" ./run-local.sh smoke)
+  PORT="$PORT" LOCAL_DIR="$LOCAL_DIR" bash "$SERVICE_DIR/run-local.sh" smoke
 }
 
 cmd="${1:-help}"
 shift || true
 case "$cmd" in
   -h|--help|help) print_help ;;
-  up) "$STACK" up ;;
-  build) "$STACK" build ;;
-  prep) "$STACK" prep ;;
-  down) "$STACK" down ;;
-  wipe) stop_app; "$STACK" wipe ;;
+  up) bash "$STACK" up ;;
+  build) bash "$STACK" build ;;
+  prep) bash "$STACK" prep ;;
+  down) bash "$STACK" down ;;
+  wipe) stop_app; bash "$STACK" wipe ;;
   rebuild) rebuild ;;
   run) rebuild; start_app ;;
   start) start_app ;;
   stop) stop_app ;;
   smoke) smoke ;;
-  wipe-run) stop_app; "$STACK" wipe; rebuild; start_app ;;
+  wipe-run) stop_app; bash "$STACK" wipe; rebuild; start_app ;;
   test)
     (cd "$MAVEN_PARENT" && unset SPRING_PROFILES_ACTIVE || true
      mvn -pl pre-registration-service -am test -Dgpg.skip=true -Dmaven.javadoc.skip=true)

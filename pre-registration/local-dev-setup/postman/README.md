@@ -11,8 +11,8 @@ Select environment **Pre-Registration-Local**.
 
 ```bash
 cd pre-registration/local-dev-setup
-./run-prereg-local.sh up      # or run-prereg-local.bat up
-./run-prereg-local.sh start
+bash run-prereg-local.sh up      # or run-prereg-local.bat up
+bash run-prereg-local.sh start
 ```
 
 Optional: PRID generator on `:8100` for folder **11 - PRID generator**.
