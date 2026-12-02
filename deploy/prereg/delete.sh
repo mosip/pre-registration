@@ -1,11 +1,20 @@
 #!/bin/bash
 # Uninstalls all prereg helm charts
+## Usage: ./delete.sh [kubeconfig]
+
+if [ $# -ge 1 ] ; then
+  export KUBECONFIG=$1
+fi
+
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+
 function deleting_prereg() {
+  CONTEXT=$(kubectl config current-context)
   while true; do
-      read -p "Are you sure you want to delete all prereg helm charts?(Y/n) " yn
-      if [ $yn = "Y" ]
+      read -p "Are you sure you want to delete all prereg helm charts from kube context \"$CONTEXT\"?(y/N) " yn
+      if [ "$yn" = "Y" ] || [ "$yn" = "y" ]
         then
-          kubectl -n prereg delete -f ../prereg-ui/rate-control-envoyfilter.yaml
+          kubectl -n prereg delete -f "$SCRIPT_DIR/../prereg-ui/rate-control-envoyfilter.yaml"
           helm -n prereg delete prereg-gateway
           helm -n prereg delete prereg-application
           helm -n prereg delete prereg-batchjob
