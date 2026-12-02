@@ -17,6 +17,19 @@ spec:
   gateways:
   {{- include "common.tplvalues.render" ( dict "value" .Values.istio.gateways "context" $ ) | nindent 4 }}
   http:
+  {{- with .Values.istio.publicDeny }}
+  {{- if .match }}
+  ## Return 404 on the public gateways for paths that fall under a public API prefix
+  ## but must only be served internally (see istio.publicDeny in values.yaml).
+  - match:
+    {{- range .match }}
+    - uri: {{- toYaml .uri | nindent 8 }}
+      gateways: {{- toYaml $.Values.istio.publicDeny.gateways | nindent 8 }}
+    {{- end }}
+    directResponse:
+      status: 404
+  {{- end }}
+  {{- end }}
   - match:
   {{- include "common.tplvalues.render" ( dict "value" .Values.istio.match "context" $ ) | nindent 4 }}
     route:
