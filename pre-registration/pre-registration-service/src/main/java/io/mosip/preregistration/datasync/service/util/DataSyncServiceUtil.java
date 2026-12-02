@@ -1040,43 +1040,47 @@ public class DataSyncServiceUtil {
 	 */
 	public String getEncryptionKey(String machineId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In callGetMachinePublickey  method of datasync service util");
+		if (machineId == null) {
+			return null;
+		}
+		if (machineId.isBlank()) {
+			throw missingMachineEncryptionKey();
+		}
 		String encryptionPublickey = null;
 		try {
-			if (machineId != null) {
-				UriComponentsBuilder builder = UriComponentsBuilder
-						.fromUriString(syncdataResourceUrl + "/tpm/publickey/" + machineId);
-				HttpHeaders headers = new HttpHeaders();
-				headers.setContentType(MediaType.APPLICATION_JSON);
-				HttpEntity<MainResponseDTO<ClientPublickeyDTO>> httpEntity = new HttpEntity<>(headers);
-				String uriBuilder = builder.build().encode().toUriString();
-				log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In callGetMachinePublickey method URL-{} " + uriBuilder);
-				ResponseEntity<MainResponseDTO<ClientPublickeyDTO>> respEntity = selfTokenRestTemplate.exchange(uriBuilder,
-						HttpMethod.GET, httpEntity,
-						new ParameterizedTypeReference<MainResponseDTO<ClientPublickeyDTO>>() {
-						});
-				MainResponseDTO<ClientPublickeyDTO> body = respEntity.getBody();
-				if (body != null) {
-					if (body.getErrors() != null) {
-						log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-								"In callGetMachinePublickey method of datasync service util - unable to get envryption publickey for the machineID");
-					} else {
-						if (body.getResponse() != null) {
-							encryptionPublickey = body.getResponse().getEncryptionPublicKey();	
-						}
-					}
-				}	
+			UriComponentsBuilder builder = UriComponentsBuilder
+					.fromUriString(syncdataResourceUrl + "/tpm/publickey/" + machineId);
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_JSON);
+			HttpEntity<MainResponseDTO<ClientPublickeyDTO>> httpEntity = new HttpEntity<>(headers);
+			String uriBuilder = builder.build().encode().toUriString();
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In callGetMachinePublickey method URL-{} " + uriBuilder);
+			ResponseEntity<MainResponseDTO<ClientPublickeyDTO>> respEntity = selfTokenRestTemplate.exchange(uriBuilder,
+					HttpMethod.GET, httpEntity,
+					new ParameterizedTypeReference<MainResponseDTO<ClientPublickeyDTO>>() {
+					});
+			MainResponseDTO<ClientPublickeyDTO> body = respEntity.getBody();
+			if (body != null && (body.getErrors() == null || body.getErrors().isEmpty())
+					&& body.getResponse() != null) {
+				encryptionPublickey = body.getResponse().getEncryptionPublicKey();
 			}
-
 		} catch (RestClientException ex) {
 			log.debug("{}", ExceptionUtils.getStackTrace(ex));
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 					"In callGetMachinePublickey method of datasync service util - {}" + ex.getMessage());
-
-			throw new ZipFileCreationException(ErrorCodes.PRG_DATA_SYNC_018.getCode(),
-					ErrorMessages.FAILED_TO_FETCH_MACHINE_ENCRYPTION_PUBLICKEY.getMessage(), null);
+			throw missingMachineEncryptionKey();
+		}
+		if (encryptionPublickey == null || encryptionPublickey.isBlank()) {
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
+					"In callGetMachinePublickey method of datasync service util - unable to get envryption publickey for the machineID");
+			throw missingMachineEncryptionKey();
 		}
 		return encryptionPublickey;
+	}
 
+	private ZipFileCreationException missingMachineEncryptionKey() {
+		return new ZipFileCreationException(ErrorCodes.PRG_DATA_SYNC_018.getCode(),
+				ErrorMessages.FAILED_TO_FETCH_MACHINE_ENCRYPTION_PUBLICKEY.getMessage(), null);
 	}
 
 	/**

@@ -22,9 +22,10 @@ import io.mosip.preregistration.core.common.dto.MainResponseDTO;
 import io.mosip.preregistration.core.exception.InvalidRequestParameterException;
 import io.mosip.preregistration.core.util.GenericUtil;
 
-@RestControllerAdvice
+@RestControllerAdvice(basePackages = "io.mosip.preregistration.captcha")
 /**
- * Class supporting captcha exception handler in MOSIP Pre-Registration (io.mosip.preregistration.captcha.exceptionutils).
+ * Captcha controllers only. A catch-all {@code Exception} handler here must not
+ * precede {@code PreRegistrationExceptionHandler} for the rest of the HTTP JVM.
  */
 public class CaptchaExceptionHandler {
 

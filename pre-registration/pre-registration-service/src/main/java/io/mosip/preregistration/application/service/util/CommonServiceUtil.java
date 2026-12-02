@@ -361,7 +361,6 @@ public class CommonServiceUtil {
 					"Error in updatePreRegistrationStatus method of pre-registration service- " + ex.getMessage());
 			new DemographicExceptionCatcher().handle(ex, response);
 			if (response.getErrors() == null || response.getErrors().isEmpty()) {
-				response.setResponse("STATUS_NOT_UPDATED_SUCESSFULLY");
 				ExceptionJSONInfoDTO errorDetails = new ExceptionJSONInfoDTO(
 						io.mosip.preregistration.core.errorcodes.ErrorCodes.PRG_CORE_REQ_016.getCode(),
 						io.mosip.preregistration.core.errorcodes.ErrorMessages.INTERNAL_SERVER_ERROR.getMessage());
@@ -369,6 +368,7 @@ public class CommonServiceUtil {
 				errorList.add(errorDetails);
 				response.setErrors(errorList);
 			}
+			response.setResponse("STATUS_NOT_UPDATED_SUCESSFULLY");
 		}
 		return response;
 	}

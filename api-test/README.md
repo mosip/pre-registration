@@ -12,7 +12,7 @@ Functional API tests (REST Assured + TestNG) for **external** Pre-Registration H
 ## Prerequisites
 
 - JDK **21**
-- Maven **3.9+**
+- Maven **3.9.6 or later**
 - Lombok
 - MOSIP Maven `settings.xml` in `~/.m2` ([copy](https://github.com/mosip/mosip-functional-tests/blob/master/settings.xml))
 
@@ -53,15 +53,15 @@ Full stack notes: [`pre-registration/local-dev-setup/README.md`](../pre-registra
 ```bat
 cd pre-registration\local-dev-setup
 run-prereg-local.bat up
-run-prereg-local.bat start
+run-prereg-local.bat run
 ```
 
 **Linux / macOS / Git Bash:**
 
 ```sh
 cd pre-registration/local-dev-setup
-./run-local-stack.sh up
-./run-prereg-local.sh start
+bash run-local-stack.sh up
+bash run-prereg-local.sh run
 ```
 
 Wait until the host app is up on `:9090`.

@@ -501,6 +501,31 @@ public class DocumentServiceUtilTest {
 	}
 
 	@Test
+	public void isPasswordProtectedFileTrueWhenTrailerDeclaresEncrypt() throws java.io.IOException {
+		DocumentServiceUtil util = new DocumentServiceUtil();
+		ReflectionTestUtils.setField(util, "fileExtension", "PDF,DOC,DOCX");
+		byte[] pdf = "%PDF-1.4\ntrailer\n<</Size 1 /Encrypt 2 0 R>>\nstartxref\n9\n%%EOF"
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		MultipartFile mockFile = mock(MultipartFile.class);
+		when(mockFile.getContentType()).thenReturn("application/pdf");
+		when(mockFile.getInputStream()).thenReturn(new ByteArrayInputStream(pdf));
+		assertTrue(util.isPasswordProtectedFile(mockFile));
+	}
+
+	@Test
+	public void isPasswordProtectedFileTrueWhenOctetStreamPdfHasEncryptTrailer() throws java.io.IOException {
+		DocumentServiceUtil util = new DocumentServiceUtil();
+		ReflectionTestUtils.setField(util, "fileExtension", "PDF,DOC,DOCX");
+		byte[] pdf = "%PDF-1.4\ntrailer\n<</Size 1 /Encrypt 2 0 R>>\nstartxref\n9\n%%EOF"
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		MultipartFile mockFile = mock(MultipartFile.class);
+		when(mockFile.getContentType()).thenReturn("application/octet-stream");
+		when(mockFile.getOriginalFilename()).thenReturn("Doc.pdf");
+		when(mockFile.getInputStream()).thenReturn(new ByteArrayInputStream(pdf));
+		assertTrue(util.isPasswordProtectedFile(mockFile));
+	}
+
+	@Test
 	public void pdfTrailerHasEncryptDetectsEncryptDict() {
 		byte[] pdf = "%PDF-1.4\ntrailer\n<</Size 1 /Encrypt 2 0 R>>\nstartxref\n9\n%%EOF"
 				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);

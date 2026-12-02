@@ -61,6 +61,7 @@ ensure_ref_impl_jars() {
   mkdir -p "$ADDITIONAL_JARS_DIR"
   if [[ -f "$IDOBJECTVALIDATOR_JAR" && -f "$VIRUSSCANNER_JAR" ]]; then
     info "Ref-impl loader jars already present under $ADDITIONAL_JARS_DIR"
+    strip_pdfbox_from_virusscanner
     return 0
   fi
   need_cmd git
@@ -78,6 +79,37 @@ ensure_ref_impl_jars() {
     || die "Could not obtain kernel-ref-idobjectvalidator. See deps/additional_jars/README.md"
   copy_ref_jar kernel-virusscanner-clamav "$VIRUSSCANNER_JAR" "$work" \
     || die "Could not obtain kernel-virusscanner-clamav. See deps/additional_jars/README.md"
+  strip_pdfbox_from_virusscanner
+}
+
+strip_pdfbox_from_virusscanner() {
+  [[ -f "$VIRUSSCANNER_JAR" ]] || return 0
+  if command -v zip >/dev/null 2>&1; then
+    if zip -d "$VIRUSSCANNER_JAR" 'org/apache/pdfbox/*' 'org/apache/fontbox/*' >/dev/null 2>&1; then
+      info "Stripped bundled PDFBox from $VIRUSSCANNER_JAR"
+    fi
+    return 0
+  fi
+  if command -v python >/dev/null 2>&1 || command -v python3 >/dev/null 2>&1; then
+    local py
+    py="$(command -v python3 || command -v python)"
+    "$py" - "$VIRUSSCANNER_JAR" <<'PY' && info "Stripped bundled PDFBox from $VIRUSSCANNER_JAR" || true
+import os, sys, zipfile
+src = sys.argv[1]
+skip = lambda n: n.startswith("org/apache/pdfbox/") or n.startswith("org/apache/fontbox/")
+with zipfile.ZipFile(src, "r") as zin:
+    names = zin.namelist()
+    if not any(skip(n) for n in names):
+        raise SystemExit(0)
+    tmp = src + ".tmp"
+    with zipfile.ZipFile(tmp, "w") as zout:
+        for item in zin.infolist():
+            if skip(item.filename):
+                continue
+            zout.writestr(item, zin.read(item.filename))
+os.replace(tmp, src)
+PY
+  fi
 }
 
 cmd_prep() {

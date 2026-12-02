@@ -12,6 +12,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 import io.mosip.preregistration.core.common.service.ApplicationIdentityMigrationService;
@@ -72,6 +73,8 @@ import io.mosip.preregistration.core.util.ValidationUtil;
  */
 @Component
 public class DocumentServiceUtil {
+
+	private static final AtomicBoolean pdfBox3Unavailable = new AtomicBoolean(false);
 
 	/**
 	 * Autowired reference for {@link #VirusScanner}
@@ -503,6 +506,20 @@ public class DocumentServiceUtil {
 		return !validMandatoryDocForApplicant.isEmpty();
 	}
 
+	private boolean isPdfUpload(MultipartFile file) {
+		List<String> supportedExtensions = Arrays.asList(fileExtension.split(","));
+		if (!supportedExtensions.contains("PDF")) {
+			return false;
+		}
+		String contentType = file.getContentType();
+		if ("application/pdf".equals(contentType)) {
+			return true;
+		}
+		String originalName = file.getOriginalFilename();
+		return "application/octet-stream".equals(contentType) && originalName != null
+				&& originalName.toLowerCase(Locale.ROOT).endsWith(".pdf");
+	}
+
 	/**
 	 * Indicates whether password protected file.
 	 *
@@ -511,14 +528,18 @@ public class DocumentServiceUtil {
 	 * @throws java.io.IOException when the operation cannot complete
 	 */
 	public boolean isPasswordProtectedFile(MultipartFile file) throws java.io.IOException {
-		String contentType = file.getContentType();
-		List<String> supportedExtensions = Arrays.asList(fileExtension.split(","));
-		if (!supportedExtensions.contains("PDF") || !"application/pdf".equals(contentType)) {
+		if (!isPdfUpload(file)) {
 			return false;
 		}
 		byte[] bytes;
 		try (InputStream inputStream = new BufferedInputStream(file.getInputStream())) {
 			bytes = inputStream.readAllBytes();
+		}
+		if (pdfTrailerHasEncrypt(bytes)) {
+			return true;
+		}
+		if (pdfBox3Unavailable.get()) {
+			return false;
 		}
 		PDDocument document = null;
 		try {
@@ -527,7 +548,8 @@ public class DocumentServiceUtil {
 		} catch (InvalidPasswordException e) {
 			log.error("Invalid password for PDF", file.getOriginalFilename(), e);
 			return true;
-		} catch (NoSuchMethodError | NoClassDefFoundError e) {
+		} catch (LinkageError e) {
+			pdfBox3Unavailable.set(true);
 			log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 					"PDFBox 3 APIs unavailable (loader.path PDFBox 2); using trailer /Encrypt check");
 			return pdfTrailerHasEncrypt(bytes);

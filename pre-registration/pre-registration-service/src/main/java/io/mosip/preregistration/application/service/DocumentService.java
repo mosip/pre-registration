@@ -248,11 +248,11 @@ public class DocumentService implements DocumentServiceIntf {
 				if (scanDocument) {
 					serviceUtil.virusScanCheck(file);
 				}
-				if (serviceUtil.isPasswordProtectedFile(file)) {
-					throw new RecordFailedToUpdateException(DocumentErrorCodes.PRG_PAM_DOC_025.toString(),
-							DocumentErrorMessages.PASSWORD_PROTECTION_ERROR.getMessage());
-				}
 				if (serviceUtil.fileSizeCheck(file.getSize()) && serviceUtil.fileExtensionCheck(file)) {
+					if (serviceUtil.isPasswordProtectedFile(file)) {
+						throw new RecordFailedToUpdateException(DocumentErrorCodes.PRG_PAM_DOC_025.toString(),
+								DocumentErrorMessages.PASSWORD_PROTECTION_ERROR.getMessage());
+					}
 					serviceUtil.isValidRequest(docReqDto.getRequest(), preRegistrationId);
 					validationUtil.langvalidation(docReqDto.getRequest().getLangCode());
 					log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "calling validationUtil.validateDocuments preRegistrationId "+ preRegistrationId);

@@ -25,7 +25,7 @@ services:
       start_period: 10s
 
   config-server:
-    image: mosipid/config-server:latest
+    image: mosipid/config-server:1.1.2
     container_name: prereg_local_config_server
     ports:
       - "51100:51000"
@@ -83,7 +83,7 @@ services:
   # Document object store (S3Adapter). Boot does not need MinIO; upload/download does.
   # Credentials match s3.accesskey / s3.secretkey in local mosip-config.
   minio:
-    image: pgsty/minio:latest
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     container_name: prereg_local_minio
     ports:
       - "9000:9000"
@@ -100,7 +100,7 @@ services:
       start_period: 10s
 
   minio-init:
-    image: pgsty/mc:latest
+    image: pgsty/mc:RELEASE.2026-11-12T00-00-00Z
     container_name: prereg_local_minio_init
     depends_on:
       minio:
