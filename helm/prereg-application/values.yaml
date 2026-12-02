@@ -399,18 +399,19 @@ istio:
     - uri:
         prefix: /preregistration/v1/logAudit
     - uri:
-        prefix: /preregistration/v1/swagger-ui.html
-    - uri:
-        prefix: /preregistration/v1/webjars
-    - uri:
-        prefix: /preregistration/v1/swagger-resources
-    - uri:
-        prefix: /preregistration/v1/v2/api-docs
-    - uri:
         prefix: /preregistration/v1/csrf
     - uri:
         prefix: /preregistration/v1/transliteration
-    - uri:
-        prefix: /preregistration/v1/application-service/swagger-ui
-    - uri:
-        prefix: /preregistration/v1/application-service/v3/api-docs
+  ## Routes exposed only on the internal gateway (actuator, Swagger UI and OpenAPI docs).
+  ## These must not be reachable on the public prereg-gateway.
+  internal:
+    enabled: true
+    gateways:
+      - istio-system/internal
+    match:
+      - uri:
+          prefix: /preregistration/v1/actuator
+      - uri:
+          prefix: /preregistration/v1/application-service/swagger-ui
+      - uri:
+          prefix: /preregistration/v1/application-service/v3/api-docs
