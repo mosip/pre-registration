@@ -12,7 +12,6 @@ function deleting_prereg() {
       read -p "Are you sure you want to delete all prereg helm charts from kube context \"$CONTEXT\"?(y/N) " yn
       if [ "$yn" = "Y" ] || [ "$yn" = "y" ]
         then
-          helm -n prereg delete prereg-captcha
           helm -n prereg delete prereg-application
           helm -n prereg delete prereg-batchjob
           helm -n prereg delete prereg-booking
