@@ -176,6 +176,9 @@ public class DemographicExceptionCatcher {
 		} else {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 					"Unhandled demographic exception: " + ExceptionUtils.getStackTrace(ex));
+			if (mainResponsedto == null) {
+				return;
+			}
 			List<ExceptionJSONInfoDTO> errors = mainResponsedto.getErrors();
 			if (errors == null) {
 				errors = new ArrayList<>();

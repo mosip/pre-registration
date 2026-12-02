@@ -19,4 +19,9 @@ public class DemographicExceptionCatcherTest {
 		assertEquals(ErrorCodes.PRG_CORE_REQ_016.getCode(), response.getErrors().get(0).getErrorCode());
 		assertEquals(ErrorMessages.INTERNAL_SERVER_ERROR.getMessage(), response.getErrors().get(0).getMessage());
 	}
+
+	@Test
+	public void unmappedExceptionWithNullResponseIsLoggedAndNotRethrown() {
+		new DemographicExceptionCatcher().handle(new NullPointerException("requiredFields"), null);
+	}
 }
