@@ -1,5 +1,5 @@
 apiVersion: v2
-name: prereg-application
+name: prereg-service
 description: Helm chart for the consolidated MOSIP Pre-Registration HTTP service (application, datasync, captcha)
 type: application
 version: 0.0.1-develop
@@ -13,7 +13,7 @@ dependencies:
 home: https://mosip.io
 keywords:
   - mosip
-  - prereg-application
+  - prereg-service
   - kernel
 maintainers:
   - email: info@mosip.io
