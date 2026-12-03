@@ -57,6 +57,7 @@ import io.mosip.preregistration.core.exception.InvalidRequestParameterException;
 import io.mosip.preregistration.core.util.AuditLogUtil;
 import io.mosip.preregistration.core.util.ValidationUtil;
 import io.mosip.preregistration.datasync.DataSyncApplicationTest;
+import io.mosip.preregistration.datasync.dto.ClientPublickeyDTO;
 import io.mosip.preregistration.datasync.dto.DataSyncRequestDTO;
 import io.mosip.preregistration.datasync.dto.PreRegArchiveDTO;
 import io.mosip.preregistration.datasync.dto.ReverseDataSyncRequestDTO;
@@ -67,6 +68,7 @@ import io.mosip.preregistration.datasync.errorcodes.ErrorCodes;
 import io.mosip.preregistration.datasync.errorcodes.ErrorMessages;
 import io.mosip.preregistration.datasync.exception.DemographicGetDetailsException;
 import io.mosip.preregistration.datasync.exception.RecordNotFoundForDateRange;
+import io.mosip.preregistration.datasync.exception.ZipFileCreationException;
 import io.mosip.preregistration.datasync.repository.InterfaceDataSyncRepo;
 import io.mosip.preregistration.datasync.repository.ProcessedDataSyncRepo;
 import io.mosip.preregistration.datasync.service.util.DataSyncServiceUtil;
@@ -684,6 +686,70 @@ public class DataSyncServiceUtilTest {
 		ReverseDatasyncReponseDTO reponse = serviceUtil.storeReverseDataSync(entityList, processedEntityList);
 
 		assertEquals("1", reponse.getCountOfStoredPreRegIds());
+	}
+
+	@Test
+	public void getEncryptionKeyReturnsNullWhenMachineIdMissing() {
+		assertEquals(null, serviceUtil.getEncryptionKey(null));
+	}
+
+	@Test
+	public void getEncryptionKeyThrows018WhenMachineIdBlank() {
+		try {
+			serviceUtil.getEncryptionKey("");
+			org.junit.Assert.fail("expected ZipFileCreationException");
+		} catch (ZipFileCreationException ex) {
+			assertEquals(ErrorCodes.PRG_DATA_SYNC_018.getCode(), ex.getErrorCode());
+		}
+		try {
+			serviceUtil.getEncryptionKey("   ");
+			org.junit.Assert.fail("expected ZipFileCreationException");
+		} catch (ZipFileCreationException ex) {
+			assertEquals(ErrorCodes.PRG_DATA_SYNC_018.getCode(), ex.getErrorCode());
+		}
+	}
+
+	@Test
+	public void getEncryptionKeyReturnsPublicKeyWhenUpstreamSucceeds() {
+		ClientPublickeyDTO key = new ClientPublickeyDTO();
+		key.setEncryptionPublicKey("machine-public-key");
+		MainResponseDTO<ClientPublickeyDTO> body = new MainResponseDTO<>();
+		body.setResponse(key);
+		Mockito.when(restTemplate.exchange(Mockito.anyString(), Mockito.eq(HttpMethod.GET), Mockito.any(),
+				Mockito.any(ParameterizedTypeReference.class)))
+				.thenReturn(new ResponseEntity<>(body, HttpStatus.OK));
+		assertEquals("machine-public-key", serviceUtil.getEncryptionKey("12345"));
+	}
+
+	@Test
+	public void getEncryptionKeyThrows018WhenUpstreamReturnsNoKey() {
+		MainResponseDTO<ClientPublickeyDTO> body = new MainResponseDTO<>();
+		body.setResponse(new ClientPublickeyDTO());
+		Mockito.when(restTemplate.exchange(Mockito.anyString(), Mockito.eq(HttpMethod.GET), Mockito.any(),
+				Mockito.any(ParameterizedTypeReference.class)))
+				.thenReturn(new ResponseEntity<>(body, HttpStatus.OK));
+		try {
+			serviceUtil.getEncryptionKey("12345");
+			org.junit.Assert.fail("expected ZipFileCreationException");
+		} catch (ZipFileCreationException ex) {
+			assertEquals(ErrorCodes.PRG_DATA_SYNC_018.getCode(), ex.getErrorCode());
+		}
+	}
+
+	@Test
+	public void getEncryptionKeyThrows018WhenUpstreamReturnsErrors() {
+		MainResponseDTO<ClientPublickeyDTO> body = new MainResponseDTO<>();
+		ExceptionJSONInfoDTO err = new ExceptionJSONInfoDTO("KER-SNC-001", "machine not found");
+		body.setErrors(java.util.List.of(err));
+		Mockito.when(restTemplate.exchange(Mockito.anyString(), Mockito.eq(HttpMethod.GET), Mockito.any(),
+				Mockito.any(ParameterizedTypeReference.class)))
+				.thenReturn(new ResponseEntity<>(body, HttpStatus.OK));
+		try {
+			serviceUtil.getEncryptionKey("12345");
+			org.junit.Assert.fail("expected ZipFileCreationException");
+		} catch (ZipFileCreationException ex) {
+			assertEquals(ErrorCodes.PRG_DATA_SYNC_018.getCode(), ex.getErrorCode());
+		}
 	}
 
 }

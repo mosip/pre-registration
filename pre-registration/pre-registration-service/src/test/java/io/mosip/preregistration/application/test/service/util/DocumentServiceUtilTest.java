@@ -500,4 +500,107 @@ public class DocumentServiceUtilTest {
 		verify(mockFile, never()).getInputStream();
 	}
 
+	@Test
+	public void isPasswordProtectedFileTrueWhenTrailerDeclaresEncrypt() throws java.io.IOException {
+		DocumentServiceUtil util = new DocumentServiceUtil();
+		ReflectionTestUtils.setField(util, "fileExtension", "PDF,DOC,DOCX");
+		byte[] pdf = "%PDF-1.4\ntrailer\n<</Size 1 /Encrypt 2 0 R>>\nstartxref\n9\n%%EOF"
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		MultipartFile mockFile = mock(MultipartFile.class);
+		when(mockFile.getContentType()).thenReturn("application/pdf");
+		when(mockFile.getInputStream()).thenReturn(new ByteArrayInputStream(pdf));
+		assertTrue(util.isPasswordProtectedFile(mockFile));
+	}
+
+	@Test
+	public void isPasswordProtectedFileTrueWhenOctetStreamPdfHasEncryptTrailer() throws java.io.IOException {
+		DocumentServiceUtil util = new DocumentServiceUtil();
+		ReflectionTestUtils.setField(util, "fileExtension", "PDF,DOC,DOCX");
+		byte[] pdf = "%PDF-1.4\ntrailer\n<</Size 1 /Encrypt 2 0 R>>\nstartxref\n9\n%%EOF"
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		MultipartFile mockFile = mock(MultipartFile.class);
+		when(mockFile.getContentType()).thenReturn("application/octet-stream");
+		when(mockFile.getOriginalFilename()).thenReturn("Doc.pdf");
+		when(mockFile.getInputStream()).thenReturn(new ByteArrayInputStream(pdf));
+		assertTrue(util.isPasswordProtectedFile(mockFile));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptDetectsEncryptDict() {
+		byte[] pdf = "%PDF-1.4\ntrailer\n<</Size 1 /Encrypt 2 0 R>>\nstartxref\n9\n%%EOF"
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertTrue(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptFalseForPlainPdf() {
+		byte[] pdf = "%PDF-1.4\ntrailer\n<</Size 1>>\nstartxref\n9\n%%EOF"
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertFalse(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+		assertFalse(DocumentServiceUtil.pdfTrailerHasEncrypt(new byte[0]));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptDetectsXrefStreamDictBeforeLargeStream() {
+		StringBuilder pdf = new StringBuilder();
+		pdf.append("%PDF-1.5\n");
+		pdf.append("2 0 obj\n<< /Type /XRef /Size 2 /Root 1 0 R /Encrypt 3 0 R /Length 5000 >>\nstream\n");
+		pdf.append("x".repeat(5000));
+		pdf.append("\nendstream\nendobj\nstartxref\n9\n%%EOF");
+		assertTrue(DocumentServiceUtil.pdfTrailerHasEncrypt(
+				pdf.toString().getBytes(java.nio.charset.StandardCharsets.ISO_8859_1)));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptDetectsHashEscapedEncryptName() {
+		byte[] pdf = "%PDF-1.4\ntrailer\n<</Size 1 /Encr#79pt 2 0 R>>\nstartxref\n9\n%%EOF"
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertTrue(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptIgnoresLongerNameThanEncrypt() {
+		byte[] pdf = "%PDF-1.4\ntrailer\n<</Size 1 /Encryption 2 0 R>>\nstartxref\n9\n%%EOF"
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertFalse(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptWhenIdLiteralContainsDictEndBeforeEncrypt() {
+		byte[] pdf = ("%PDF-1.4\ntrailer\n<< /Size 6 /Root 1 0 R /ID [(>>0123456789abcd)(0123456789abcdef)] /Encrypt 3 0 R >>\nstartxref\n9\n%%EOF")
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertTrue(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptWhenEncryptPrecedesIdLiteralWithDictEnd() {
+		byte[] pdf = ("%PDF-1.4\ntrailer\n<< /Size 6 /Encrypt 3 0 R /ID [(>>0123456789abcd)(0123456789abcdef)] >>\nstartxref\n9\n%%EOF")
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertTrue(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptWhenIdHexStringThenEncrypt() {
+		byte[] pdf = ("%PDF-1.4\ntrailer\n<< /Size 6 /Root 1 0 R /ID <>> /Encrypt 3 0 R >>\nstartxref\n9\n%%EOF")
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertTrue(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptWhenIdHasEscapedParenThenEncrypt() {
+		byte[] pdf = ("%PDF-1.4\ntrailer\n<< /Size 6 /Root 1 0 R /ID [(\\)>>0123)] /Encrypt 3 0 R >>\nstartxref\n9\n%%EOF")
+				.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertTrue(DocumentServiceUtil.pdfTrailerHasEncrypt(pdf));
+	}
+
+	@Test
+	public void pdfTrailerHasEncryptIgnoresEncryptInPageContent() {
+		StringBuilder pdf = new StringBuilder();
+		pdf.append("%PDF-1.4\n");
+		pdf.append("1 0 obj\n<< /Length 20 >>\nstream\n/Encrypt\nendstream\nendobj\n");
+		pdf.append("trailer\n<</Size 1 /Root 1 0 R>>\nstartxref\n9\n%%EOF");
+		assertFalse(DocumentServiceUtil.pdfTrailerHasEncrypt(
+				pdf.toString().getBytes(java.nio.charset.StandardCharsets.ISO_8859_1)));
+	}
+
 }

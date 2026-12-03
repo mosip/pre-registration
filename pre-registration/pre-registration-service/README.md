@@ -3,7 +3,7 @@
 Single HTTP deployable for MOSIP Pre-Registration. Hosts application, datasync, captcha, and booking APIs in one JVM.
 
 - Port **9090**, context `/preregistration/v1`
-- Booking-native: `/preregistration/v1/appointment/**` (imported from [mosip-ref-impl issue-1633](https://github.com/mosip/mosip-ref-impl/tree/issue-1633/pre-registration-booking-service) with git history)
+- Booking-native: `/preregistration/v1/appointment/**` (imported from [mosip-ref-impl `pre-registration-booking-service`](https://github.com/mosip/mosip-ref-impl/tree/develop/pre-registration-booking-service) with `issue-1633` git history)
 - Captcha: `POST /preregistration/v1/captcha/validatecaptcha`
 - Swagger (legacy catalog, Authorize header `Authorization`):
   - http://localhost:9090/preregistration/v1/application-service/swagger-ui.html

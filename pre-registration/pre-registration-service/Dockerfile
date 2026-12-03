@@ -51,7 +51,6 @@ ARG container_user_uid=1002
 # can be passed during Docker build as build time environment for github branch to pickup configuration from.
 ARG container_user_gid=1001
 
-# Create user before COPY --chown so the jar is not duplicated by a later chown -R.
 # wget only: configure_start.sh fetches loader.path jars. No apk index left in the image.
 RUN apk add --no-cache wget \
 && addgroup -g ${container_user_gid} ${container_user_group} \

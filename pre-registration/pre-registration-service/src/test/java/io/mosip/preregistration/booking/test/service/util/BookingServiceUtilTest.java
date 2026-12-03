@@ -2,6 +2,7 @@ package io.mosip.preregistration.booking.test.service.util;
 
 import static org.junit.Assert.assertEquals;
 
+import java.net.URI;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -57,9 +58,12 @@ import io.mosip.preregistration.booking.entity.AvailibityEntity;
 import io.mosip.preregistration.booking.repository.BookingAvailabilityRepository;
 import io.mosip.preregistration.booking.repository.RegistrationBookingRepository;
 import io.mosip.preregistration.booking.repository.impl.BookingDAO;
+import io.mosip.preregistration.booking.errorcodes.ErrorCodes;
 import io.mosip.preregistration.booking.service.util.BookingServiceUtil;
+import io.mosip.preregistration.core.code.StatusCodes;
 import io.mosip.preregistration.core.common.dto.BookingRegistrationDTO;
 import io.mosip.preregistration.core.common.dto.MainRequestDTO;
+import io.mosip.preregistration.core.common.dto.MainResponseDTO;
 import io.mosip.preregistration.core.common.dto.NotificationDTO;
 import io.mosip.preregistration.core.common.dto.ResponseWrapper;
 import io.mosip.preregistration.core.common.entity.ApplicationEntity;
@@ -115,6 +119,9 @@ public class BookingServiceUtilTest {
 
 	@MockitoBean
 	private io.mosip.preregistration.pipeline.InProcessApplicationClient applicationClient;
+
+	@MockitoBean
+	private io.mosip.preregistration.application.service.util.CommonServiceUtil commonServiceUtil;
 
 	@Mock
 	private AuthUserDetails authUserDetails;
@@ -411,7 +418,7 @@ public class BookingServiceUtilTest {
 		ResponseWrapper<RegistrationCenterResponseDto> resp = new ResponseWrapper<>();
 		resp.setResponse(preRegResponse);
 		ResponseEntity<ResponseWrapper<RegistrationCenterResponseDto>> res = new ResponseEntity<>(resp, HttpStatus.OK);
-		Mockito.when(restTemplate.exchange(Mockito.anyString(), Mockito.eq(HttpMethod.GET), Mockito.any(),
+		Mockito.when(restTemplate.exchange(Mockito.any(URI.class), Mockito.eq(HttpMethod.GET), Mockito.any(),
 				Mockito.eq(new ParameterizedTypeReference<ResponseWrapper<RegistrationCenterResponseDto>>() {
 				}))).thenReturn(res);
 
@@ -426,7 +433,7 @@ public class BookingServiceUtilTest {
 		resp.setErrors(List.of(new io.mosip.kernel.core.exception.ServiceError("KER-MSD-215",
 				"Registration Center not found")));
 		ResponseEntity<ResponseWrapper<RegistrationCenterResponseDto>> res = new ResponseEntity<>(resp, HttpStatus.OK);
-		Mockito.when(restTemplate.exchange(Mockito.anyString(), Mockito.eq(HttpMethod.GET), Mockito.any(),
+		Mockito.when(restTemplate.exchange(Mockito.any(URI.class), Mockito.eq(HttpMethod.GET), Mockito.any(),
 				Mockito.eq(new ParameterizedTypeReference<ResponseWrapper<RegistrationCenterResponseDto>>() {
 				}))).thenReturn(res);
 		try {
@@ -435,14 +442,13 @@ public class BookingServiceUtilTest {
 		} catch (MasterDataNotAvailableException ex) {
 			assertEquals("KER-MSD-215", ex.getErrorCode());
 		}
-		org.mockito.ArgumentCaptor<String> uriCaptor = org.mockito.ArgumentCaptor.forClass(String.class);
+		org.mockito.ArgumentCaptor<URI> uriCaptor = org.mockito.ArgumentCaptor.forClass(URI.class);
 		Mockito.verify(restTemplate).exchange(uriCaptor.capture(), Mockito.eq(HttpMethod.GET), Mockito.any(),
 				Mockito.eq(new ParameterizedTypeReference<ResponseWrapper<RegistrationCenterResponseDto>>() {
 				}));
-		String uri = uriCaptor.getValue();
-		org.junit.Assert.assertFalse("center id '#' must not be treated as a URI fragment", uri.contains("#"));
-		org.junit.Assert.assertTrue(uri.contains("%23"));
-		org.junit.Assert.assertTrue(uri.endsWith("/all"));
+		URI uri = uriCaptor.getValue();
+		org.junit.Assert.assertNull("center ID must not create a URI fragment", uri.getRawFragment());
+		org.junit.Assert.assertTrue(uri.getRawPath().endsWith("/@%23@$W%23/all"));
 	}
 
 	@Test
@@ -451,7 +457,7 @@ public class BookingServiceUtilTest {
 		HttpClientErrorException ex = HttpClientErrorException.create(HttpStatus.NOT_FOUND, "Not Found",
 				HttpHeaders.EMPTY, body.getBytes(java.nio.charset.StandardCharsets.UTF_8),
 				java.nio.charset.StandardCharsets.UTF_8);
-		Mockito.when(restTemplate.exchange(Mockito.anyString(), Mockito.eq(HttpMethod.GET), Mockito.any(),
+		Mockito.when(restTemplate.exchange(Mockito.any(URI.class), Mockito.eq(HttpMethod.GET), Mockito.any(),
 				Mockito.eq(new ParameterizedTypeReference<ResponseWrapper<RegistrationCenterResponseDto>>() {
 				}))).thenThrow(ex);
 		try {
@@ -466,7 +472,7 @@ public class BookingServiceUtilTest {
 	@Test(expected = RestCallException.class)
 	public void HttpClientErrorExceptionTest() {
 		HttpClientErrorException ex = new HttpClientErrorException(HttpStatus.OK);
-		Mockito.when(restTemplate.exchange(Mockito.anyString(), Mockito.eq(HttpMethod.GET), Mockito.any(),
+		Mockito.when(restTemplate.exchange(Mockito.any(URI.class), Mockito.eq(HttpMethod.GET), Mockito.any(),
 				Mockito.eq(new ParameterizedTypeReference<ResponseWrapper<RegistrationCenterResponseDto>>() {
 				}))).thenThrow(ex);
 
@@ -559,11 +565,54 @@ public class BookingServiceUtilTest {
 	 */
 
 	@Test
+	public void updateDemographicStatusThrowsWhenErrorsPresent() {
+		MainResponseDTO<String> failed = new MainResponseDTO<>();
+		io.mosip.preregistration.core.common.dto.ExceptionJSONInfoDTO err =
+				new io.mosip.preregistration.core.common.dto.ExceptionJSONInfoDTO("PRG_PAM_APP_005",
+						"status not updated");
+		failed.setErrors(java.util.List.of(err));
+		Mockito.when(commonServiceUtil.updatePreRegistrationStatus(Mockito.anyString(), Mockito.anyString(),
+				Mockito.anyString())).thenReturn(failed);
+		try {
+			serviceUtil.updateDemographicStatus("23587986034785", StatusCodes.BOOKED.getCode());
+			org.junit.Assert.fail("expected DemographicStatusUpdationException");
+		} catch (DemographicStatusUpdationException ex) {
+			assertEquals(ErrorCodes.PRG_BOOK_RCI_011.getCode(), ex.getErrorCode());
+		}
+	}
+
+	@Test
+	public void updateDemographicStatusThrowsWhenUpdateIsNotConfirmed() {
+		MainResponseDTO<String> unconfirmed = new MainResponseDTO<>();
+		Mockito.when(commonServiceUtil.updatePreRegistrationStatus(Mockito.anyString(), Mockito.anyString(),
+				Mockito.anyString())).thenReturn(unconfirmed);
+		try {
+			serviceUtil.updateDemographicStatus("23587986034785", StatusCodes.BOOKED.getCode());
+			org.junit.Assert.fail("expected DemographicStatusUpdationException");
+		} catch (DemographicStatusUpdationException ex) {
+			assertEquals(ErrorCodes.PRG_BOOK_RCI_011.getCode(), ex.getErrorCode());
+		}
+	}
+
+	@Test
+	public void getDemographicStatusForCancelAlreadyCancelledThrows017() {
+		MainResponseDTO<String> status = new MainResponseDTO<>();
+		status.setResponse(StatusCodes.CANCELLED.getCode());
+		Mockito.when(applicationClient.getApplicationStatus("23587986034785")).thenReturn(status);
+		try {
+			serviceUtil.getDemographicStatusForCancel("23587986034785");
+			org.junit.Assert.fail("expected AppointmentAlreadyCanceledException");
+		} catch (AppointmentAlreadyCanceledException ex) {
+			assertEquals(ErrorCodes.PRG_BOOK_RCI_017.getCode(), ex.getErrorCode());
+		}
+	}
+
+	@Test
 	public void isValidRegCenterTest() {
 		ResponseWrapper<RegistrationCenterResponseDto> resp = new ResponseWrapper<>();
 		resp.setResponse(regCenDto);
 		ResponseEntity<ResponseWrapper<RegistrationCenterResponseDto>> res = new ResponseEntity<>(resp, HttpStatus.OK);
-		Mockito.when(restTemplate.exchange(Mockito.anyString(), Mockito.eq(HttpMethod.GET), Mockito.any(),
+		Mockito.when(restTemplate.exchange(Mockito.any(URI.class), Mockito.eq(HttpMethod.GET), Mockito.any(),
 				Mockito.eq(new ParameterizedTypeReference<ResponseWrapper<RegistrationCenterResponseDto>>() {
 				}))).thenReturn(res);
 		serviceUtil.isValidRegCenter("10001");
@@ -575,7 +624,7 @@ public class BookingServiceUtilTest {
 		regCenDto.getRegistrationCenters().get(0).setId("1");
 		resp.setResponse(regCenDto);
 		ResponseEntity<ResponseWrapper<RegistrationCenterResponseDto>> res = new ResponseEntity<>(resp, HttpStatus.OK);
-		Mockito.when(restTemplate.exchange(Mockito.anyString(), Mockito.eq(HttpMethod.GET), Mockito.any(),
+		Mockito.when(restTemplate.exchange(Mockito.any(URI.class), Mockito.eq(HttpMethod.GET), Mockito.any(),
 				Mockito.eq(new ParameterizedTypeReference<ResponseWrapper<RegistrationCenterResponseDto>>() {
 				}))).thenReturn(res);
 		serviceUtil.isValidRegCenter("10001");
