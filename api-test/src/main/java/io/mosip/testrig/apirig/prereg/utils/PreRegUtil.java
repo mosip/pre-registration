@@ -764,7 +764,7 @@ public class PreRegUtil extends AdminTestUtil {
 		logger.info(GlobalConstants.POST_REQ_URL + url);
 		GlobalMethods.reportRequest(null, inputJson, url);
 		try {
-			String resolvedUrl = url;
+			String resolvedUrl = GlobalMethods.addToServerEndPointMap(url);
 			for (Map.Entry<String, String> entry : pathParams.entrySet()) {
 				resolvedUrl = resolvedUrl.replace("{" + entry.getKey() + "}", entry.getValue());
 			}
@@ -808,7 +808,7 @@ public class PreRegUtil extends AdminTestUtil {
 			if (file != null) {
 				spec = spec.multiPart(fileKeyName, file, documentPartMime(file));
 			}
-			return spec.post(url);
+			return spec.post(GlobalMethods.addToServerEndPointMap(url));
 		}
 		if ("notification".equals(multipart)) {
 			Map<String, String> formParams = new HashMap<>();
