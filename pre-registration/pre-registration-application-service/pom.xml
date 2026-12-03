@@ -16,12 +16,13 @@
 	
 	<properties>
 		<!-- Mosip kernel -->
-		<kernel.khazana.version>1.3.2-rc.1</kernel.khazana.version>
-		<kernel.idobjectvalidator.version>1.3.1-rc.1</kernel.idobjectvalidator.version>
-		<kernel.templatemanager.velocity.version>1.3.1-rc.1</kernel.templatemanager.velocity.version>
-		<kernel.qrcodegenerator.zxing.version>1.3.1-rc.1</kernel.qrcodegenerator.zxing.version>
-		<kernel.transliteration.icu4j.version>1.3.1-rc.1</kernel.transliteration.icu4j.version>
-		<kernel.bom.version>1.3.1-rc.1</kernel.bom.version>
+		<kernel.khazana.version>1.3.2</kernel.khazana.version>
+		<kernel.idobjectvalidator.version>1.3.2</kernel.idobjectvalidator.version>
+		<kernel.ref.idobjectvalidator.version>1.3.1</kernel.ref.idobjectvalidator.version>
+		<kernel.templatemanager.velocity.version>1.3.2</kernel.templatemanager.velocity.version>
+		<kernel.qrcodegenerator.zxing.version>1.3.2</kernel.qrcodegenerator.zxing.version>
+		<kernel.transliteration.icu4j.version>1.3.2</kernel.transliteration.icu4j.version>
+		<kernel.bom.version>1.3.2</kernel.bom.version>
 		<mosip.openid.bridge.version>1.3.1</mosip.openid.bridge.version>
 		<pre.registration.core.version>1.4.0-SNAPSHOT</pre.registration.core.version>
 		<!-- Others -->
@@ -242,7 +243,7 @@
 				<dependency>
 					<groupId>io.mosip.kernel</groupId>
 					<artifactId>kernel-ref-idobjectvalidator</artifactId>
-					<version>${kernel.idobjectvalidator.version}</version>
+					<version>${kernel.ref.idobjectvalidator.version}</version>
 				</dependency>
 				<dependency>
 					<groupId>org.junit.vintage</groupId>
