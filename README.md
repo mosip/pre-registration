@@ -129,12 +129,12 @@ mvn clean install -Dmaven.javadoc.skip=true -Dgpg.skip=true
 
 Recommended for users who want a quick, ready-to-use setup — testers, students, and external users.
 
-Pull the latest pre-built images from Docker Hub using the following commands:
+Pull the released images from Docker Hub using the following commands (the booking service is built from [mosip-ref-impl](https://github.com/mosip/mosip-ref-impl)):
 ```text
-docker pull mosipid/pre-registration-application-service:1.3.0-beta.2
-docker pull mosipid/pre-registration-datasync-service:1.3.0-beta.2
-docker pull mosipid/pre-registration-batchjob:1.3.0-beta.2
-docker pull mosipid/pre-registration-booking-service:1.3.0-beta.2
+docker pull mosipid/pre-registration-application-service:1.3.0
+docker pull mosipid/pre-registration-datasync-service:1.3.0
+docker pull mosipid/pre-registration-batchjob:1.3.0
+docker pull mosipid/pre-registration-booking-service:1.3.0
 ```
 #### Option 2: Build Docker Images Locally
 

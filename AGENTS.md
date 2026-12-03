@@ -59,7 +59,7 @@ java -Dspring.profiles.active=<profile> \
      -jar <jar>.jar
 ```
 
-Swagger UI (once running): `http://localhost:8080/preregistration/v1/swagger-ui/index.html` — the context path is `/preregistration/v1` for application, datasync and batchjob services, and `/preregistration/v1/captcha` for the captcha service.
+Swagger UI (once running): `http://localhost:8080/preregistration/v1/application-service/swagger-ui/index.html` for the application service and `http://localhost:8080/preregistration/v1/sync/datasync-service/swagger-ui/index.html` for the datasync service (`springdoc.swagger-ui.path` in each `bootstrap.properties`). The context path is `/preregistration/v1` for application, datasync and batchjob services, and `/preregistration/v1/captcha` for the captcha service.
 
 ## Module Structure
 
