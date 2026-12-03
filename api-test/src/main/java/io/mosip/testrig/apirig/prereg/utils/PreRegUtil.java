@@ -73,8 +73,9 @@ public class PreRegUtil extends AdminTestUtil {
 	public static final String COLLISION_USER_KEYWORD = "$PREREGCOLLISIONUSER$";
 	public static final String COLLISION_USER_TOKEN_KEYWORD = "$PREREGCOLLISIONUSERTOKEN$";
 	public static final String RACE_USER_KEYWORD = "$PREREGRACEUSER$";
-	// Value of piiBackwardCompatibility in prereg.properties.
+	// Environment's mosip.prereg.pii.backward.compatibility, read from the application-service actuator.
 	public static final String PII_COMPAT_FLAG_KEYWORD = "$PIIBACKWARDCOMPATIBILITY$";
+	public static final String PII_BACKWARD_COMPATIBILITY_PROPERTY = "mosip.prereg.pii.backward.compatibility";
 	// Run start (UTC, 5 minutes early), so DB checks on the reused run user see only this run's rows.
 	public static final String PII_RUN_START_KEYWORD = "$PIIRUNSTART$";
 	private static final String PII_RUN_START = LocalDateTime.now(ZoneOffset.UTC).minusMinutes(5)
@@ -102,6 +103,7 @@ public class PreRegUtil extends AdminTestUtil {
 	private static final Map<String, String> userTokens = new ConcurrentHashMap<>();
 	// Users whose login already failed in this run, so later cases fail fast instead of waiting for an OTP again.
 	private static final Set<String> failedLogins = ConcurrentHashMap.newKeySet();
+	private static Boolean piiBackwardCompatibility = null;
 
 	public static void setLogLevel() {
 		if (PreRegConfigManager.IsDebugEnabled())
@@ -143,17 +145,17 @@ public class PreRegUtil extends AdminTestUtil {
 			throw new SkipException(GlobalConstants.FEATURE_NOT_SUPPORTED_MESSAGE);
 		}
 
-		// Legacy-record cases apply to one value of piiBackwardCompatibility only.
+		// Legacy-record cases apply to one value of mosip.prereg.pii.backward.compatibility only.
 		// Reported as Ignored: the environment runs the other compatibility mode.
 		if (testCaseName.contains(PII_COMPAT_ON_MARKER) && !isPiiBackwardCompatibilityEnabled()) {
 			throw new SkipException("Test case applies only when PII backward compatibility is enabled; "
-					+ GlobalConstants.FEATURE_NOT_SUPPORTED
-					+ " as piiBackwardCompatibility=false (mosip.prereg.pii.backward.compatibility). Hence skipping the testcase");
+					+ GlobalConstants.FEATURE_NOT_SUPPORTED + " as " + PII_BACKWARD_COMPATIBILITY_PROPERTY
+					+ "=false. Hence skipping the testcase");
 		}
 		if (testCaseName.contains(PII_COMPAT_OFF_MARKER) && isPiiBackwardCompatibilityEnabled()) {
 			throw new SkipException("Test case applies only when PII backward compatibility is disabled; "
-					+ GlobalConstants.FEATURE_NOT_SUPPORTED
-					+ " as piiBackwardCompatibility=true (mosip.prereg.pii.backward.compatibility). Hence skipping the testcase");
+					+ GlobalConstants.FEATURE_NOT_SUPPORTED + " as " + PII_BACKWARD_COMPATIBILITY_PROPERTY
+					+ "=true. Hence skipping the testcase");
 		}
 		// Features planned for a future release. Reported as Ignored until they are delivered.
 		if (testCaseName.contains(PII_FUTURE_SCOPE_MARKER)) {
@@ -171,9 +173,29 @@ public class PreRegUtil extends AdminTestUtil {
 		return testCaseName;
 	}
 
-	public static boolean isPiiBackwardCompatibilityEnabled() {
-		String value = PreRegConfigManager.getproperty("piiBackwardCompatibility");
-		return value == null || value.isBlank() || Boolean.parseBoolean(value.trim());
+	/**
+	 * The environment's mosip.prereg.pii.backward.compatibility, read once per run with readActuatorProperty (the
+	 * same lookup TC_prereg_PiiEnvironment_01 uses). When the actuator is unreachable or not readable, or the value
+	 * is masked or not set, it falls back to true, the mosip-config default for upgraded data; TC_prereg_PiiEnvironment_01 then
+	 * reports the problem.
+	 */
+	public static synchronized boolean isPiiBackwardCompatibilityEnabled() {
+		if (piiBackwardCompatibility == null) {
+			String value;
+			try {
+				value = readActuatorProperty(getActuatorEnvUrl(), PII_BACKWARD_COMPATIBILITY_PROPERTY);
+			} catch (Exception e) {
+				// Not readable, masked, or the actuator is unreachable (connection or timeout error).
+				value = String.valueOf(e.getMessage());
+			}
+			if (!"true".equalsIgnoreCase(value) && !"false".equalsIgnoreCase(value)) {
+				logger.error(PII_BACKWARD_COMPATIBILITY_PROPERTY + " not available from the actuator (" + value
+						+ "), using true");
+				value = "true";
+			}
+			piiBackwardCompatibility = Boolean.parseBoolean(value);
+		}
+		return piiBackwardCompatibility;
 	}
 
 	/**
@@ -243,8 +265,12 @@ public class PreRegUtil extends AdminTestUtil {
 			if (jsonString.contains(PHONE_USER_KEYWORD)) {
 				jsonString = jsonString.replace(PHONE_USER_KEYWORD, getPhoneUser());
 			}
-			jsonString = jsonString.replace(PII_COMPAT_FLAG_KEYWORD, String.valueOf(isPiiBackwardCompatibilityEnabled()))
-					.replace(PII_RUN_START_KEYWORD, PII_RUN_START).replace(PII_RUN_ID_KEYWORD, PII_RUN_ID);
+			if (jsonString.contains(PII_COMPAT_FLAG_KEYWORD)) {
+				jsonString = jsonString.replace(PII_COMPAT_FLAG_KEYWORD,
+						String.valueOf(isPiiBackwardCompatibilityEnabled()));
+			}
+			jsonString = jsonString.replace(PII_RUN_START_KEYWORD, PII_RUN_START).replace(PII_RUN_ID_KEYWORD,
+					PII_RUN_ID);
 		}
 		return super.inputJsonKeyWordHandeler(jsonString, testCaseName);
 	}

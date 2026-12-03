@@ -276,4 +276,154 @@ public class UserDetailsServiceTest {
         assertFalse(userDetailsService.matchesUser("TestUser", "AnotherUser", true));
     }
 
+    private UserDetails mappedUser() {
+        UserDetails mapped = new UserDetails();
+        mapped.setUserId(UUID.randomUUID());
+        mapped.setCrDtimes(LocalDateTime.now());
+        mapped.setIdentifierEncrypted("enc-value");
+        return mapped;
+    }
+
+    @Test
+    public void testFindExistingUserIdReturnsNullForBlankInput() {
+        assertNull(userDetailsService.findExistingUserId(null));
+        assertNull(userDetailsService.findExistingUserId("   "));
+        verifyNoInteractions(userDetailsRepository);
+    }
+
+    @Test
+    public void testFindExistingUserIdReturnsTrimmedCanonicalUuid() {
+        String canonicalUuid = UUID.randomUUID().toString();
+
+        assertEquals(canonicalUuid, userDetailsService.findExistingUserId("  " + canonicalUuid + "  "));
+        verifyNoInteractions(userDetailsRepository);
+    }
+
+    @Test
+    public void testFindExistingUserIdReturnsMappedUuidWhenRegistered() {
+        UserDetails mapped = mappedUser();
+        when(userDetailsRepository.findByIdentifierHash(any())).thenReturn(Optional.of(mapped));
+
+        assertEquals(mapped.getUserId().toString(), userDetailsService.findExistingUserId("TestUser"));
+    }
+
+    /** A read path must never register an identifier: an unknown one yields null and nothing is written. */
+    @Test
+    public void testFindExistingUserIdReturnsNullWithoutRegisteringWhenNotFound() {
+        when(userDetailsRepository.findByIdentifierHash(any())).thenReturn(Optional.empty());
+
+        assertNull(userDetailsService.findExistingUserId("TestUser"));
+        verifyNoInteractions(cryptoUtil, userDetailsTxHelper);
+    }
+
+    @Test
+    public void testFindExistingUserIdReturnsNullWhenLookupFails() {
+        when(userDetailsRepository.findByIdentifierHash(any())).thenThrow(new RuntimeException("db down"));
+
+        assertNull(userDetailsService.findExistingUserId("TestUser"));
+    }
+
+    @Test
+    public void testGetOrCreateInternalUserIdReturnsNullForBlankInput() {
+        assertNull(userDetailsService.getOrCreateInternalUserId(null));
+        assertNull(userDetailsService.getOrCreateInternalUserId("   "));
+        verifyNoInteractions(userDetailsRepository);
+    }
+
+    @Test
+    public void testGetOrCreateInternalUserIdRethrowsUserLookupException() {
+        UserLookupException lookupException = new UserLookupException("PRG_CORE_REQ_024", "lookup failed",
+                new RuntimeException("cause"));
+        when(userDetailsRepository.findByIdentifierHash(any())).thenThrow(lookupException);
+
+        UserLookupException thrown = assertThrows(UserLookupException.class,
+                () -> userDetailsService.getOrCreateInternalUserId("TestUser"));
+        assertEquals(lookupException, thrown);
+    }
+
+    @Test
+    public void testCreateInternalUserFailsForBlankIdentifier() {
+        assertThrows(IllegalStateException.class, () -> userDetailsService.createInternalUser("   ", "", "somehash"));
+        verifyNoInteractions(cryptoUtil, userDetailsTxHelper);
+    }
+
+    @Test
+    public void testCreateInternalUserFailsWhenEncryptedValueIsEmpty() {
+        when(cryptoUtil.encrypt(any(), any())).thenReturn(new byte[0]);
+
+        assertThrows(IllegalStateException.class,
+                () -> userDetailsService.createInternalUser("TestUser", "testuser", "somehash"));
+        verifyNoInteractions(userDetailsTxHelper);
+    }
+
+    @Test
+    public void testCreateInternalUserFailsWhenEncryptionThrows() {
+        when(cryptoUtil.encrypt(any(), any())).thenThrow(new RuntimeException("crypto service down"));
+
+        assertThrows(IllegalStateException.class,
+                () -> userDetailsService.createInternalUser("TestUser", "testuser", "somehash"));
+        verifyNoInteractions(userDetailsTxHelper);
+    }
+
+    @Test
+    public void testGetDecryptedIdentifierReturnsNullWhenDecryptedValueIsEmpty() {
+        UUID canonicalId = UUID.randomUUID();
+        when(userDetailsRepository.findById(canonicalId)).thenReturn(Optional.of(storedUser(canonicalId)));
+        when(cryptoUtil.decrypt(any(), any())).thenReturn(new byte[0]);
+
+        assertNull(userDetailsService.recoverIdentifier(canonicalId.toString()));
+    }
+
+    @Test
+    public void testGetUserLookupIdsReturnsEmptyForBlankInput() {
+        assertTrue(userDetailsService.getUserLookupIds(null, true).isEmpty());
+        assertTrue(userDetailsService.getUserLookupIds("   ", true).isEmpty());
+        verifyNoInteractions(userDetailsRepository);
+    }
+
+    /** When the UUID cannot be resolved, compatibility mode still matches legacy rows by the raw id. */
+    @Test
+    public void testGetUserLookupIdsFallsBackToLegacyIdWhenResolutionFailsInCompatibilityMode() {
+        when(userDetailsRepository.findByIdentifierHash(any())).thenReturn(Optional.empty());
+        when(cryptoUtil.encrypt(any(), any())).thenReturn(null);
+
+        assertIterableEquals(List.of("testuser"), userDetailsService.getUserLookupIds("TestUser", true));
+    }
+
+    @Test
+    public void testGetUserLookupIdsReturnsEmptyWhenResolutionFailsWithoutCompatibilityMode() {
+        when(userDetailsRepository.findByIdentifierHash(any())).thenReturn(Optional.empty());
+        when(cryptoUtil.encrypt(any(), any())).thenReturn(null);
+
+        assertTrue(userDetailsService.getUserLookupIds("TestUser", false).isEmpty());
+    }
+
+    @Test
+    public void testMatchesUserReturnsFalseForBlankIdentifiers() {
+        String storedUuid = UUID.randomUUID().toString();
+
+        assertFalse(userDetailsService.matchesUser(null, storedUuid, true));
+        assertFalse(userDetailsService.matchesUser("   ", storedUuid, true));
+        assertFalse(userDetailsService.matchesUser(storedUuid, null, true));
+        assertFalse(userDetailsService.matchesUser(storedUuid, "   ", true));
+        verifyNoInteractions(userDetailsRepository);
+    }
+
+    /** Without compatibility mode a legacy raw stored id never matches, even for the same user. */
+    @Test
+    public void testMatchesUserRejectsLegacyStoredIdWithoutCompatibilityMode() {
+        when(userDetailsRepository.findByIdentifierHash(any())).thenReturn(Optional.of(mappedUser()));
+
+        assertFalse(userDetailsService.matchesUser("TestUser", "TestUser", false));
+    }
+
+    @Test
+    public void testMatchesUserReturnsFalseWhenStoredUserCannotBeResolved() {
+        when(userDetailsRepository.findByIdentifierHash(any())).thenReturn(Optional.of(mappedUser()))
+                .thenReturn(Optional.empty());
+        when(cryptoUtil.encrypt(any(), any())).thenReturn(null);
+
+        assertFalse(userDetailsService.matchesUser("TestUser", "LegacyUser", true));
+    }
+
 }
