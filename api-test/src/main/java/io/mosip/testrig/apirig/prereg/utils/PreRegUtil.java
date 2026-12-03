@@ -49,6 +49,7 @@ import io.mosip.testrig.apirig.utils.ConfigManager;
 import io.mosip.testrig.apirig.utils.GlobalConstants;
 import io.mosip.testrig.apirig.utils.NotificationListener;
 import io.mosip.testrig.apirig.utils.RestClient;
+import io.mosip.testrig.apirig.utils.SecurityXSSException;
 import io.mosip.testrig.apirig.utils.SkipTestCaseHandler;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
@@ -105,6 +106,20 @@ public class PreRegUtil extends AdminTestUtil {
 	// Users whose login already failed in this run, so later cases fail fast instead of waiting for an OTP again.
 	private static final Set<String> failedLogins = ConcurrentHashMap.newKeySet();
 	private static Boolean piiBackwardCompatibility = null;
+
+	// Role-based access cases: each role below is a test rig Keycloak user (prereg-<role>, roles.<role> in
+	// prereg.properties) or, for regclient, the mosip-reg-client service account that datasync uses.
+	public static final String REG_OFFICER = "regofficer";
+	public static final String REG_SUPERVISOR = "regsupervisor";
+	public static final String REG_ADMIN_ONLY = "regadminonly";
+	public static final String GLOBAL_ADMIN_ONLY = "globaladminonly";
+	public static final String REG_CLIENT = "regclient";
+	private static final String AUTH_REQUEST = "config/Authorization/request.json";
+	private static String regOfficerCookie = null;
+	private static String regSupervisorCookie = null;
+	private static String regAdminOnlyCookie = null;
+	private static String globalAdminOnlyCookie = null;
+	private static String regClientCookie = null;
 
 	public static void setLogLevel() {
 		if (PreRegConfigManager.IsDebugEnabled())
@@ -573,6 +588,140 @@ public class PreRegUtil extends AdminTestUtil {
 			// not a JWT or no token
 		}
 		return "unknown";
+	}
+
+	/**
+	 * Token for the pre registration access-test roles, cached until it expires; "" if the login or role check
+	 * failed. Null for any other role, which then goes to the commons KernelAuthentication.getTokenByRole.
+	 */
+	public static String getAuthTokenByRole(String role) {
+		if (role == null)
+			return null;
+
+		String roleLowerCase = role.toLowerCase();
+		switch (roleLowerCase) {
+		case REG_OFFICER:
+			if (!AdminTestUtil.isValidToken(regOfficerCookie))
+				regOfficerCookie = getAuthForKeycloakUser(REG_OFFICER);
+			return regOfficerCookie;
+		case REG_SUPERVISOR:
+			if (!AdminTestUtil.isValidToken(regSupervisorCookie))
+				regSupervisorCookie = getAuthForKeycloakUser(REG_SUPERVISOR);
+			return regSupervisorCookie;
+		case REG_ADMIN_ONLY:
+			if (!AdminTestUtil.isValidToken(regAdminOnlyCookie))
+				regAdminOnlyCookie = getAuthForKeycloakUser(REG_ADMIN_ONLY);
+			return regAdminOnlyCookie;
+		case GLOBAL_ADMIN_ONLY:
+			if (!AdminTestUtil.isValidToken(globalAdminOnlyCookie))
+				globalAdminOnlyCookie = getAuthForKeycloakUser(GLOBAL_ADMIN_ONLY);
+			return globalAdminOnlyCookie;
+		case REG_CLIENT:
+			if (!AdminTestUtil.isValidToken(regClientCookie))
+				regClientCookie = getAuthForRegClient();
+			return regClientCookie;
+		default:
+			return null;
+		}
+	}
+
+	/**
+	 * Logs in as the test rig Keycloak user prereg-<user>. Returns "" unless the token's realm roles are exactly
+	 * roles.<user>: if a role is missing in Keycloak, the test rig gives the user every realm role instead.
+	 */
+	@SuppressWarnings("unchecked")
+	public static String getAuthForKeycloakUser(String user) {
+		org.json.simple.JSONObject actualrequest = getRequestJson(AUTH_INTERNAL_REQUEST);
+
+		org.json.simple.JSONObject request = new org.json.simple.JSONObject();
+		request.put(GlobalConstants.APPID, PreRegConfigManager.getAdminAppId());
+		request.put(GlobalConstants.PASSWORD, GlobalConstants.MOSIP123);
+		request.put(GlobalConstants.USER_NAME, BaseTestCase.currentModule + "-" + user);
+		request.put(GlobalConstants.CLIENTID, PreRegConfigManager.getAdminClientId());
+		request.put(GlobalConstants.CLIENTSECRET, PreRegConfigManager.getAdminClientSecret());
+		actualrequest.put(GlobalConstants.REQUEST, request);
+
+		Response response = AdminTestUtil.postWithJson(PreRegConfigManager.getproperty("authenticationInternal"),
+				actualrequest);
+		JSONObject responseData = new JSONObject(response.getBody().asString()).optJSONObject("response");
+		String token = responseData == null ? "" : responseData.optString(GlobalConstants.TOKEN, "");
+
+		Set<String> expectedRoles = new java.util.TreeSet<>();
+		for (String role : PreRegConfigManager.getRolesForUser(user).split(","))
+			if (!role.isBlank())
+				expectedRoles.add(role.trim());
+		Set<String> tokenRoles = getTokenRealmRoles(token);
+		if (expectedRoles.isEmpty() || !expectedRoles.equals(tokenRoles)) {
+			logger.error("Token roles for " + user + " are " + tokenRoles + ", expected " + expectedRoles
+					+ "; check roles." + user + " in prereg.properties and the Keycloak realm roles");
+			return "";
+		}
+		return token;
+	}
+
+	/** Client token for mosip-reg-client, the service account datasync uses to call the application service. */
+	@SuppressWarnings("unchecked")
+	public static String getAuthForRegClient() {
+		org.json.simple.JSONObject actualrequest = getRequestJson(AUTH_REQUEST);
+
+		org.json.simple.JSONObject request = new org.json.simple.JSONObject();
+		request.put(GlobalConstants.APPID, PreRegConfigManager.getproperty("mosip_regclient_app_id"));
+		request.put(GlobalConstants.CLIENTID, PreRegConfigManager.getproperty("mosip_reg_client_id"));
+		request.put(GlobalConstants.SECRETKEY, PreRegConfigManager.getproperty("mosip_reg_client_secret"));
+		actualrequest.put(GlobalConstants.REQUEST, request);
+
+		Response response = AdminTestUtil.postWithJson(
+				PreRegConfigManager.getproperty(GlobalConstants.AUTH_CLIENT_IDSECRET_KEYURL), actualrequest);
+		String token = response.getCookie(GlobalConstants.AUTHORIZATION);
+		if (token == null) {
+			logger.error("Reg client login failed with status " + response.getStatusCode());
+			return "";
+		}
+		return token;
+	}
+
+	/** Realm roles of a JWT, without the Keycloak default roles; empty if none. */
+	public static Set<String> getTokenRealmRoles(String token) {
+		Set<String> roles = new java.util.TreeSet<>();
+		try {
+			Map<String, Object> realmAccess = JWT.decode(token).getClaim("realm_access").asMap();
+			Object list = realmAccess == null ? null : realmAccess.get("roles");
+			if (list instanceof List<?>) {
+				for (Object role : (List<?>) list) {
+					String name = String.valueOf(role);
+					if (!name.equals("offline_access") && !name.equals("uma_authorization")
+							&& !name.startsWith("default-roles-"))
+						roles.add(name);
+				}
+			}
+		} catch (Exception e) {
+			// not a JWT or no token
+		}
+		return roles;
+	}
+
+	/**
+	 * Pre registration access-test roles (see getAuthTokenByRole) are sent through the commons "userDefinedCookie"
+	 * path with the token as the input's cookie; every other role is unchanged.
+	 */
+	@Override
+	protected Response getWithPathParamAndCookie(String url, String jsonInput, boolean auditLogCheck, String cookieName,
+			String role, String testCaseName, boolean bothAccessAndIdToken) throws SecurityXSSException {
+		String preRegToken = testCaseName.contains("NOAUTH") ? null : getAuthTokenByRole(role);
+		if (preRegToken == null)
+			return super.getWithPathParamAndCookie(url, jsonInput, auditLogCheck, cookieName, role, testCaseName,
+					bothAccessAndIdToken);
+		// An empty cookie would get a generic server error, not an answer about the role, so fail the case here.
+		if (preRegToken.isEmpty())
+			throw new IllegalStateException("No valid token for role " + role
+					+ "; check roles." + role + " in prereg.properties, the Keycloak realm roles and the client secret");
+
+		Reporter.log("<b><u>Token user</u></b><pre>" + getTokenUserId(preRegToken) + " (role " + role
+				+ ", realm roles " + getTokenRealmRoles(preRegToken) + ")</pre>");
+		JSONObject request = new JSONObject(jsonInput);
+		request.put(GlobalConstants.COOKIE, preRegToken);
+		return super.getWithPathParamAndCookie(url, request.toString(), auditLogCheck, cookieName, "userDefinedCookie",
+				testCaseName, bothAccessAndIdToken);
 	}
 
 	/**
