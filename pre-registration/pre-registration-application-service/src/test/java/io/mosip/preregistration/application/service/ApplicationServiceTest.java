@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ContextConfiguration;
@@ -745,6 +746,63 @@ public class ApplicationServiceTest {
 		Mockito.when(applicationRepository.findByApplicationId(Mockito.any())).thenReturn(applicationEntity);
 		MainResponseDTO<String> response = applicationService.getApplicationStatus(applicationId);
 		Assert.assertEquals(response.getResponse(), "Success");
+	}
+
+	@Test
+	public void testgetAllApplicationsForUserSuccess() {
+		ApplicationEntity applicationEntity = new ApplicationEntity();
+		applicationEntity.setApplicationId("1234567890");
+		Mockito.when(userDetailsService.getUserLookupIds(Mockito.any(), Mockito.anyBoolean()))
+				.thenReturn(List.of("test-user"));
+		Mockito.when(applicationRepository.findByCreatedByIn(List.of("test-user")))
+				.thenReturn(List.of(applicationEntity));
+		MainResponseDTO<ApplicationsListDTO> response = applicationService.getAllApplicationsForUser();
+		Assert.assertEquals("1234567890", response.getResponse().getAllApplications().get(0).getApplicationId());
+	}
+
+	@Test
+	public void testgetAllApplicationsForUserForBookingTypeWithoutLookupIds() {
+		Mockito.when(userDetailsService.getUserLookupIds(Mockito.any(), Mockito.anyBoolean())).thenReturn(List.of());
+		MainResponseDTO<ApplicationsListDTO> response = applicationService
+				.getAllApplicationsForUserForBookingType(BookingTypeCodes.NEW_PREREGISTRATION.toString());
+		Assert.assertTrue(response.getResponse().getAllApplications().isEmpty());
+		Mockito.verify(applicationRepository, Mockito.never()).findByCreatedByInBookingType(Mockito.anyList(),
+				Mockito.any());
+	}
+
+	private void mockIndividualUser(String userId) {
+		AuthUserDetails applicationUser = Mockito.mock(AuthUserDetails.class);
+		Mockito.when(applicationUser.getUserId()).thenReturn(userId);
+		Mockito.doReturn(List.of(new SimpleGrantedAuthority("ROLE_INDIVIDUAL"))).when(applicationUser)
+				.getAuthorities();
+		Authentication authentication = Mockito.mock(Authentication.class);
+		SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+		Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+		SecurityContextHolder.setContext(securityContext);
+		Mockito.when(authentication.getPrincipal()).thenReturn(applicationUser);
+	}
+
+	@Test
+	public void getApplicationStatusIndividualOwnerTest() {
+		mockIndividualUser("4665");
+		ApplicationEntity applicationEntity = new ApplicationEntity();
+		applicationEntity.setApplicationId("123");
+		applicationEntity.setBookingStatusCode("Booked");
+		applicationEntity.setCrBy(getCanonicalUserIdString("4665"));
+		Mockito.when(applicationRepository.findByApplicationId("123")).thenReturn(applicationEntity);
+		MainResponseDTO<String> response = applicationService.getApplicationStatus("123");
+		Assert.assertEquals("Booked", response.getResponse());
+	}
+
+	@Test(expected = PreIdInvalidForUserIdException.class)
+	public void getApplicationStatusIndividualNotOwnerTest() {
+		mockIndividualUser("4665");
+		ApplicationEntity applicationEntity = new ApplicationEntity();
+		applicationEntity.setApplicationId("123");
+		applicationEntity.setBookingStatusCode("Booked");
+		applicationEntity.setCrBy(getCanonicalUserIdString("another-user"));
+		Mockito.when(applicationRepository.findByApplicationId("123")).thenReturn(applicationEntity);
+		applicationService.getApplicationStatus("123");
 	}
 
 }

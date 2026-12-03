@@ -4,7 +4,7 @@ GetBookingsForRegCenter:
       uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_01
       checkErrorsOnlyInResponse: true  
       description: Validate that fetching bookings for a registration center is successfully processed when all mandatory fields are provided with valid values
-      role: batch
+      role: admin
       restMethod: get
       inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
       outputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenterResult
@@ -17,7 +17,7 @@ GetBookingsForRegCenter:
       endPoint: /preregistration/v1/applications/bookings/{regCenterId}?appointmentDate=2020-45461&appointmentToDate=2034-10-13
       uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_02
       description: Validate that fetching bookings for a registration center fails when the date is provided in an invalid format
-      role: batch
+      role: admin
       restMethod: get
       inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
       outputTemplate: preReg/error
@@ -35,7 +35,7 @@ GetBookingsForRegCenter:
       endPoint: /preregistration/v1/applications/bookings/{regCenterId}?appointmentDate=2020-10-01&appointmentToDate=2034-10-13
       uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_03
       description: Validate that fetching bookings for a registration center fails when an invalid registration center ID is provided
-      role: batch
+      role: admin
       restMethod: get
       inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
       outputTemplate: preReg/error
@@ -53,7 +53,7 @@ GetBookingsForRegCenter:
       endPoint: /preregistration/v1/applications/bookings/{regCenterId}?appointmentDate=20204y464tg1&appointmentToDate=2034-10-13
       uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_04
       description: Validate that fetching bookings for a registration center fails when both the registration center ID and date are invalid
-      role: batch
+      role: admin
       restMethod: get
       inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
       outputTemplate: preReg/error
@@ -64,6 +64,24 @@ GetBookingsForRegCenter:
    "errors": [
     {
       "errorCode": "PRG_APP_013"
+    }
+  ]
+}'
+   Prereg_GetBookingsForRegCenter_Resident_Forbidden:
+      endPoint: /preregistration/v1/applications/bookings/{regCenterId}?appointmentDate=2020-10-01&appointmentToDate=2034-10-13
+      uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_05
+      description: Validate that fetching bookings for a registration center is not allowed for a resident (INDIVIDUAL role)
+      role: batch
+      restMethod: get
+      inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
+      outputTemplate: preReg/error
+      input: '{
+  "regCenterId": "10003"
+}'
+      output: '{
+   "errors": [
+    {
+      "errorCode": "KER-ATH-403"
     }
   ]
 }'
