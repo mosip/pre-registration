@@ -15,7 +15,7 @@ The **Pre Registration API Test Rig** is designed for the execution of module-wi
 
 ## Coverage
 
-This test rig covers only **external API endpoints** exposed by the pre registration services module.
+This test rig covers the **external API endpoints** exposed by the pre registration services module. Some cases also check the environment directly: the application-service actuator, the `mosip_prereg` and `mosip_audit` databases, and the mock SMTP mailbox.
 
 ---
 
@@ -38,6 +38,11 @@ Before running the automation tests, ensure the following software is installed 
 - The `settings.xml` file should be present in two places:
   - In the regular Maven configuration folder (`/conf`)
   - Under `/usr/local/maven/conf/`
+
+### Environment Access
+
+- Run against the internal host (`https://api-internal.<env_name>.mosip.net`). The application-service actuator (`/preregistration/v1/actuator/env`) is routed only there.
+- The rig reads `mosip.prereg.pii.backward.compatibility` from the actuator once per run to choose the `PiiCompatOn` / `PiiCompatOff` cases. If the actuator can't be read or the value is masked, the rig uses `true`, logs an error and skips `TC_prereg_PiiEnvironment_01`.
 
 ---
 
@@ -66,8 +71,10 @@ You can access the test automation code using either of the following methods:
 1. Navigate to the prereg.properties file located at:
     ```sh
     pre-registration\api-test\src\main\resources\config\prereg.properties
+    ```
 2. Open the file in your preferred editor
 3. Update the client secret values and other required credentials as per your environment
+4. Leave `preregActuatorEndpoint` at its default (`/preregistration/v1/actuator/env`) unless the application service uses a different context path
 
 ---
 
