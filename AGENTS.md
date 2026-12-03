@@ -63,7 +63,7 @@ Swagger UI (once running): `http://localhost:8080/preregistration/v1/application
 
 ## Module Structure
 
-The Maven parent is `pre-registration/pom.xml` (`groupId: io.mosip.preregistration`, current version: `1.3.1-SNAPSHOT`, `kernel.bom.version` 1.3.0). It contains five modules:
+The Maven parent is `pre-registration/pom.xml` (`groupId: io.mosip.preregistration`, current version: `1.3.1-SNAPSHOT`, `kernel.bom.version` 1.3.2). It contains five modules:
 
 | Module | Role |
 |---|---|
