@@ -33,8 +33,7 @@ public enum ErrorMessages {
 	ERROR_WHILE_PARSING("Error while Parsing the kernel response"),//PRG_CORE_REQ_021
 	MASTERDATA_SERVICE_CALL_FAIL("Error while calling masterdata"),//PRG_CORE_REQ_022
 	INVALID_BOOKING_TYPE("Booking Type is invalid"), // PRG_CORE_REQ_023
-	USER_LOOKUP_FAILED("Failed to resolve internal user ID"), // PRG_CORE_REQ_024
-	RESOURCE_NOT_FOUND("No resource found"); // PRG_CORE_REQ_025
+	USER_LOOKUP_FAILED("Failed to resolve internal user ID"); // PRG_CORE_REQ_024
 	
 	/**
 	 * Creates a error messages.

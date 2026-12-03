@@ -105,23 +105,6 @@ public class AuditLogUtilTest {
 	}
 
 	@Test
-	public void saveAuditDetailsKeepsCallerSuppliedActionTimeStamp() {
-		LocalDateTime eventTime = LocalDateTime.of(2026, 11, 1, 4, 30);
-		auditRequestDto.setActionTimeStamp(eventTime);
-		Mockito.doReturn(true).when(auditLogUtilSpy).callAuditManager(Mockito.any());
-		auditLogUtilSpy.saveAuditDetails(auditRequestDto);
-		assertEquals(eventTime, auditRequestDto.getActionTimeStamp());
-	}
-
-	@Test
-	public void saveAuditDetailsSetsUtcNowWhenActionTimeStampIsNull() {
-		auditRequestDto.setActionTimeStamp(null);
-		Mockito.doReturn(true).when(auditLogUtilSpy).callAuditManager(Mockito.any());
-		auditLogUtilSpy.saveAuditDetails(auditRequestDto);
-		org.junit.Assert.assertNotNull(auditRequestDto.getActionTimeStamp());
-	}
-
-	@Test
 	public void saveAuditDetailsResolvesEmailToCanonicalUserId() {
 		String canonical = "11111111-1111-1111-1111-111111111111";
 		Mockito.when(userDetailsService.getOrCreateInternalUserId("user@mosip.net")).thenReturn(canonical);

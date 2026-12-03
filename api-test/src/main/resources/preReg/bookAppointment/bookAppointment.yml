@@ -108,7 +108,7 @@ BookAppointment:
       "requesttime": "$TIMESTAMP$"
     }'
     output: '{
-      "responseCode": "404"
+      "responseCode": "500"
     }'
 
   Prereg_BookAppointment_Invalid_Id:

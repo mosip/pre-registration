@@ -33,7 +33,7 @@ Captcha and datasync are **not** separate deployables. Their code runs in-proces
 
 PRID generation stays a **separate** deployable (`pridgenerator-service`). Callers keep `GET /v1/pridgenerator/prid`. The HTTP service still calls `mosip.io.prid.url`.
 
-Booking (`io.mosip.preregistration.booking`) was imported from [mosip-ref-impl `pre-registration-booking-service`](https://github.com/mosip/mosip-ref-impl/tree/develop/pre-registration-booking-service) into `pre-registration-service`. Git history of that subdirectory is the `booking-hist` remote (`issue-1633`, git-filter-repo). Callers keep `/preregistration/v1/appointment/**`.
+Booking (`io.mosip.preregistration.booking`) was imported from [mosip-ref-impl issue-1633](https://github.com/mosip/mosip-ref-impl/tree/issue-1633/pre-registration-booking-service) into `pre-registration-service`. Git history of that subdirectory is the `booking-hist` remote (`issue-1633`, git-filter-repo). Callers keep `/preregistration/v1/appointment/**`.
 
 Version **1.4.1-SNAPSHOT**. Parent: `org.springframework.boot:spring-boot-starter-parent:4.1.1`. Java 21. No `kernel-bom`. Detailed Boot 4 steps: [docs/design/spring-boot-4.md](docs/design/spring-boot-4.md).
 
@@ -48,8 +48,8 @@ PostgreSQL 10.2+. Application tables: [db_scripts/mosip_prereg](db_scripts/mosip
 From `pre-registration/local-dev-setup/`:
 
 ```text
-bash run-local-stack.sh up
-bash run-prereg-local.sh run
+./run-local-stack.sh up
+./run-prereg-local.sh run
 ```
 
 Windows cmd: `run-prereg-local.bat run`. Details: [LOCAL-DEV-SETUP.md](pre-registration/local-dev-setup/LOCAL-DEV-SETUP.md).

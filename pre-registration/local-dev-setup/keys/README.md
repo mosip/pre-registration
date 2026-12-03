@@ -2,8 +2,6 @@
 
 Key Manager uses **PKCS12** under `keys/` (not SoftHSM). `mosip-prereg-ks.p12` stays paired with the static key seed inlined in `deps/init.sql`.
 
-After starting the local stack, `git status` may show `keys/mosip-prereg-ks.p12` as modified. Key Manager can update this keystore during startup. This is expected. Leave the local keystore change out of commits.
-
 ## Required for keymanager-service
 
 | File | Password | Purpose |

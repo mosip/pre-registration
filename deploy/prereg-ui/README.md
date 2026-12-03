@@ -6,12 +6,12 @@
 * Make sure this domain points to the public load balancer; PreReg UI is exposed to the public.
 ## Install
   ```sh
-  ./install.sh [kubeconfig]
+  ./install.sh
   ```
 
 ## Uninstall
 ```sh
-./delete.sh [kubeconfig]
+./delete.sh
 ```
 ## Restart
 ```sh

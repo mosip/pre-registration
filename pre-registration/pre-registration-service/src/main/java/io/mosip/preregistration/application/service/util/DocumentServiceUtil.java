@@ -6,13 +6,11 @@ import static io.mosip.preregistration.application.constant.PreRegApplicationCon
 
 import java.io.BufferedInputStream;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 import io.mosip.preregistration.core.common.service.ApplicationIdentityMigrationService;
@@ -73,8 +71,6 @@ import io.mosip.preregistration.core.util.ValidationUtil;
  */
 @Component
 public class DocumentServiceUtil {
-
-	private static final AtomicBoolean pdfBox3Unavailable = new AtomicBoolean(false);
 
 	/**
 	 * Autowired reference for {@link #VirusScanner}
@@ -506,20 +502,6 @@ public class DocumentServiceUtil {
 		return !validMandatoryDocForApplicant.isEmpty();
 	}
 
-	private boolean isPdfUpload(MultipartFile file) {
-		List<String> supportedExtensions = Arrays.asList(fileExtension.split(","));
-		if (!supportedExtensions.contains("PDF")) {
-			return false;
-		}
-		String contentType = file.getContentType();
-		if ("application/pdf".equals(contentType)) {
-			return true;
-		}
-		String originalName = file.getOriginalFilename();
-		return "application/octet-stream".equals(contentType) && originalName != null
-				&& originalName.toLowerCase(Locale.ROOT).endsWith(".pdf");
-	}
-
 	/**
 	 * Indicates whether password protected file.
 	 *
@@ -528,248 +510,23 @@ public class DocumentServiceUtil {
 	 * @throws java.io.IOException when the operation cannot complete
 	 */
 	public boolean isPasswordProtectedFile(MultipartFile file) throws java.io.IOException {
-		if (!isPdfUpload(file)) {
-			return false;
-		}
-		byte[] bytes;
-		try (InputStream inputStream = new BufferedInputStream(file.getInputStream())) {
-			bytes = inputStream.readAllBytes();
-		}
-		if (pdfTrailerHasEncrypt(bytes)) {
-			return true;
-		}
-		if (pdfBox3Unavailable.get()) {
-			return false;
-		}
-		PDDocument document = null;
-		try {
-			document = Loader.loadPDF(bytes);
-			return document.isEncrypted();
-		} catch (InvalidPasswordException e) {
-			log.error("Invalid password for PDF", file.getOriginalFilename(), e);
-			return true;
-		} catch (LinkageError e) {
-			pdfBox3Unavailable.set(true);
-			log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"PDFBox 3 APIs unavailable (loader.path PDFBox 2); using trailer /Encrypt check");
-			return pdfTrailerHasEncrypt(bytes);
-		} finally {
-			if (document != null) {
-				document.close();
-			}
-		}
-	}
-
-	/**
-	 * Encrypted PDFs declare {@code /Encrypt} in the last trailer or the last
-	 * cross-reference stream dictionary. Used when PDFBox 3 {@code Loader.loadPDF}
-	 * cannot run because {@code loader.path} virus-scanner jars shadow PDFBox 2
-	 * {@code IOUtils}. Only those structural dictionaries are inspected so
-	 * {@code /Encrypt} in page content does not count.
-	 */
-	public static boolean pdfTrailerHasEncrypt(byte[] pdf) {
-		if (pdf == null || pdf.length == 0) {
-			return false;
-		}
-		String text = new String(pdf, StandardCharsets.ISO_8859_1);
-		int startxref = text.lastIndexOf("startxref");
-		if (startxref < 0) {
-			return false;
-		}
-		if (dictHasEncryptName(trailerDictionaryBefore(text, startxref))) {
-			return true;
-		}
-		int offset = parseStartxrefOffset(text, startxref + "startxref".length());
-		if (offset < 0 || offset >= text.length()) {
-			return false;
-		}
-		return dictHasEncryptName(xrefStreamDictionary(text, offset));
-	}
-
-	private static String trailerDictionaryBefore(String text, int startxref) {
-		int from = Math.max(0, startxref - 16384);
-		String before = text.substring(from, startxref);
-		int trailer = before.lastIndexOf("trailer");
-		if (trailer < 0) {
-			return "";
-		}
-		return extractFirstDict(before.substring(trailer));
-	}
-
-	private static String xrefStreamDictionary(String text, int offset) {
-		int end = Math.min(text.length(), offset + 32768);
-		String window = text.substring(offset, end);
-		int streamAt = indexOfPdfKeyword(window, "stream");
-		if (streamAt >= 0) {
-			window = window.substring(0, streamAt);
-		}
-		return extractFirstDict(window);
-	}
-
-	private static int parseStartxrefOffset(String text, int from) {
-		int i = from;
-		while (i < text.length() && Character.isWhitespace(text.charAt(i))) {
-			i++;
-		}
-		int begin = i;
-		while (i < text.length() && text.charAt(i) >= '0' && text.charAt(i) <= '9') {
-			i++;
-		}
-		if (begin == i) {
-			return -1;
-		}
-		try {
-			return Integer.parseInt(text.substring(begin, i));
-		} catch (NumberFormatException ex) {
-			return -1;
-		}
-	}
-
-	private static String extractFirstDict(String text) {
-		int open = text.indexOf("<<");
-		if (open < 0) {
-			return "";
-		}
-		int depth = 0;
-		for (int i = open; i < text.length(); i++) {
-			char c = text.charAt(i);
-			if (c == '(') {
-				i = skipPdfLiteralString(text, i);
-				continue;
-			}
-			if (c == '<') {
-				if (i + 1 < text.length() && text.charAt(i + 1) == '<') {
-					depth++;
-					i++;
-					continue;
-				}
-				i = skipPdfHexString(text, i);
-				continue;
-			}
-			if (c == '>' && i + 1 < text.length() && text.charAt(i + 1) == '>') {
-				depth--;
-				i++;
-				if (depth == 0) {
-					return text.substring(open, i + 1);
-				}
-			}
-		}
-		return text.substring(open);
-	}
-
-	private static int skipPdfLiteralString(String text, int openParen) {
-		int i = openParen + 1;
-		int parenDepth = 1;
-		while (i < text.length() && parenDepth > 0) {
-			char c = text.charAt(i);
-			if (c == '\\') {
-				i++;
-				if (i >= text.length()) {
-					break;
-				}
-				char escaped = text.charAt(i);
-				if (escaped == '\r') {
-					i++;
-					if (i < text.length() && text.charAt(i) == '\n') {
-						i++;
-					}
-					continue;
-				}
-				i++;
-				continue;
-			}
-			if (c == '(') {
-				parenDepth++;
-			} else if (c == ')') {
-				parenDepth--;
-			}
-			i++;
-		}
-		return i - 1;
-	}
-
-	private static int skipPdfHexString(String text, int openLt) {
-		int i = openLt + 1;
-		while (i < text.length()) {
-			if (text.charAt(i) == '>') {
-				return i;
-			}
-			i++;
-		}
-		return text.length() - 1;
-	}
-
-	private static boolean dictHasEncryptName(String dict) {
-		if (dict == null || dict.isEmpty()) {
-			return false;
-		}
-		int i = 0;
-		while ((i = dict.indexOf('/', i)) >= 0) {
-			int start = i + 1;
-			int end = start;
-			while (end < dict.length() && isPdfNameChar(dict.charAt(end))) {
-				end++;
-			}
-			if (end > start && "Encrypt".equals(decodePdfName(dict.substring(start, end)))) {
+		String contentType = file.getContentType();
+		List<String> supportedExtensions = Arrays.asList(fileExtension.split(","));
+		if (supportedExtensions.contains("PDF") && "application/pdf".equals(contentType)) {
+			PDDocument document = null;
+			try (InputStream inputStream = new BufferedInputStream(file.getInputStream())) {
+				document = Loader.loadPDF(inputStream.readAllBytes());
+			} catch (InvalidPasswordException e) {
+				log.error("Invalid password for PDF", file.getOriginalFilename(), e);
 				return true;
+			} finally {
+				if (document != null){
+					document.close();
+				}
 			}
-			i = Math.max(end, i + 1);
 		}
 		return false;
-	}
-
-	private static String decodePdfName(String raw) {
-		StringBuilder decoded = new StringBuilder(raw.length());
-		for (int i = 0; i < raw.length(); i++) {
-			char c = raw.charAt(i);
-			if (c == '#' && i + 2 < raw.length()) {
-				int hi = hexValue(raw.charAt(i + 1));
-				int lo = hexValue(raw.charAt(i + 2));
-				if (hi >= 0 && lo >= 0) {
-					decoded.append((char) ((hi << 4) | lo));
-					i += 2;
-					continue;
-				}
-			}
-			decoded.append(c);
-		}
-		return decoded.toString();
-	}
-
-	private static int hexValue(char c) {
-		if (c >= '0' && c <= '9') {
-			return c - '0';
-		}
-		if (c >= 'A' && c <= 'F') {
-			return c - 'A' + 10;
-		}
-		if (c >= 'a' && c <= 'f') {
-			return c - 'a' + 10;
-		}
-		return -1;
-	}
-
-	private static int indexOfPdfKeyword(String text, String keyword) {
-		int from = 0;
-		while (from < text.length()) {
-			int at = text.indexOf(keyword, from);
-			if (at < 0) {
-				return -1;
-			}
-			boolean startOk = at == 0 || Character.isWhitespace(text.charAt(at - 1));
-			int after = at + keyword.length();
-			boolean endOk = after >= text.length() || Character.isWhitespace(text.charAt(after));
-			if (startOk && endOk) {
-				return at;
-			}
-			from = at + 1;
-		}
-		return -1;
-	}
-
-	private static boolean isPdfNameChar(char c) {
-		return c > ' ' && "/%()<>[]{}".indexOf(c) < 0;
-	}
+    }
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
 	/**

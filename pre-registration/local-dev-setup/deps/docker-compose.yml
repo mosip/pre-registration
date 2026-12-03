@@ -4,7 +4,7 @@ name: prereg-local
 services:
 
   postgres:
-    image: 'postgres:16-bookworm'
+    image: 'postgres:bookworm'
     container_name: prereg_local_postgres
     ports:
       - 5455:5432
@@ -25,7 +25,7 @@ services:
       start_period: 10s
 
   config-server:
-    image: mosipid/config-server:1.1.2
+    image: mosipid/config-server:latest
     container_name: prereg_local_config_server
     ports:
       - "51100:51000"
@@ -83,7 +83,7 @@ services:
   # Document object store (S3Adapter). Boot does not need MinIO; upload/download does.
   # Credentials match s3.accesskey / s3.secretkey in local mosip-config.
   minio:
-    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    image: minio/minio:RELEASE.2024-12-18T13-15-44Z
     container_name: prereg_local_minio
     ports:
       - "9000:9000"
@@ -100,7 +100,7 @@ services:
       start_period: 10s
 
   minio-init:
-    image: pgsty/mc:RELEASE.2026-11-12T00-00-00Z
+    image: minio/mc:latest
     container_name: prereg_local_minio_init
     depends_on:
       minio:
@@ -133,8 +133,7 @@ services:
       SPRING_CLOUD_CONFIG_LABEL: develop
       KM_CONFIG_DIR: /home/mosip/config
       KM_URL: http://127.0.0.1:8088
-    # /bootstrap is :ro — strip CR into /tmp instead of sed -i.
-    entrypoint: ["/bin/bash", "-c", "sed 's/\\r$//' /bootstrap/bootstrap.sh > /tmp/bootstrap.sh && exec /bin/bash /tmp/bootstrap.sh"]
+    entrypoint: ["/bin/bash", "/bootstrap/bootstrap.sh"]
     healthcheck:
       test:
         [

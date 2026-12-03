@@ -250,20 +250,11 @@ echo   port    %PORT%
 call :print_endpoints
 exit /b 0
 
-:now_epoch
-set "NOW_EPOCH=0"
-for /f "delims=." %%S in ('powershell -NoProfile -Command "Get-Date -UFormat %%s"') do set "NOW_EPOCH=%%S"
-exit /b 0
-
 :wait_ready
 set /a WAIT_MAX=%~1
 if "!WAIT_MAX!"=="" set /a WAIT_MAX=90
-call :now_epoch
-set /a WAIT_START=!NOW_EPOCH!
+set /a WAIT_ELAPSED=0
 :wait_ready_loop
-call :now_epoch
-set /a WAIT_ELAPSED=NOW_EPOCH-WAIT_START
-if !WAIT_ELAPSED! LSS 0 set /a WAIT_ELAPSED=0
 if !WAIT_ELAPSED! GEQ !WAIT_MAX! goto :wait_ready_fail
 
 call :port_in_use
@@ -285,6 +276,7 @@ if exist "%LOG_FILE%" (
 
 echo     ... still starting ^(!WAIT_ELAPSED!s / !WAIT_MAX!s^)
 ping -n 3 127.0.0.1 >nul
+set /a WAIT_ELAPSED+=2
 goto :wait_ready_loop
 
 :wait_ready_fail

@@ -3,12 +3,12 @@
 
 ## Install
 ```sh
-./install.sh [kubeconfig]
+./install.sh
   ```
 
 ## Uninstall
 ```sh
-./delete.sh [kubeconfig]
+./delete.sh
 ```
 
 ## Restart

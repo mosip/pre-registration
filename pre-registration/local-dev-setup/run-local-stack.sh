@@ -61,7 +61,6 @@ ensure_ref_impl_jars() {
   mkdir -p "$ADDITIONAL_JARS_DIR"
   if [[ -f "$IDOBJECTVALIDATOR_JAR" && -f "$VIRUSSCANNER_JAR" ]]; then
     info "Ref-impl loader jars already present under $ADDITIONAL_JARS_DIR"
-    strip_pdfbox_from_virusscanner
     return 0
   fi
   need_cmd git
@@ -79,37 +78,6 @@ ensure_ref_impl_jars() {
     || die "Could not obtain kernel-ref-idobjectvalidator. See deps/additional_jars/README.md"
   copy_ref_jar kernel-virusscanner-clamav "$VIRUSSCANNER_JAR" "$work" \
     || die "Could not obtain kernel-virusscanner-clamav. See deps/additional_jars/README.md"
-  strip_pdfbox_from_virusscanner
-}
-
-strip_pdfbox_from_virusscanner() {
-  [[ -f "$VIRUSSCANNER_JAR" ]] || return 0
-  if command -v zip >/dev/null 2>&1; then
-    if zip -d "$VIRUSSCANNER_JAR" 'org/apache/pdfbox/*' 'org/apache/fontbox/*' >/dev/null 2>&1; then
-      info "Stripped bundled PDFBox from $VIRUSSCANNER_JAR"
-    fi
-    return 0
-  fi
-  if command -v python >/dev/null 2>&1 || command -v python3 >/dev/null 2>&1; then
-    local py
-    py="$(command -v python3 || command -v python)"
-    "$py" - "$VIRUSSCANNER_JAR" <<'PY' && info "Stripped bundled PDFBox from $VIRUSSCANNER_JAR" || true
-import os, sys, zipfile
-src = sys.argv[1]
-skip = lambda n: n.startswith("org/apache/pdfbox/") or n.startswith("org/apache/fontbox/")
-with zipfile.ZipFile(src, "r") as zin:
-    names = zin.namelist()
-    if not any(skip(n) for n in names):
-        raise SystemExit(0)
-    tmp = src + ".tmp"
-    with zipfile.ZipFile(tmp, "w") as zout:
-        for item in zin.infolist():
-            if skip(item.filename):
-                continue
-            zout.writestr(item, zin.read(item.filename))
-os.replace(tmp, src)
-PY
-  fi
 }
 
 cmd_prep() {
@@ -133,8 +101,7 @@ usage() {
   cat <<EOF
 $0 [command]
 
-  up       Start Postgres :5455, config-server :51100, WireMock :8082, MinIO :9000, keymanager :8088, mock-smtp :8080/:8025/:8081, notifier :8083
-  build    docker compose build (needs network)
+  up       Start Postgres :5455, config-server :51100, WireMock :8082, keymanager :8088, mock-smtp :8080/:8025/:8081, notifier :8083
   prep     Fetch loader jars (idobjectvalidator + virusscanner)
   down     Stop containers, keep volumes
   wipe     down -v then up (re-runs init SQL)
@@ -150,12 +117,11 @@ cmd_up() {
   need_docker
   cmd_prep
   log "==> starting prereg local deps"
-  compose up -d
+  compose up -d --build
   compose ps
   log "Postgres     localhost:5455  mosip_prereg / prereguser / mosip123"
   log "config-server http://localhost:51100/config"
   log "WireMock      http://localhost:8082"
-  log "MinIO         http://localhost:9000  console :9001  bucket prereg"
   log "keymanager    http://localhost:8088/v1/keymanager"
   log "mock-smtp     http://localhost:8080  SMTP :8025  WS :8081"
   log "notifier      http://localhost:8083/v1/notifier"
@@ -167,7 +133,6 @@ shift || true
 case "$cmd" in
   -h|--help|help) usage ;;
   up) cmd_up ;;
-  build) need_docker; compose build ;;
   prep|prepare) cmd_prep ;;
   down) need_docker; compose down ;;
   wipe) need_docker; compose down -v; cmd_up ;;
