@@ -3,8 +3,8 @@ GetBookingsForRegCenter:
       endPoint: /preregistration/v1/applications/bookings/{regCenterId}?appointmentDate=2020-10-01&appointmentToDate=2034-10-13
       uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_01
       checkErrorsOnlyInResponse: true  
-      description: Validate that fetching bookings for a registration center is successfully processed when all mandatory fields are provided with valid values
-      role: admin
+      description: Validate that fetching bookings for a registration center is successfully processed for a user with only the REGISTRATION_OFFICER role when all mandatory fields are provided with valid values
+      role: regofficer
       restMethod: get
       inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
       outputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenterResult
@@ -17,7 +17,7 @@ GetBookingsForRegCenter:
       endPoint: /preregistration/v1/applications/bookings/{regCenterId}?appointmentDate=2020-45461&appointmentToDate=2034-10-13
       uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_02
       description: Validate that fetching bookings for a registration center fails when the date is provided in an invalid format
-      role: admin
+      role: regofficer
       restMethod: get
       inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
       outputTemplate: preReg/error
@@ -35,7 +35,7 @@ GetBookingsForRegCenter:
       endPoint: /preregistration/v1/applications/bookings/{regCenterId}?appointmentDate=2020-10-01&appointmentToDate=2034-10-13
       uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_03
       description: Validate that fetching bookings for a registration center fails when an invalid registration center ID is provided
-      role: admin
+      role: regofficer
       restMethod: get
       inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
       outputTemplate: preReg/error
@@ -53,7 +53,7 @@ GetBookingsForRegCenter:
       endPoint: /preregistration/v1/applications/bookings/{regCenterId}?appointmentDate=20204y464tg1&appointmentToDate=2034-10-13
       uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_04
       description: Validate that fetching bookings for a registration center fails when both the registration center ID and date are invalid
-      role: admin
+      role: regofficer
       restMethod: get
       inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
       outputTemplate: preReg/error
@@ -72,6 +72,85 @@ GetBookingsForRegCenter:
       uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_05
       description: Validate that fetching bookings for a registration center is not allowed for a resident (INDIVIDUAL role)
       role: batch
+      restMethod: get
+      inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
+      outputTemplate: preReg/error
+      input: '{
+  "regCenterId": "10003"
+}'
+      output: '{
+   "errors": [
+    {
+      "errorCode": "KER-ATH-403"
+    }
+  ]
+}'
+
+   Prereg_GetBookingsForRegCenter_RegSupervisor_Smoke_sid:
+      endPoint: /preregistration/v1/applications/bookings/{regCenterId}?appointmentDate=2020-10-01&appointmentToDate=2034-10-13
+      uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_06
+      checkErrorsOnlyInResponse: true
+      description: Validate that fetching bookings for a registration center is successfully processed for a user with only the REGISTRATION_SUPERVISOR role
+      role: regsupervisor
+      restMethod: get
+      inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
+      outputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenterResult
+      input: '{
+  "regCenterId": "10003"
+}'
+      output: '{
+}'
+   Prereg_GetBookingsForRegCenter_RegAdmin_Smoke_sid:
+      endPoint: /preregistration/v1/applications/bookings/{regCenterId}?appointmentDate=2020-10-01&appointmentToDate=2034-10-13
+      uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_07
+      checkErrorsOnlyInResponse: true
+      description: Validate that fetching bookings for a registration center is successfully processed for a user with only the REGISTRATION_ADMIN role
+      role: regadminonly
+      restMethod: get
+      inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
+      outputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenterResult
+      input: '{
+  "regCenterId": "10003"
+}'
+      output: '{
+}'
+   Prereg_GetBookingsForRegCenter_RegClient_Smoke_sid:
+      endPoint: /preregistration/v1/applications/bookings/{regCenterId}?appointmentDate=2020-10-01&appointmentToDate=2034-10-13
+      uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_08
+      checkErrorsOnlyInResponse: true
+      description: Validate that fetching bookings for a registration center is successfully processed for the registration client service account (mosip-reg-client)
+      role: regclient
+      restMethod: get
+      inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
+      outputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenterResult
+      input: '{
+  "regCenterId": "10003"
+}'
+      output: '{
+}'
+   Prereg_GetBookingsForRegCenter_GlobalAdmin_Forbidden:
+      endPoint: /preregistration/v1/applications/bookings/{regCenterId}?appointmentDate=2020-10-01&appointmentToDate=2034-10-13
+      uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_09
+      description: Validate that fetching bookings for a registration center is not allowed for a user with only the GLOBAL_ADMIN role
+      role: globaladminonly
+      restMethod: get
+      inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
+      outputTemplate: preReg/error
+      input: '{
+  "regCenterId": "10003"
+}'
+      output: '{
+   "errors": [
+    {
+      "errorCode": "KER-ATH-403"
+    }
+  ]
+}'
+   Prereg_GetBookingsForRegCenter_RegProc_Forbidden:
+      endPoint: /preregistration/v1/applications/bookings/{regCenterId}?appointmentDate=2020-10-01&appointmentToDate=2034-10-13
+      uniqueIdentifier: TC_prereg_GetBookingsForRegCenter_10
+      description: Validate that fetching bookings for a registration center is not allowed for the registration processor service account
+      role: regproc
       restMethod: get
       inputTemplate: preReg/GetBookingsForRegCenter/getBookingsForRegCenter
       outputTemplate: preReg/error
