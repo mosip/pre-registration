@@ -228,6 +228,15 @@ public class UserDetailsServiceTest {
     }
 
     @Test
+    public void testGetUserLookupIdsLowerCasesUppercaseUuidLogin() {
+        String uppercaseUuid = UUID.randomUUID().toString().toUpperCase();
+
+        List<String> lookupIds = userDetailsService.getUserLookupIds(uppercaseUuid, false);
+
+        assertIterableEquals(List.of(uppercaseUuid.toLowerCase()), lookupIds);
+    }
+
+    @Test
     public void testGetUserLookupIdsReturnsCanonicalAndLegacyInCompatibilityMode() {
         UserDetails mapped = new UserDetails();
         mapped.setUserId(UUID.randomUUID());
@@ -253,6 +262,13 @@ public class UserDetailsServiceTest {
     }
 
     @Test
+    public void testMatchesUserComparesCanonicalUuidIgnoringCase() {
+        String storedUuid = UUID.randomUUID().toString();
+
+        assertTrue(userDetailsService.matchesUser(storedUuid.toUpperCase(), storedUuid, false));
+    }
+
+    @Test
     public void testMatchesUserReturnsFalseWhenNoCanonicalOrLegacyMatchExists() {
         when(userDetailsRepository.findByIdentifierHash(any())).thenReturn(Optional.empty());
 
@@ -265,6 +281,7 @@ public class UserDetailsServiceTest {
         assertNull(userDetailsService.findExistingUserId("  "));
         String uuid = UUID.randomUUID().toString();
         assertEquals(uuid, userDetailsService.findExistingUserId(" " + uuid + " "));
+        assertEquals(uuid, userDetailsService.findExistingUserId(uuid.toUpperCase()));
         verifyNoInteractions(userDetailsRepository);
     }
 
