@@ -860,4 +860,27 @@ public class ApplicationServiceTest {
 		Assert.assertEquals(1, response.getResponse().getAllApplications().size());
 	}
 
+	@Test
+	public void getAllApplicationsForUserOmitsRawOwnershipColumnsWithoutMutatingStoredEntities() {
+		Mockito.when(userDetailsService.getUserLookupIds(Mockito.any(), Mockito.anyBoolean()))
+				.thenReturn(List.of("lookup"));
+		ApplicationEntity storedEntity = new ApplicationEntity();
+		storedEntity.setApplicationId("app-1");
+		storedEntity.setCrBy("applicant@example.com");
+		storedEntity.setUpdBy("applicant@example.com");
+		storedEntity.setContactInfo("applicant@example.com");
+		Mockito.when(applicationRepository.findByCreatedByIn(Mockito.anyList())).thenReturn(List.of(storedEntity));
+		Mockito.when(userDetailsService.findExistingUserId("applicant@example.com")).thenReturn(null);
+
+		MainResponseDTO<ApplicationsListDTO> response = applicationService.getAllApplicationsForUser();
+
+		ApplicationEntity listed = response.getResponse().getAllApplications().get(0);
+		Assert.assertNull(listed.getCrBy());
+		Assert.assertNull(listed.getUpdBy());
+		Assert.assertNull(listed.getContactInfo());
+		Assert.assertEquals("app-1", listed.getApplicationId());
+		Assert.assertEquals("applicant@example.com", storedEntity.getCrBy());
+		Assert.assertEquals("applicant@example.com", storedEntity.getContactInfo());
+	}
+
 }
