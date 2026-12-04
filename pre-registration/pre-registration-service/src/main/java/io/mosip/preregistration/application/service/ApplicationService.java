@@ -647,7 +647,7 @@ public class ApplicationService implements ApplicationServiceIntf {
 			}
 			List<ApplicationEntity> applicationEntities = applicationRepository.findByCreatedByIn(lookupIds);
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Number of applications found for the current user: "+ applicationEntities.size());
-			applicationsListDTO.setAllApplications(applicationEntities);
+			applicationsListDTO.setAllApplications(applicationEntities.stream().map(this::responseSafeCopy).toList());
 			response.setResponse(applicationsListDTO);
 		} catch (Exception ex) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
@@ -760,7 +760,7 @@ public class ApplicationService implements ApplicationServiceIntf {
 			List<ApplicationEntity> applicationEntities = applicationRepository.findByCreatedByInBookingType(
 					lookupIds, type.toUpperCase());
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Number of applications found for the current user: {" + applicationEntities.size() + "} and booking type: {" + type + "}");
-			applicationsListDTO.setAllApplications(applicationEntities);
+			applicationsListDTO.setAllApplications(applicationEntities.stream().map(this::responseSafeCopy).toList());
 			response.setResponse(applicationsListDTO);
 		} catch (Exception ex) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
