@@ -220,6 +220,16 @@ public class UserDetailsServiceTest {
     }
 
     @Test
+    public void testGetOrCreateInternalUserIdLowerCasesUppercaseUuid() {
+        String canonicalUuid = UUID.randomUUID().toString();
+
+        String resolved = userDetailsService.getOrCreateInternalUserId(canonicalUuid.toUpperCase());
+
+        assertEquals(canonicalUuid, resolved);
+        verifyNoInteractions(userDetailsRepository);
+    }
+
+    @Test
     public void testGetOrCreateInternalUserIdThrowsUserLookupExceptionOnFailure() {
         when(userDetailsRepository.findByIdentifierHash(any())).thenReturn(Optional.empty());
         when(cryptoUtil.encrypt(any(), any())).thenReturn(null); // encryption fails → createInternalUser throws
@@ -296,6 +306,7 @@ public class UserDetailsServiceTest {
         String canonicalUuid = UUID.randomUUID().toString();
 
         assertEquals(canonicalUuid, userDetailsService.findExistingUserId("  " + canonicalUuid + "  "));
+        assertEquals(canonicalUuid, userDetailsService.findExistingUserId(canonicalUuid.toUpperCase()));
         verifyNoInteractions(userDetailsRepository);
     }
 

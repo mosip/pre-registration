@@ -91,7 +91,7 @@ public class UserDetailsService {
         // A UUID is already a canonical id; re-registering it would mint a second mapping keyed on
         // the hash of the UUID itself, orphaning the original identifier.
         if (GenericUtil.isUuid(userId)) {
-            return userId.trim();
+            return userId.trim().toLowerCase(Locale.ROOT);
         }
         try {
             String standardizedUserId = standardize(userId);
@@ -176,7 +176,7 @@ public class UserDetailsService {
         }
         String trimmedUserId = userId.trim();
         if (GenericUtil.isUuid(trimmedUserId)) {
-            return trimmedUserId;
+            return trimmedUserId.toLowerCase(Locale.ROOT);
         }
         try {
             String userHash = sha256Hex(standardize(trimmedUserId));
@@ -199,7 +199,7 @@ public class UserDetailsService {
         try {
             String internalUserId = getOrCreateInternalUserId(trimmedUserId);
             if (internalUserId != null && !internalUserId.isBlank()) {
-                // Lower-cased to match lower(cr_by) in the lookup queries (a UUID login id is returned as given).
+                // Lower-cased to match lower(cr_by) in the lookup queries.
                 lookupIds.add(internalUserId.toLowerCase(Locale.ROOT));
             }
         } catch (UserLookupException ex) {
