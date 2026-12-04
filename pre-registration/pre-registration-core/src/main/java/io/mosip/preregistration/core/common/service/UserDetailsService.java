@@ -142,7 +142,7 @@ public class UserDetailsService {
         // A UUID is already a canonical id; re-registering it would mint a second mapping keyed on
         // the hash of the UUID itself, orphaning the original identifier.
         if (GenericUtil.isUuid(userId)) {
-            return userId.trim();
+            return userId.trim().toLowerCase(Locale.ROOT);
         }
         try {
             String standardizedUserId = standardize(userId);
@@ -233,7 +233,7 @@ public class UserDetailsService {
         }
         String trimmedUserId = userId.trim();
         if (GenericUtil.isUuid(trimmedUserId)) {
-            return trimmedUserId;
+            return trimmedUserId.toLowerCase(Locale.ROOT);
         }
         try {
             String userHash = sha256Hex(standardize(trimmedUserId));
@@ -263,7 +263,7 @@ public class UserDetailsService {
         try {
             String internalUserId = getOrCreateInternalUserId(trimmedUserId);
             if (internalUserId != null && !internalUserId.isBlank()) {
-                lookupIds.add(internalUserId);
+                lookupIds.add(internalUserId.toLowerCase(Locale.ROOT));
             }
         } catch (UserLookupException ex) {
             LOGGER.warn("UUID resolution failed for lookup, piiBackwardCompatibility={}. maskedUser={}",
@@ -323,9 +323,9 @@ public class UserDetailsService {
         if (internalAuthUserId == null) {
             return false;
         }
-        // New records store internal UUID — direct compare
+        // New records store internal UUID — compare ignoring case, consistent with the lower(cr_by) lookups
         if (GenericUtil.isUuid(storedUserId)) {
-            return internalAuthUserId.equals(storedUserId.trim());
+            return internalAuthUserId.equalsIgnoreCase(storedUserId.trim());
         }
         // Legacy raw userId — only check if backward compat is enabled
         if (!piiBackwardCompatibility) {
@@ -334,7 +334,7 @@ public class UserDetailsService {
         try {
             String internalStoredUserId = getOrCreateInternalUserId(storedUserId);
             if (internalStoredUserId != null) {
-                return internalAuthUserId.equals(internalStoredUserId);
+                return internalAuthUserId.equalsIgnoreCase(internalStoredUserId);
             }
         } catch (UserLookupException ex) {
             LOGGER.warn("UUID resolution failed for stored user during match for masked user {}", GenericUtil.maskIdentifier(storedUserId));

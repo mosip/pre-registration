@@ -131,7 +131,7 @@ public class CommonServiceUtil {
 	 */
 	private UserDetailsService userDetailsService;
 
-	@Value("${mosip.prereg.pii.backward.compatibility}")
+	@Value("${mosip.prereg.pii.backward.compatibility:true}")
 	/**
 	 * pii backward compatibility used by this Pre-Registration type.
 	 */
