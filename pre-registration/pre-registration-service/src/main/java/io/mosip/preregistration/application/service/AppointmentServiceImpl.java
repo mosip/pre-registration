@@ -140,7 +140,7 @@ public class AppointmentServiceImpl implements AppointmentService {
 	 */
 	private String appointmentDeletelId;
 
-	@Value("${mosip.prereg.pii.backward.compatibility}")
+	@Value("${mosip.prereg.pii.backward.compatibility:true}")
 	/**
 	 * pii backward compatibility used by this Pre-Registration type.
 	 */

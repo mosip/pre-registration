@@ -130,7 +130,7 @@ public class BookingServiceUtil {
 	@Lazy
 	private io.mosip.preregistration.application.service.util.CommonServiceUtil commonServiceUtil;
 
-	@Value("${mosip.prereg.pii.backward.compatibility}")
+	@Value("${mosip.prereg.pii.backward.compatibility:true}")
 	private boolean piiBackwardCompatibility;
 
 	/**
