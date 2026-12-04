@@ -52,8 +52,10 @@ Before you begin, ensure you have the following installed:
 - **Keycloak**: [Check here](https://github.com/mosip/keycloak)
 
 ### Runtime Dependencies
-- Add `kernel-auth-adapter.jar` to the classpath, or include it as a Maven dependency — [Download](https://central.sonatype.com/artifact/io.mosip.kernel/kernel-auth-adapter/1.3.1)
-- Add `kernel-transliteration-icu4j.jar` to the classpath, or include it as a Maven dependency — [Download](https://central.sonatype.com/artifact/io.mosip.kernel/kernel-transliteration-icu4j/1.3.2)
+The versions below are the ones in [artifactory-ref-impl v1.3.2](https://github.com/mosip/artifactory-ref-impl/tree/v1.3.2) (`mosipid/artifactory-server:1.3.2`). The Docker images download these JARs at startup from the artifactory URLs set in the deployment.
+
+- Add `kernel-auth-adapter.jar` to the classpath, or include it as a Maven dependency — [Download](https://central.sonatype.com/artifact/io.mosip.kernel/kernel-auth-adapter/1.3.0)
+- Add `kernel-transliteration-icu4j.jar` to the classpath, or include it as a Maven dependency — [Download](https://central.sonatype.com/artifact/io.mosip.kernel/kernel-transliteration-icu4j/1.3.1)
 - Add `kernel-ref-idobjectvalidator.jar` to the classpath, or include it as a Maven dependency — [Download](https://central.sonatype.com/artifact/io.mosip.kernel/kernel-ref-idobjectvalidator/1.3.1)
 - Add `kernel-virusscanner-clamav.jar` to the classpath, or include it as a Maven dependency — [Download](https://central.sonatype.com/artifact/io.mosip.kernel/kernel-virusscanner-clamav/1.3.1)
 
