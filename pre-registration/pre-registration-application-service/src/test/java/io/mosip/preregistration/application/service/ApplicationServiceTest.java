@@ -761,6 +761,72 @@ public class ApplicationServiceTest {
 	}
 
 	@Test
+	public void testgetAllApplicationsForUserOmitsRawOwnershipColumnsWithoutMutatingStoredEntities() {
+		Mockito.when(userDetailsService.getUserLookupIds(Mockito.any(), Mockito.anyBoolean()))
+				.thenReturn(List.of("lookup"));
+		ApplicationEntity storedEntity = legacyApplicationEntity();
+		Mockito.when(applicationRepository.findByCreatedByIn(Mockito.anyList())).thenReturn(List.of(storedEntity));
+		Mockito.when(userDetailsService.findExistingUserId("applicant@example.com")).thenReturn(null);
+
+		MainResponseDTO<ApplicationsListDTO> response = applicationService.getAllApplicationsForUser();
+
+		assertOwnershipOmittedAndStoredEntityUnchanged(response, storedEntity);
+	}
+
+	@Test
+	public void testgetAllApplicationsForUserForBookingTypeOmitsRawOwnershipColumnsWithoutMutatingStoredEntities() {
+		Mockito.when(userDetailsService.getUserLookupIds(Mockito.any(), Mockito.anyBoolean()))
+				.thenReturn(List.of("lookup"));
+		ApplicationEntity storedEntity = legacyApplicationEntity();
+		Mockito.when(applicationRepository.findByCreatedByInBookingType(Mockito.anyList(), Mockito.any()))
+				.thenReturn(List.of(storedEntity));
+		Mockito.when(userDetailsService.findExistingUserId("applicant@example.com")).thenReturn(null);
+
+		MainResponseDTO<ApplicationsListDTO> response = applicationService
+				.getAllApplicationsForUserForBookingType(BookingTypeCodes.NEW_PREREGISTRATION.toString());
+
+		assertOwnershipOmittedAndStoredEntityUnchanged(response, storedEntity);
+	}
+
+	@Test
+	public void testgetAllApplicationsForUserReturnsCanonicalOwnershipIds() {
+		String canonicalId = UUID.randomUUID().toString();
+		Mockito.when(userDetailsService.getUserLookupIds(Mockito.any(), Mockito.anyBoolean()))
+				.thenReturn(List.of("lookup"));
+		ApplicationEntity storedEntity = legacyApplicationEntity();
+		Mockito.when(applicationRepository.findByCreatedByIn(Mockito.anyList())).thenReturn(List.of(storedEntity));
+		Mockito.when(userDetailsService.findExistingUserId("applicant@example.com")).thenReturn(canonicalId);
+
+		ApplicationEntity listed = applicationService.getAllApplicationsForUser().getResponse().getAllApplications()
+				.get(0);
+
+		Assert.assertEquals(canonicalId, listed.getCrBy());
+		Assert.assertEquals(canonicalId, listed.getUpdBy());
+		Assert.assertEquals(canonicalId, listed.getContactInfo());
+	}
+
+	private ApplicationEntity legacyApplicationEntity() {
+		ApplicationEntity storedEntity = new ApplicationEntity();
+		storedEntity.setApplicationId("app-1");
+		storedEntity.setCrBy("applicant@example.com");
+		storedEntity.setUpdBy("applicant@example.com");
+		storedEntity.setContactInfo("applicant@example.com");
+		return storedEntity;
+	}
+
+	private void assertOwnershipOmittedAndStoredEntityUnchanged(MainResponseDTO<ApplicationsListDTO> response,
+			ApplicationEntity storedEntity) {
+		ApplicationEntity listed = response.getResponse().getAllApplications().get(0);
+		Assert.assertNull(listed.getCrBy());
+		Assert.assertNull(listed.getUpdBy());
+		Assert.assertNull(listed.getContactInfo());
+		Assert.assertEquals("app-1", listed.getApplicationId());
+		Assert.assertEquals("applicant@example.com", storedEntity.getCrBy());
+		Assert.assertEquals("applicant@example.com", storedEntity.getUpdBy());
+		Assert.assertEquals("applicant@example.com", storedEntity.getContactInfo());
+	}
+
+	@Test
 	public void testgetAllApplicationsForUserForBookingTypeWithoutLookupIds() {
 		Mockito.when(userDetailsService.getUserLookupIds(Mockito.any(), Mockito.anyBoolean())).thenReturn(List.of());
 		MainResponseDTO<ApplicationsListDTO> response = applicationService
