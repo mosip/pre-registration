@@ -18,7 +18,8 @@ import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 import org.apache.log4j.PropertyConfigurator;
 import org.bouncycastle.openssl.jcajce.JcaPEMWriter;
-import org.testng.TestListenerAdapter;
+import org.testng.ISuite;
+import org.testng.ISuiteResult;
 import org.testng.TestNG;
 
 import com.nimbusds.jose.jwk.KeyUse;
@@ -193,9 +194,7 @@ public class MosipTestRunner {
 	 */
 	public static void startTestRunner() {
 		File homeDir = null;
-		TestNG runner = new TestNG();
-		TestListenerAdapter results = new TestListenerAdapter();
-		runner.addListener(results);
+		SuiteTestNG runner = new SuiteTestNG();
 		List<String> suitefiles = new ArrayList<>();
 		String os = System.getProperty("os.name");
 		LOGGER.info(os);
@@ -223,12 +222,22 @@ public class MosipTestRunner {
 		if (suitefiles.isEmpty()) {
 			throw new IllegalStateException("No TestNG master suite XML found in " + homeDir);
 		}
-		int passed = results.getPassedTests().size();
-		int failed = results.getFailedTests().size();
-		int skipped = results.getSkippedTests().size();
-		if (failed > 0 || (passed + failed) == 0) {
-			throw new IllegalStateException("TestNG reported failures or zero executed tests (passed="
-					+ passed + ", failed=" + failed + ", skipped=" + skipped + ")");
+		if (runner.hasFailure() || !runner.hasExecutedTests) {
+			throw new IllegalStateException("TestNG reported failures or zero executed tests");
+		}
+	}
+
+	private static class SuiteTestNG extends TestNG {
+		private boolean hasExecutedTests;
+
+		@Override
+		protected List<ISuite> runSuites() {
+			List<ISuite> suites = super.runSuites();
+			hasExecutedTests |= suites.stream()
+					.flatMap(suite -> suite.getResults().values().stream())
+					.map(ISuiteResult::getTestContext)
+					.anyMatch(context -> context.getPassedTests().size() > 0 || context.getFailedTests().size() > 0);
+			return suites;
 		}
 	}
 
