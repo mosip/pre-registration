@@ -50,22 +50,6 @@ import io.mosip.testrig.apirig.utils.SkipTestCaseHandler;
 
 /**
  * Entry point of the Pre-Registration API test rig ({@code apitest-prereg}).
- * <p>
- * {@link #main(String[])} prepares the environment and then runs every TestNG suite file whose
- * name contains {@code mastertestsuite}. Steps, in order:
- * <ol>
- * <li>Extracts the common and prereg test resources (from the jar or the IDE classpath) into
- * {@code MosipTestResource/MosipTemporaryTestResource}.</li>
- * <li>Initialises configuration ({@code AdminTestUtil}, {@link PreRegConfigManager}), loads the
- * known-issue skip list and starts the health checker and OTP listener.</li>
- * <li>Against a real environment: creates Keycloak users. Locally (endpoint on
- * {@code localhost}/{@code 127.0.0.1}, or {@code -Dprereg.skipPartnerSetup=true}) that step is
- * skipped, because WireMock has no Keycloak Admin API.</li>
- * <li>Restricts the run to {@code testCasesToExecute} plus their dependencies, when that property
- * is set.</li>
- * <li>Removes Keycloak users when they were created, then exits.</li>
- * </ol>
- * Logs are written to {@code api-test/.local/logs}, or to {@code -Dapi.test.log.dir}.
  *
  * @author Vignesh
  */
@@ -242,7 +226,6 @@ public class MosipTestRunner {
 		int passed = results.getPassedTests().size();
 		int failed = results.getFailedTests().size();
 		int skipped = results.getSkippedTests().size();
-		LOGGER.info("TestNG finished: passed=" + passed + " failed=" + failed + " skipped=" + skipped);
 		if (failed > 0 || (passed + failed) == 0) {
 			throw new IllegalStateException("TestNG reported failures or zero executed tests (passed="
 					+ passed + ", failed=" + failed + ", skipped=" + skipped + ")");
