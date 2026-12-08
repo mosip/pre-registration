@@ -56,16 +56,14 @@ import io.mosip.testrig.apirig.utils.SkipTestCaseHandler;
  * <ol>
  * <li>Extracts the common and prereg test resources (from the jar or the IDE classpath) into
  * {@code MosipTestResource/MosipTemporaryTestResource}.</li>
- * <li>Initialises configuration ({@code AdminTestUtil}, {@link PreRegConfigManager}), cleans leftover
- * {@code mosip_prereg} rows from the previous run, loads the known-issue skip list and starts the
- * health checker and OTP listener.</li>
+ * <li>Initialises configuration ({@code AdminTestUtil}, {@link PreRegConfigManager}), loads the
+ * known-issue skip list and starts the health checker and OTP listener.</li>
  * <li>Against a real environment: creates Keycloak users. Locally (endpoint on
  * {@code localhost}/{@code 127.0.0.1}, or {@code -Dprereg.skipPartnerSetup=true}) that step is
  * skipped, because WireMock has no Keycloak Admin API.</li>
  * <li>Restricts the run to {@code testCasesToExecute} plus their dependencies, when that property
  * is set.</li>
- * <li>Always: removes Keycloak users (when they were created), then exits. Test data is left in
- * the DB after the run for inspection; the next run's setup deletes it.</li>
+ * <li>Removes Keycloak users when they were created, then exits.</li>
  * </ol>
  * Logs are written to {@code api-test/.local/logs}, or to {@code -Dapi.test.log.dir}.
  *
@@ -83,9 +81,7 @@ public class MosipTestRunner {
 	public static List<String> languageList = new ArrayList<>();
 
 	/**
-	 * Runs the whole API test rig: setup (including DB cleanup), every master TestNG suite, then
-	 * {@code System.exit}. Test data is left in the DB after the run for inspection; the next
-	 * run's setup deletes it.
+	 * Sets up the API test rig, runs every master TestNG suite, then exits the JVM.
 	 * <p>
 	 * Setup or run failure is logged and the JVM exits with status 1. Keycloak users are still
 	 * removed when partner setup ran. HealthChecker/OTPListener threads otherwise keep the JVM
@@ -182,7 +178,6 @@ public class MosipTestRunner {
 			AuthTestsUtil.removeOldMosipTempTestResource();
 		}
 		BaseTestCase.currentModule = BaseTestCase.runContext + GlobalConstants.PREREG;
-		PreRegUtil.dbCleanUp();
 
 		AdminTestUtil.copyPreregTestResource();
 		BaseTestCase.otpListener = new OTPListener();

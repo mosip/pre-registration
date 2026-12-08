@@ -1,12 +1,6 @@
 package io.mosip.testrig.apirig.prereg.utils;
 
 import java.io.File;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -48,7 +42,6 @@ import org.testng.SkipException;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.interfaces.DecodedJWT;
 
-import io.mosip.testrig.apirig.dbaccess.DBManager;
 import io.mosip.testrig.apirig.dto.OutputValidationDto;
 import io.mosip.testrig.apirig.dto.TestCaseDTO;
 import io.mosip.testrig.apirig.testrunner.BaseTestCase;
@@ -105,15 +98,6 @@ public class PreRegUtil extends AdminTestUtil {
 	private static final String DEFAULT_ACTUATOR_ENDPOINT = "/preregistration/v1/actuator/env";
 	private static final long PARALLEL_REQUEST_TIMEOUT_SECONDS = 120;
 	public static final String PII_RUN_ID_KEYWORD = "$PIIRUNID$";
-
-	/** Property naming the OTP login id whose rows {@link #dbCleanUp()} deletes in {@code loginUser} scope. */
-	private static final String TEST_DATA_CREATOR_PROPERTY = "testDataCreator";
-	/** Placeholder in {@code config/preregDeleteQueries.txt}. */
-	private static final String TEST_USER_PLACEHOLDER = "${testUserId}";
-	/** {@code allTransactional} (local dedicated DB) or {@code loginUser} (shared/QA). */
-	private static final String DB_CLEANUP_SCOPE_PROPERTY = "dbCleanupScope";
-	private static final String SCOPE_ALL_TRANSACTIONAL = "allTransactional";
-	private static final String SCOPE_LOGIN_USER = "loginUser";
 
 	protected static final String preRegOtherUser = "PreregOther_" + PII_RUN_ID + "@mosip.net";
 	protected static final String preRegFaultUser = "PreregFault_" + PII_RUN_ID + "@mosip.net";
@@ -509,127 +493,6 @@ public class PreRegUtil extends AdminTestUtil {
 					+ "DROP FUNCTION IF EXISTS prereg." + faultFunctionName() + "()");
 		} catch (SQLException e) {
 			logger.info("Fault-injection trigger not dropped: " + e.getMessage());
-		}
-	}
-
-	/**
-	 * Deletes leftover test data from {@code mosip_prereg}, using the SQL files under {@code config/}.
-	 * Runs once during suite setup, before any test case. Rows from this run are left in the DB for
-	 * inspection; the next run's setup deletes them.
-	 * <p>
-	 * {@code dbCleanupScope=allTransactional} (local default) removes applications, documents,
-	 * bookings, OTP, consumed/processed lists, anonymous profiles and {@code user_details}. Slot seed
-	 * ({@code reg_available_slot}) and batch tables are not touched. {@code loginUser} (server default)
-	 * deletes only rows for {@link #getTestUserId()}.
-	 * </p>
-	 */
-	public static void dbCleanUp() {
-		dropLeftoverFaultInjectionObjects();
-		String scope = getDbCleanupScope();
-		logger.info("DB cleanup scope: " + scope);
-		if (SCOPE_ALL_TRANSACTIONAL.equalsIgnoreCase(scope)) {
-			runCleanup("prereg", () -> DBManager.executeDBQueries(getPreregDbUrl(), ConfigManager.getAuditDbUser(),
-					ConfigManager.getAuditDbPass(), "prereg",
-					getGlobalResourcePath() + "/" + "config/preregDeleteAllTransactionalQueries.txt"));
-			return;
-		}
-		String testUserId;
-		try {
-			testUserId = getTestUserId();
-		} catch (IllegalStateException e) {
-			logger.error("DB cleanup skipped for prereg: " + e.getMessage());
-			return;
-		}
-		logger.info("DB cleanup deletes prereg rows for login user: " + testUserId);
-		runCleanup("prereg",
-				() -> executeUserQueries("config/preregDeleteQueries.txt", testUserId));
-	}
-
-	/**
-	 * Login id whose leftover rows {@code loginUser} cleanup deletes: property {@code testDataCreator},
-	 * or the commons {@code preRegUser} when it is not set.
-	 */
-	static String getTestUserId() {
-		String creator = null;
-		try {
-			creator = PreRegConfigManager.getproperty(TEST_DATA_CREATOR_PROPERTY);
-		} catch (Exception e) {
-			logger.warn("Property " + TEST_DATA_CREATOR_PROPERTY + " not readable: " + e.getMessage());
-		}
-		if (creator == null || creator.isBlank()) {
-			creator = preRegUser;
-		}
-		if (creator == null || creator.isBlank()) {
-			throw new IllegalStateException("No " + TEST_DATA_CREATOR_PROPERTY + " or preRegUser for DB cleanup");
-		}
-		creator = creator.trim();
-		if (!creator.matches("[A-Za-z0-9._@+-]+")) {
-			throw new IllegalStateException("Invalid " + TEST_DATA_CREATOR_PROPERTY + ": " + creator);
-		}
-		return creator;
-	}
-
-	static String getDbCleanupScope() {
-		String scope = null;
-		try {
-			scope = PreRegConfigManager.getproperty(DB_CLEANUP_SCOPE_PROPERTY);
-		} catch (Exception e) {
-			logger.warn("Property " + DB_CLEANUP_SCOPE_PROPERTY + " not readable: " + e.getMessage());
-		}
-		if (scope != null && !scope.isBlank()) {
-			return scope.trim();
-		}
-		String endpoint = System.getProperty("env.endpoint", "");
-		if (endpoint.contains("localhost") || endpoint.contains("127.0.0.1")) {
-			return SCOPE_ALL_TRANSACTIONAL;
-		}
-		return SCOPE_LOGIN_USER;
-	}
-
-	private static String getPreregDbUrl() {
-		return "jdbc:postgresql://" + ConfigManager.getDbServer() + ":" + ConfigManager.getDbPort() + "/mosip_prereg";
-	}
-
-	private static void executeUserQueries(String relativePath, String testUserId) {
-		Path resolved = null;
-		try {
-			String template = Files.readString(Paths.get(getGlobalResourcePath(), relativePath),
-					StandardCharsets.UTF_8);
-			resolved = Files.createTempFile("prereg-cleanup-", ".txt");
-			Files.writeString(resolved, template.replace(TEST_USER_PLACEHOLDER, testUserId), StandardCharsets.UTF_8);
-			DBManager.executeDBQueries(getPreregDbUrl(), ConfigManager.getAuditDbUser(),
-					ConfigManager.getAuditDbPass(), "prereg", resolved.toString());
-		} catch (IOException e) {
-			throw new UncheckedIOException(e);
-		} finally {
-			if (resolved != null) {
-				try {
-					Files.deleteIfExists(resolved);
-				} catch (IOException e) {
-					logger.warn("Could not delete " + resolved + ": " + e.getMessage());
-				}
-			}
-		}
-	}
-
-	private static void dropLeftoverFaultInjectionObjects() {
-		try {
-			executeDbStatement("prereg",
-					"DO $$ DECLARE r record; BEGIN FOR r IN SELECT tgname FROM pg_trigger WHERE NOT tgisinternal AND tgname LIKE 'pii_fault_trg_%' LOOP EXECUTE format('DROP TRIGGER IF EXISTS %I ON prereg.user_details', r.tgname); END LOOP; END $$");
-			executeDbStatement("prereg",
-					"DO $$ DECLARE r record; BEGIN FOR r IN SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'prereg' AND p.proname LIKE 'pii_fault_fn_%' LOOP EXECUTE format('DROP FUNCTION IF EXISTS prereg.%I()', r.proname); END LOOP; END $$");
-		} catch (SQLException e) {
-			logger.info("Leftover PII fault-injection objects not dropped: " + e.getMessage());
-		}
-	}
-
-	/** Runs one cleanup step and logs, rather than propagates, any exception. */
-	private static void runCleanup(String schema, Runnable cleanup) {
-		try {
-			cleanup.run();
-		} catch (Exception e) {
-			logger.error("DB cleanup skipped for " + schema + ": " + e.getClass().getSimpleName() + " - "
-					+ e.getMessage());
 		}
 	}
 
