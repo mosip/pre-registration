@@ -1,0 +1,886 @@
+{
+  "components" : {
+    "schemas" : {
+      "AvailabilityDto" : {
+        "properties" : {
+          "centerDetails" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DateTimeDto"
+            },
+            "type" : "array"
+          },
+          "regCenterId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookingDataByRegIdDto" : {
+        "properties" : {
+          "idsWithAppointmentDate" : {
+            "additionalProperties" : {
+              "additionalProperties" : {
+                "$ref" : "#/components/schemas/SlotTimeDto"
+              },
+              "type" : "object"
+            },
+            "type" : "object"
+          },
+          "registrationCenterId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookingRegistrationDTO" : {
+        "properties" : {
+          "appointment_date" : {
+            "type" : "string"
+          },
+          "registration_center_id" : {
+            "type" : "string"
+          },
+          "time_slot_from" : {
+            "type" : "string"
+          },
+          "time_slot_to" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookingRequestDTO" : {
+        "properties" : {
+          "appointment_date" : {
+            "type" : "string"
+          },
+          "registration_center_id" : {
+            "type" : "string"
+          },
+          "time_slot_from" : {
+            "type" : "string"
+          },
+          "time_slot_to" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookingStatus" : {
+        "properties" : {
+          "bookingStatusResponse" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BookingStatusDTO"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "BookingStatusDTO" : {
+        "properties" : {
+          "bookingMessage" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CancelBookingResponseDTO" : {
+        "properties" : {
+          "message" : {
+            "type" : "string"
+          },
+          "transactionId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DateTimeDto" : {
+        "properties" : {
+          "date" : {
+            "type" : "string"
+          },
+          "holiday" : {
+            "type" : "boolean"
+          },
+          "timeSlots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SlotDto"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "DeleteBookingDTO" : {
+        "properties" : {
+          "deletedBy" : {
+            "type" : "string"
+          },
+          "deletedDateTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "preRegistrationId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ExceptionJSONInfoDTO" : {
+        "properties" : {
+          "errorCode" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOBookingRequestDTO" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/BookingRequestDTO"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOMultiBookingRequest" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/MultiBookingRequest"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOAvailabilityDto" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/AvailabilityDto"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOBookingDataByRegIdDto" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/BookingDataByRegIdDto"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOBookingRegistrationDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/BookingRegistrationDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOBookingStatus" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/BookingStatus"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOBookingStatusDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/BookingStatusDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOCancelBookingResponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/CancelBookingResponseDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTODeleteBookingDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/DeleteBookingDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOPreRegIdsByRegCenterIdResponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/PreRegIdsByRegCenterIdResponseDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MultiBookingRequest" : {
+        "properties" : {
+          "bookingRequest" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MultiBookingRequestDTO"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "MultiBookingRequestDTO" : {
+        "properties" : {
+          "appointment_date" : {
+            "type" : "string"
+          },
+          "preRegistrationId" : {
+            "type" : "string"
+          },
+          "registration_center_id" : {
+            "type" : "string"
+          },
+          "time_slot_from" : {
+            "type" : "string"
+          },
+          "time_slot_to" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PreRegIdsByRegCenterIdResponseDTO" : {
+        "properties" : {
+          "pre_registration_ids" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "registration_center_id" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SlotDto" : {
+        "properties" : {
+          "availability" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fromTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          },
+          "toTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SlotTimeDto" : {
+        "properties" : {
+          "fromTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          },
+          "toTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      }
+    },
+    "securitySchemes" : {
+      "Authorization" : {
+        "in" : "header",
+        "name" : "Authorization",
+        "type" : "apiKey"
+      }
+    }
+  },
+  "info" : {
+    "description" : "Native /appointment/** booking APIs",
+    "license" : {
+      "name" : "Mosip",
+      "url" : "https://docs.mosip.io/platform/license"
+    },
+    "title" : "MOSIP Pre-Registration Booking",
+    "version" : "1.0"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/appointment" : {
+      "delete" : {
+        "description" : "Discard Booking",
+        "operationId" : "discardIndividual",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODeleteBookingDTO"
+                }
+              }
+            },
+            "description" : "Deletion of Booking is successfully"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "204" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODeleteBookingDTO"
+                }
+              }
+            },
+            "description" : "No Content"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          }
+        },
+        "security" : [ {
+          "Authorization" : [ ]
+        } ],
+        "summary" : "Discard Booking",
+        "tags" : [ "booking-controller" ]
+      },
+      "post" : {
+        "description" : "Booking Appointment",
+        "operationId" : "bookMultiAppoinment",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOMultiBookingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOBookingStatus"
+                }
+              }
+            },
+            "description" : "Appointment Booked Successfully"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "security" : [ {
+          "Authorization" : [ ]
+        } ],
+        "summary" : "Booking Appointment",
+        "tags" : [ "booking-controller" ]
+      }
+    },
+    "/appointment/availability/{registrationCenterId}" : {
+      "get" : {
+        "description" : "Fetch availability Data",
+        "operationId" : "getAvailability",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "registrationCenterId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOAvailabilityDto"
+                }
+              }
+            },
+            "description" : "Availability details fetched successfully"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "security" : [ {
+          "Authorization" : [ ]
+        } ],
+        "summary" : "Fetch availability Data",
+        "tags" : [ "booking-controller" ]
+      }
+    },
+    "/appointment/preRegistrationId/{registrationCenterId}" : {
+      "get" : {
+        "description" : "Get Pre-Registartion ids By Booked Date Time And Registration center id",
+        "operationId" : "getBookedDataByDate",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from_date",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to_date",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "registrationCenterId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOPreRegIdsByRegCenterIdResponseDTO"
+                }
+              }
+            },
+            "description" : "Booked data successfully retrieved"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "security" : [ {
+          "Authorization" : [ ]
+        } ],
+        "summary" : "Get Pre-Registartion ids By Booked Date Time And Registration center id",
+        "tags" : [ "booking-controller" ]
+      }
+    },
+    "/appointment/registrationCenterId/{registrationCenterId}" : {
+      "get" : {
+        "description" : "Get Pre-Registartion ids By Booked Date Time And Registration center id",
+        "operationId" : "getBookedDataByRegId",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from_date",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to_date",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "registrationCenterId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOBookingDataByRegIdDto"
+                }
+              }
+            },
+            "description" : "Booked data successfully retrieved"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "security" : [ {
+          "Authorization" : [ ]
+        } ],
+        "summary" : "Get Pre-Registartion ids By Booked Date Time And Registration center id",
+        "tags" : [ "booking-controller" ]
+      }
+    },
+    "/appointment/{preRegistrationId}" : {
+      "get" : {
+        "description" : "Fetch Appointment details",
+        "operationId" : "getAppointments",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOBookingRegistrationDTO"
+                }
+              }
+            },
+            "description" : "Appointment details fetched Successfully"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "security" : [ {
+          "Authorization" : [ ]
+        } ],
+        "summary" : "Fetch Appointment details",
+        "tags" : [ "booking-controller" ]
+      },
+      "post" : {
+        "description" : "Booking Appointment",
+        "operationId" : "bookAppoinment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOBookingRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOBookingStatusDTO"
+                }
+              }
+            },
+            "description" : "Appointment Booked Successfully"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "security" : [ {
+          "Authorization" : [ ]
+        } ],
+        "summary" : "Booking Appointment",
+        "tags" : [ "booking-controller" ]
+      },
+      "put" : {
+        "description" : "Cancel an booked appointment",
+        "operationId" : "cancelBook",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOCancelBookingResponseDTO"
+                }
+              }
+            },
+            "description" : "Appointment canceled successfully"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "security" : [ {
+          "Authorization" : [ ]
+        } ],
+        "summary" : "Cancel an booked appointment",
+        "tags" : [ "booking-controller" ]
+      }
+    },
+    "/batch/appointment/{preRegistrationId}" : {
+      "put" : {
+        "description" : "Cancel an booked appointment",
+        "operationId" : "cancelAppointmentBatch",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOCancelBookingResponseDTO"
+                }
+              }
+            },
+            "description" : "Appointment canceled successfully"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "security" : [ {
+          "Authorization" : [ ]
+        } ],
+        "summary" : "Cancel an booked appointment",
+        "tags" : [ "booking-controller" ]
+      }
+    }
+  },
+  "security" : [ {
+    "Authorization" : [ ]
+  }, {
+    "Authorization" : [ ]
+  } ],
+  "servers" : [ {
+    "url" : "/preregistration/v1"
+  } ],
+  "tags" : [ {
+    "description" : "Booking Controller",
+    "name" : "booking-controller"
+  } ]
+}

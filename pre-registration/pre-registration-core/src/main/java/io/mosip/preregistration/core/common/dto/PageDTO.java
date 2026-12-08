@@ -18,15 +18,33 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PageDTO<T> {
-	private int pageNo;
+	/**
+	 * page no used by this Pre-Registration type.
+	 */
+	private Integer pageNo;
 
-	private int pageSize;
+	/**
+	 * page size used by this Pre-Registration type.
+	 */
+	private Integer pageSize;
 
+	/**
+	 * sort used by this Pre-Registration type.
+	 */
 	private Sort sort;
 
-	private long totalItems;
+	/**
+	 * total items used by this Pre-Registration type.
+	 */
+	private Long totalItems;
 
-	private int totalPages;
+	/**
+	 * total pages used by this Pre-Registration type.
+	 */
+	private Integer totalPages;
 
+	/**
+	 * data used by this Pre-Registration type.
+	 */
 	private List<T> data;
 }

@@ -23,7 +23,6 @@ import io.mosip.testrig.apirig.prereg.utils.PreRegConfigManager;
 import io.mosip.testrig.apirig.prereg.utils.PreRegUtil;
 import io.mosip.testrig.apirig.testrunner.HealthChecker;
 import io.mosip.testrig.apirig.utils.AdminTestException;
-import io.mosip.testrig.apirig.utils.ConfigManager;
 import io.mosip.testrig.apirig.utils.GlobalConstants;
 import io.mosip.testrig.apirig.utils.GlobalMethods;
 import io.mosip.testrig.apirig.utils.OutputValidationUtil;
@@ -33,8 +32,7 @@ import io.mosip.testrig.apirig.utils.ReportUtil;
  * Validates state that no API returns, and compares the result JSON with the YAML output:
  * <ul>
  * <li>{@code {"db": "prereg" | "audit", "query": "<SQL>"}} - first result row, or {@code {"updated_rows": n}}</li>
- * <li>{@code {"check": "actuatorProperty", "key": "<property>"}} - effective {@code {"value"}} in application-service,
- * and {@code {"configured"}}: whether it is set to true or false</li>
+ * <li>{@code {"check": "actuatorProperty", "key": "<property>"}} - effective {@code {"value"}} in application-service</li>
  * <li>{@code {"check": "mailbox", "recipient": "<address>"}} - {@code {"received"}} from the mock SMTP listener</li>
  * </ul>
  */
@@ -107,12 +105,12 @@ public class PreRegDbValidator extends PreRegUtil implements ITest {
 			String url = getActuatorEnvUrl();
 			GlobalMethods.reportRequest(null, input.toString(), url);
 			String value = readActuatorProperty(url, input.getString("key"));
-			result.put("value", value);
-			// A required boolean with no default in code: it must be set to true or false.
-			result.put("configured", String.valueOf("true".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value)));
+			boolean configured = "true".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value);
+			result.put("value", configured ? String.valueOf(Boolean.parseBoolean(value)) : value);
+			result.put("configured", String.valueOf(configured));
 		} else if ("mailbox".equals(check)) {
-			if (ConfigManager.getUsePreConfiguredOtp().equalsIgnoreCase("yes")) {
-				throw new SkipException("Mailbox check needs the mock SMTP listener (usePreConfiguredOtp=no)");
+			if (PreRegUtil.usePreConfiguredOtp()) {
+				throw new SkipException("Mailbox check needs the mock SMTP listener (usePreConfiguredOtp=false)");
 			}
 			GlobalMethods.reportRequest(null, input.toString(), "mock SMTP mailbox");
 			result.put("received", String.valueOf(receivedNonOtpMail(input.getString("recipient"),

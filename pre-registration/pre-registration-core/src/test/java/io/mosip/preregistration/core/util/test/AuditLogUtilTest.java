@@ -7,18 +7,24 @@ import java.time.LocalDateTime;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestContext;
 import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -28,6 +34,7 @@ import io.mosip.preregistration.core.code.AuditLogVariables;
 import io.mosip.preregistration.core.common.dto.AuditRequestDto;
 import io.mosip.preregistration.core.common.dto.AuditResponseDto;
 import io.mosip.preregistration.core.common.dto.ResponseWrapper;
+import io.mosip.preregistration.core.common.service.UserDetailsService;
 import io.mosip.preregistration.core.config.TestConfig;
 import io.mosip.preregistration.core.util.AuditLogUtil;
 import io.mosip.preregistration.core.util.RequestValidator;
@@ -53,8 +60,11 @@ public class AuditLogUtilTest {
 	
 	private AuditLogUtil auditLogUtilSpy;
 	
-	@MockBean(name="selfTokenRestTemplate")
+	@MockitoBean(name="selfTokenRestTemplate")
 	RestTemplate restTemplate;
+
+	@MockitoBean
+	UserDetailsService userDetailsService;
 	
 	AuditRequestDto auditRequestDto=new AuditRequestDto();
 	AuditResponseDto auditResponseDto=new AuditResponseDto();
@@ -96,18 +106,71 @@ public class AuditLogUtilTest {
 		assertEquals(respEntity.getBody().getResponse().isStatus(), true);
 	}
 
-	/** No UserDetailsService bean in this context: a login id must be masked, not throw. */
 	@Test
-	public void saveAuditDetailsMasksLoginIdWithoutUserDetailsServiceTest() {
+	public void saveAuditDetailsKeepsCallerSuppliedActionTimeStamp() {
+		LocalDateTime eventTime = LocalDateTime.of(2026, 11, 1, 4, 30);
+		auditRequestDto.setActionTimeStamp(eventTime);
+		Mockito.doReturn(true).when(auditLogUtilSpy).callAuditManager(Mockito.any());
+		auditLogUtilSpy.saveAuditDetails(auditRequestDto);
+		assertEquals(eventTime, auditRequestDto.getActionTimeStamp());
+	}
+
+	@Test
+	public void saveAuditDetailsSetsUtcNowWhenActionTimeStampIsNull() {
+		auditRequestDto.setActionTimeStamp(null);
+		Mockito.doReturn(true).when(auditLogUtilSpy).callAuditManager(Mockito.any());
+		auditLogUtilSpy.saveAuditDetails(auditRequestDto);
+		org.junit.Assert.assertNotNull(auditRequestDto.getActionTimeStamp());
+	}
+
+	@Test
+	public void saveAuditDetailsResolvesEmailToCanonicalUserId() {
+		String canonical = "11111111-1111-1111-1111-111111111111";
+		Mockito.when(userDetailsService.getOrCreateInternalUserId("user@mosip.net")).thenReturn(canonical);
+		auditRequestDto.setSessionUserId("user@mosip.net");
+		auditRequestDto.setSessionUserName("user@mosip.net");
+		Mockito.doReturn(true).when(auditLogUtilSpy).callAuditManager(Mockito.any());
+		auditLogUtilSpy.saveAuditDetails(auditRequestDto);
+		assertEquals(canonical, auditRequestDto.getSessionUserId());
+		assertEquals(canonical, auditRequestDto.getSessionUserName());
+	}
+
+	@Test
+	public void saveAuditDetailsMasksLoginIdWithoutUserDetailsService() {
+		ReflectionTestUtils.setField(auditLogUtilSpy, "userDetailsServiceProvider",
+				new DefaultListableBeanFactory().getBeanProvider(UserDetailsService.class));
 		auditRequestDto.setSessionUserId("resident@example.com");
 		auditRequestDto.setSessionUserName("resident@example.com");
 		Mockito.doReturn(true).when(auditLogUtilSpy).callAuditManager(Mockito.any());
 
 		auditLogUtilSpy.saveAuditDetails(auditRequestDto);
 
-		ArgumentCaptor<AuditRequestDto> sent = ArgumentCaptor.forClass(AuditRequestDto.class);
-		Mockito.verify(auditLogUtilSpy).callAuditManager(sent.capture());
-		assertEquals("r***@example.com", sent.getValue().getSessionUserId());
-		assertEquals("r***@example.com", sent.getValue().getSessionUserName());
+		assertEquals("r***@example.com", auditRequestDto.getSessionUserId());
+		assertEquals("r***@example.com", auditRequestDto.getSessionUserName());
+	}
+
+	@Test(expected = HttpServerErrorException.class)
+	public void callAuditManagerPropagatesHttpServerError() {
+		Mockito.when(restTemplate.exchange(Mockito.anyString(), Mockito.eq(HttpMethod.POST), Mockito.any(),
+				Mockito.any(ParameterizedTypeReference.class)))
+				.thenThrow(new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR));
+		auditUtil.callAuditManager(auditRequestDto);
+	}
+
+	@Test
+	public void callAuditManagerSwallowsHttpClientError() {
+		Mockito.when(restTemplate.exchange(Mockito.anyString(), Mockito.eq(HttpMethod.POST), Mockito.any(),
+				Mockito.any(ParameterizedTypeReference.class)))
+				.thenThrow(HttpClientErrorException.create(HttpStatus.BAD_REQUEST, "Bad Request", HttpHeaders.EMPTY,
+						new byte[0], null));
+		assertEquals(false, auditUtil.callAuditManager(auditRequestDto));
+	}
+
+	@Test(expected = HttpServerErrorException.class)
+	public void callAuditManagerWithHeadersPropagatesHttpServerError() {
+		Mockito.when(restTemplate.exchange(Mockito.anyString(), Mockito.eq(HttpMethod.POST), Mockito.any(),
+				Mockito.any(ParameterizedTypeReference.class)))
+				.thenThrow(new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR));
+		auditUtil.callAuditManager(auditRequestDto, new HttpHeaders());
 	}
 }

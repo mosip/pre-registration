@@ -1,0 +1,105 @@
+{
+  "components" : {
+    "schemas" : {
+      "CaptchaRequestDTO" : {
+        "properties" : {
+          "captchaToken" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOCaptchaRequestDTO" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/CaptchaRequestDTO"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      }
+    },
+    "securitySchemes" : {
+      "Authorization" : {
+        "in" : "header",
+        "name" : "Authorization",
+        "type" : "apiKey"
+      }
+    }
+  },
+  "info" : {
+    "description" : "Captcha validation API",
+    "license" : {
+      "name" : "Mosip",
+      "url" : "https://docs.mosip.io/platform/license"
+    },
+    "title" : "MOSIP Pre-Registration Captcha",
+    "version" : "1.0"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/captcha/validatecaptcha" : {
+      "post" : {
+        "description" : "validate captcha",
+        "operationId" : "validateCaptcha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOCaptchaRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "validate captcha",
+        "tags" : [ "captcha-controller" ]
+      }
+    }
+  },
+  "security" : [ {
+    "Authorization" : [ ]
+  }, {
+    "Authorization" : [ ]
+  } ],
+  "servers" : [ {
+    "url" : "/preregistration/v1"
+  } ],
+  "tags" : [ {
+    "description" : "Captcha Controller",
+    "name" : "captcha-controller"
+  } ]
+}

@@ -8,8 +8,14 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.UUID;
 
 import jakarta.annotation.PostConstruct;
 
@@ -26,6 +32,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -34,6 +41,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.mosip.kernel.core.logger.spi.Logger;
+import io.mosip.kernel.core.util.DateUtils2;
 import io.mosip.preregistration.core.code.AuditLogVariables;
 import io.mosip.preregistration.core.common.dto.AuditRequestDto;
 import io.mosip.preregistration.core.common.dto.AuditResponseDto;
@@ -56,6 +64,11 @@ import io.mosip.preregistration.core.exception.util.ParseResponseException;
  */
 @Service
 public class AuditLogUtil {
+	/**
+	 * Performs log config for MOSIP Pre-Registration.
+	 *
+	 * @return log config result
+	 */
 	private Logger log = LoggerConfiguration.logConfig(AuditLogUtil.class);
 
 	/**
@@ -75,14 +88,34 @@ public class AuditLogUtil {
 	RestTemplate restTemplate;
 
 	@Autowired
+	/**
+	 * object mapper used by this Pre-Registration type.
+	 */
 	private ObjectMapper objectMapper;
 
-	/** Optional: not every module that loads core defines this bean; resolved per call, null when absent. */
+	/**
+	 * Resolves login identifiers when the user details service is available.
+	 */
 	@Autowired
 	private ObjectProvider<UserDetailsService> userDetailsServiceProvider;
 
 	@Value("${audit.url}")
+	/**
+	 * audit url used by this Pre-Registration type.
+	 */
 	private String auditUrl;
+
+	/**
+	 * Optional local JDBC for mosip_audit. Empty in cluster; WireMock does not persist rows.
+	 */
+	@Value("${preregistration.audit.jdbc.url:}")
+	private String auditJdbcUrl;
+
+	@Value("${preregistration.audit.jdbc.user:}")
+	private String auditJdbcUser;
+
+	@Value("${preregistration.audit.jdbc.password:}")
+	private String auditJdbcPassword;
 
 	/**
 	 * To Set the Host Ip & Host Name
@@ -121,11 +154,18 @@ public class AuditLogUtil {
 		}
 	}
 
+	/**
+	 * Performs save audit details for MOSIP Pre-Registration.
+	 *
+	 * @param auditRequestDto audit request dto used by save audit details
+	 */
 	public void saveAuditDetails(AuditRequestDto auditRequestDto) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In saveAuditDetails method of AugitLogUtil service - " + auditRequestDto);
 
-		auditRequestDto.setActionTimeStamp(LocalDateTime.now(ZoneId.of("UTC")));
+		if (auditRequestDto.getActionTimeStamp() == null) {
+			auditRequestDto.setActionTimeStamp(DateUtils2.getUTCCurrentDateTime());
+		}
 		auditRequestDto.setApplicationId(AuditLogVariables.MOSIP_1.toString());
 		auditRequestDto.setApplicationName(AuditLogVariables.PREREGISTRATION.toString());
 		auditRequestDto.setHostIp(hostIP);
@@ -140,19 +180,26 @@ public class AuditLogUtil {
 		if (auditRequestDto.getSessionUserName() == null || auditRequestDto.getSessionUserName().isEmpty()) {
 			auditRequestDto.setSessionUserName(AuditLogVariables.SYSTEM.toString());
 		}
-		auditRequestDto.setIdType(AuditLogVariables.PRE_REGISTRATION_ID.toString());
 		auditRequestDto.setSessionUserId(resolveSessionUser(auditRequestDto.getSessionUserId()));
 		auditRequestDto.setSessionUserName(resolveSessionUser(auditRequestDto.getSessionUserName()));
+		auditRequestDto.setIdType(AuditLogVariables.PRE_REGISTRATION_ID.toString());
+		persistLocalAudit(auditRequestDto);
 		callAuditManager(auditRequestDto);
 	}
 
+	/**
+	 * Performs call audit manager for MOSIP Pre-Registration.
+	 *
+	 * @param auditRequestDto audit request dto used by call audit manager
+	 * @return call audit manager result
+	 */
 	public boolean callAuditManager(AuditRequestDto auditRequestDto) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In callAuditManager method of AugitLogUtil service - " + auditRequestDto);
 
 		boolean auditFlag = false;
 		try {
-			UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(auditUrl);
+			UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(auditUrl);
 			RequestWrapper<AuditRequestDto> requestKernel = new RequestWrapper<>();
 			requestKernel.setRequest(auditRequestDto);
 			HttpHeaders headers = new HttpHeaders();
@@ -169,15 +216,28 @@ public class AuditLogUtil {
 			AuditResponseDto responseDTO = (AuditResponseDto) requestBodyExchangeObject(
 					responseToString(response.getResponse()), AuditResponseDto.class);
 			auditFlag = responseDTO.isStatus();
+		} catch (HttpServerErrorException ex) {
+			throw ex;
 		} catch (HttpClientErrorException ex) {
 			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 					"In callAuditManager method of AugitLogUtil Util for HttpClientErrorException- "
 							+ ex.getResponseBodyAsString());
+		} catch (Exception ex) {
+			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
+					"In callAuditManager method of AugitLogUtil Util - " + ex.getMessage());
 		}
 		return auditFlag;
 	}
 
+	/**
+	 * Performs request body exchange for MOSIP Pre-Registration.
+	 *
+	 * @param serviceResponseBody service response body used by request body exchange
+	 * @return request body exchange result
+	 * @throws ParseResponseException when the operation cannot complete
+	 */
 	private ResponseWrapper<AuditResponseDto> requestBodyExchange(String serviceResponseBody)
 			throws ParseResponseException {
 		try {
@@ -189,6 +249,12 @@ public class AuditLogUtil {
 		}
 	}
 
+	/**
+	 * Performs response to string for MOSIP Pre-Registration.
+	 *
+	 * @param response response used by response to string
+	 * @return response to string result
+	 */
 	private String responseToString(Object response) {
 		try {
 			return objectMapper.writeValueAsString(response);
@@ -198,6 +264,14 @@ public class AuditLogUtil {
 		}
 	}
 
+	/**
+	 * Performs request body exchange object for MOSIP Pre-Registration.
+	 *
+	 * @param serviceResponseBody service response body used by request body exchange object
+	 * @param responseClass response class used by request body exchange object
+	 * @return request body exchange object result
+	 * @throws ParseResponseException when the operation cannot complete
+	 */
 	private Object requestBodyExchangeObject(String serviceResponseBody, Class<?> responseClass)
 			throws ParseResponseException {
 		try {
@@ -222,7 +296,9 @@ public class AuditLogUtil {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In saveAuditDetails method of AugitLogUtil service - " + auditRequestDto);
 
-		auditRequestDto.setActionTimeStamp(LocalDateTime.now(ZoneId.of("UTC")));
+		if (auditRequestDto.getActionTimeStamp() == null) {
+			auditRequestDto.setActionTimeStamp(DateUtils2.getUTCCurrentDateTime());
+		}
 		auditRequestDto.setApplicationId(AuditLogVariables.MOSIP_1.toString());
 		auditRequestDto.setApplicationName(AuditLogVariables.PREREGISTRATION.toString());
 		auditRequestDto.setHostIp(hostIP);
@@ -237,15 +313,19 @@ public class AuditLogUtil {
 		if (auditRequestDto.getSessionUserName() == null || auditRequestDto.getSessionUserName().isEmpty()) {
 			auditRequestDto.setSessionUserName(AuditLogVariables.SYSTEM.toString());
 		}
-		auditRequestDto.setIdType(AuditLogVariables.PRE_REGISTRATION_ID.toString());
 		auditRequestDto.setSessionUserId(resolveSessionUser(auditRequestDto.getSessionUserId()));
 		auditRequestDto.setSessionUserName(resolveSessionUser(auditRequestDto.getSessionUserName()));
+		auditRequestDto.setIdType(AuditLogVariables.PRE_REGISTRATION_ID.toString());
+		persistLocalAudit(auditRequestDto);
 		callAuditManager(auditRequestDto, header);
 	}
 
 	/**
-	 * Keeps raw login identifiers (email/phone) out of the audit log: returns the canonical user UUID,
-	 * or a masked value when it cannot be resolved. SYSTEM, blank and UUID values are returned as-is.
+	 * Replaces a login identifier with the canonical user UUID so audit rows do not
+	 * store email or phone. {@code SYSTEM} and UUID values are left unchanged.
+	 *
+	 * @param sessionUser session user id or name from the caller
+	 * @return UUID, {@code SYSTEM}, or a masked placeholder when lookup fails
 	 */
 	private String resolveSessionUser(String sessionUser) {
 		if (sessionUser == null || sessionUser.isBlank()
@@ -254,18 +334,73 @@ public class AuditLogUtil {
 			return sessionUser;
 		}
 		UserDetailsService userDetailsService = userDetailsServiceProvider.getIfAvailable();
-		if (userDetailsService != null) {
-			try {
-				String canonicalUserId = userDetailsService.getOrCreateInternalUserId(sessionUser);
-				if (canonicalUserId != null && !canonicalUserId.isBlank()) {
-					return canonicalUserId;
-				}
-			} catch (UserLookupException ex) {
-				log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"Failed to resolve UUID for audit user " + GenericUtil.maskIdentifier(sessionUser));
+		if (userDetailsService == null) {
+			return GenericUtil.maskIdentifier(sessionUser);
+		}
+		try {
+			String canonicalUserId = userDetailsService.getOrCreateInternalUserId(sessionUser);
+			if (canonicalUserId != null && !canonicalUserId.isBlank()) {
+				return canonicalUserId;
 			}
+		} catch (UserLookupException ex) {
+			log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
+					"Failed to resolve UUID for audit user " + GenericUtil.maskIdentifier(sessionUser));
 		}
 		return GenericUtil.maskIdentifier(sessionUser);
+	}
+
+	/**
+	 * Writes the audit row into mosip_audit when local JDBC is configured. Cluster leaves
+	 * {@code preregistration.audit.jdbc.url} blank so this is a no-op.
+	 */
+	private void persistLocalAudit(AuditRequestDto auditRequestDto) {
+		if (auditJdbcUrl == null || auditJdbcUrl.isBlank()) {
+			return;
+		}
+		LocalDateTime actionTime = auditRequestDto.getActionTimeStamp() == null
+				? DateUtils2.getUTCCurrentDateTime()
+				: auditRequestDto.getActionTimeStamp();
+		try (Connection connection = DriverManager.getConnection(auditJdbcUrl, auditJdbcUser, auditJdbcPassword);
+				PreparedStatement statement = connection.prepareStatement(
+						"INSERT INTO audit.app_audit_log (log_id, log_dtimes, log_desc, event_id, event_type, event_name, "
+								+ "action_dtimes, host_name, host_ip, session_user_id, session_user_name, app_id, app_name, "
+								+ "module_id, module_name, ref_id, ref_id_type, cr_by) "
+								+ "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+			int i = 1;
+			statement.setString(i++, UUID.randomUUID().toString());
+			statement.setTimestamp(i++, Timestamp.from(Instant.now()));
+			statement.setString(i++, clip(auditRequestDto.getDescription(), 2048));
+			statement.setString(i++, clip(nvl(auditRequestDto.getEventId(), "UNKNOWN"), 64));
+			statement.setString(i++, clip(nvl(auditRequestDto.getEventType(), "USER"), 64));
+			statement.setString(i++, clip(nvl(auditRequestDto.getEventName(), "UNKNOWN"), 128));
+			statement.setTimestamp(i++, Timestamp.from(actionTime.toInstant(ZoneOffset.UTC)));
+			statement.setString(i++, clip(nvl(auditRequestDto.getHostName(), "UNKNOWN-HOST"), 128));
+			statement.setString(i++, clip(nvl(auditRequestDto.getHostIp(), "UNKNOWN-HOST"), 256));
+			statement.setString(i++, clip(nvl(auditRequestDto.getSessionUserId(), "SYSTEM"), 256));
+			statement.setString(i++, clip(auditRequestDto.getSessionUserName(), 128));
+			statement.setString(i++, clip(nvl(auditRequestDto.getApplicationId(), "MOSIP_1"), 64));
+			statement.setString(i++, clip(nvl(auditRequestDto.getApplicationName(), "PREREGISTRATION"), 128));
+			statement.setString(i++, clip(auditRequestDto.getModuleId(), 64));
+			statement.setString(i++, clip(auditRequestDto.getModuleName(), 128));
+			statement.setString(i++, clip(nvl(auditRequestDto.getId(), "NO_ID"), 64));
+			statement.setString(i++, clip(nvl(auditRequestDto.getIdType(), "PRE_REGISTRATION_ID"), 64));
+			statement.setString(i++, clip(nvl(auditRequestDto.getCreatedBy(), "SYSTEM"), 256));
+			statement.executeUpdate();
+		} catch (Exception ex) {
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
+					"Local audit JDBC persist failed: " + ex.getMessage());
+		}
+	}
+
+	private static String nvl(String value, String fallback) {
+		return value == null || value.isBlank() ? fallback : value;
+	}
+
+	private static String clip(String value, int max) {
+		if (value == null) {
+			return null;
+		}
+		return value.length() > max ? value.substring(0, max) : value;
 	}
 
 	/**
@@ -281,7 +416,7 @@ public class AuditLogUtil {
 
 		boolean auditFlag = false;
 		try {
-			UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(auditUrl);
+			UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(auditUrl);
 			RequestWrapper<AuditRequestDto> requestKernel = new RequestWrapper<>();
 			requestKernel.setRequest(auditRequestDto);
 			HttpEntity<RequestWrapper<AuditRequestDto>> requestEntity = new HttpEntity<>(requestKernel, headers);
@@ -297,10 +432,16 @@ public class AuditLogUtil {
 			if (body != null) {
 				auditFlag = body.getResponse().isStatus();
 			}
+		} catch (HttpServerErrorException ex) {
+			throw ex;
 		} catch (HttpClientErrorException ex) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 					"In callAuditManager method of AugitLogUtil Util for HttpClientErrorException- "
 							+ ex.getResponseBodyAsString());
+		} catch (Exception ex) {
+			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
+					"In callAuditManager method of AugitLogUtil Util - " + ex.getMessage());
 		}
 		return auditFlag;
 	}
