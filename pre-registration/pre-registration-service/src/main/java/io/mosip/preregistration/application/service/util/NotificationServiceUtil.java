@@ -43,6 +43,7 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import io.mosip.preregistration.core.util.UrlPartUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.mosip.kernel.core.logger.spi.Logger;
@@ -370,8 +371,8 @@ public class NotificationServiceUtil {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In fetchTemplate of NotificationServiceUtil for templateName : " + templateName);
 		Map<String, String> params = new HashMap<>();
-		params.put(LANG_CODE, langCode);
-		params.put(TEMPLATE_TYPE_CODE, templateName);
+		params.put(LANG_CODE, UrlPartUtil.afterHost(langCode));
+		params.put(TEMPLATE_TYPE_CODE, UrlPartUtil.afterHost(templateName));
 
 		HttpHeaders headers1 = new HttpHeaders();
 
@@ -383,7 +384,8 @@ public class NotificationServiceUtil {
 				.fromUriString(environment.getProperty("id-masterdata-template-service-multilang.rest.uri"))
 				.buildAndExpand(params).toString();
 
-		Map<String, Object> response = restTemplate.exchange(url, HttpMethod.GET, entity1, Map.class, templateName)
+		Map<String, Object> response = restTemplate.exchange(url, HttpMethod.GET, entity1, Map.class,
+				UrlPartUtil.afterHost(templateName))
 				.getBody();
 
 		Map<String, List<Map<String, Object>>> fetchResponse;

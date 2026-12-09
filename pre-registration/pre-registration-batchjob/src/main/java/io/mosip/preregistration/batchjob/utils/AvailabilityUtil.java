@@ -28,6 +28,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import io.mosip.preregistration.core.util.UrlPartUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -557,8 +558,8 @@ public class AvailabilityUtil {
 		List<String> holidaylist = null;
 		try {
 
-			String holidayUrl = holidayListUrl + regDto.getLangCode() + "/" + regDto.getId() + "/"
-					+ LocalDate.now().getYear();
+			String holidayUrl = holidayListUrl + UrlPartUtil.afterHost(
+					regDto.getLangCode() + "/" + regDto.getId() + "/" + LocalDate.now().getYear());
 			UriComponentsBuilder builder1 = UriComponentsBuilder.fromUriString(holidayUrl);
 			HttpEntity<RequestWrapper<RegistrationCenterHolidayDto>> httpHolidayEntity = new HttpEntity<>(headers);
 			String uriBuilder = builder1.build().encode().toUriString();
@@ -585,7 +586,8 @@ public class AvailabilityUtil {
 			}
 
 			/** Rest call to master for exceptional holidays. */
-			String exceptionalHolidayUrl = exceptionalHolidayListUrl + regDto.getId() + "/" + regDto.getLangCode();
+			String exceptionalHolidayUrl = exceptionalHolidayListUrl
+					+ UrlPartUtil.afterHost(regDto.getId() + "/" + regDto.getLangCode());
 			UriComponentsBuilder builder2 = UriComponentsBuilder.fromUriString(exceptionalHolidayUrl);
 			HttpEntity<RequestWrapper<RegistrationCenterHolidayDto>> httpExceptionalHolidayEntity = new HttpEntity<>(
 					headers);
@@ -610,7 +612,8 @@ public class AvailabilityUtil {
 			}
 
 			/** Rest call to master for working holidays. */
-			String workingDayUrl = workingDayListUrl + regDto.getId() + "/" + regDto.getLangCode();
+			String workingDayUrl = workingDayListUrl
+					+ UrlPartUtil.afterHost(regDto.getId() + "/" + regDto.getLangCode());
 			UriComponentsBuilder builder3 = UriComponentsBuilder.fromUriString(workingDayUrl);
 			HttpEntity<RequestWrapper<WorkingDaysResponseDto>> httpWorkingDayEntity = new HttpEntity<>(headers);
 			String uriBuilder3 = builder3.build().encode().toUriString();

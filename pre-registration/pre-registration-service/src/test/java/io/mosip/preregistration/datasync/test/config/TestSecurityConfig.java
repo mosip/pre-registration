@@ -35,9 +35,9 @@ public class TestSecurityConfig {
 	protected SecurityFilterChain configureSecurityFilterChain(final HttpSecurity httpSecurity) throws Exception {
 		httpSecurity.httpBasic(AbstractHttpConfigurer::disable);
         /*
-         *  Disabling CSRF protection because this is a stateless API that uses token-based authentication
+         *  Test-only: stateless token API, so no CSRF token is required for any path
          */
-		httpSecurity.csrf(AbstractHttpConfigurer::disable); // NOSONAR
+		httpSecurity.csrf(csrf -> csrf.ignoringRequestMatchers("/**")); // NOSONAR
 		httpSecurity.authorizeHttpRequests(http -> http.anyRequest().permitAll());
 		return httpSecurity.build();
 	}

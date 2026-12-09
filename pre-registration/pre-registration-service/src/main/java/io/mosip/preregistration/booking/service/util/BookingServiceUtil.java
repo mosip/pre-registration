@@ -47,6 +47,7 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import io.mosip.preregistration.core.util.UrlPartUtil;
 import io.mosip.kernel.core.authmanager.authadapter.model.AuthUserDetails;
 import io.mosip.kernel.core.exception.ExceptionUtils;
 import io.mosip.kernel.core.exception.ServiceError;
@@ -196,7 +197,7 @@ public class BookingServiceUtil {
 			headers.setContentType(MediaType.APPLICATION_JSON);
 			HttpEntity<RequestWrapper<RegistrationCenterResponseDto>> entity = new HttpEntity<>(headers);
 			URI uri = UriComponentsBuilder.fromUriString(regCenterUrl)
-					.pathSegment(regCenterId, "all")
+					.pathSegment(UrlPartUtil.afterHost(regCenterId), "all")
 					.build()
 					.encode()
 					.toUri();

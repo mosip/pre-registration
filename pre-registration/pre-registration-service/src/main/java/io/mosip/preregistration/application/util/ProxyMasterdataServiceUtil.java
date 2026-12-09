@@ -23,6 +23,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import io.mosip.preregistration.core.util.UrlPartUtil;
 import io.mosip.kernel.core.exception.ExceptionUtils;
 import io.mosip.kernel.core.logger.spi.Logger;
 import io.mosip.preregistration.application.exception.MasterDataException;
@@ -80,7 +81,7 @@ public class ProxyMasterdataServiceUtil {
 			String decodedQuery = URLDecoder.decode(query);
 			url = baseUrl + "/" + version
 					+ requestUrl.replace(request.getContextPath() + "/proxy", "").strip().toString();
-			uri = UriComponentsBuilder.fromUriString(url).query(decodedQuery).build().toUri();
+			uri = UriComponentsBuilder.fromUriString(url).query(UrlPartUtil.afterHost(decodedQuery)).build().toUri();
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, " Requested Url is: " + uri);
 		} else {
 			url = baseUrl + "/" + version
