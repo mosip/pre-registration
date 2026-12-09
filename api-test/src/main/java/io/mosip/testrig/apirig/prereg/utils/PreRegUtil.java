@@ -1,6 +1,9 @@
 package io.mosip.testrig.apirig.prereg.utils;
 
 import java.io.File;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -46,8 +49,11 @@ import io.mosip.testrig.apirig.utils.AdminTestException;
 import io.mosip.testrig.apirig.utils.AdminTestUtil;
 import io.mosip.testrig.apirig.utils.ConfigManager;
 import io.mosip.testrig.apirig.utils.GlobalConstants;
+import io.mosip.testrig.apirig.utils.GlobalMethods;
 import io.mosip.testrig.apirig.utils.NotificationListener;
+import io.mosip.testrig.apirig.utils.KernelAuthentication;
 import io.mosip.testrig.apirig.utils.RestClient;
+import io.mosip.testrig.apirig.utils.SecurityXSSException;
 import io.mosip.testrig.apirig.utils.SkipTestCaseHandler;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
@@ -73,9 +79,8 @@ public class PreRegUtil extends AdminTestUtil {
 	public static final String COLLISION_USER_KEYWORD = "$PREREGCOLLISIONUSER$";
 	public static final String COLLISION_USER_TOKEN_KEYWORD = "$PREREGCOLLISIONUSERTOKEN$";
 	public static final String RACE_USER_KEYWORD = "$PREREGRACEUSER$";
-	// Environment's mosip.prereg.pii.backward.compatibility, read from the application-service actuator.
 	public static final String PII_COMPAT_FLAG_KEYWORD = "$PIIBACKWARDCOMPATIBILITY$";
-	public static final String PII_BACKWARD_COMPATIBILITY_PROPERTY = "mosip.prereg.pii.backward.compatibility";
+	private static final String PII_COMPAT_PROPERTY = "mosip.prereg.pii.backward.compatibility";
 	// Run start (UTC, 5 minutes early), so DB checks on the reused run user see only this run's rows.
 	public static final String PII_RUN_START_KEYWORD = "$PIIRUNSTART$";
 	private static final String PII_RUN_START = LocalDateTime.now(ZoneOffset.UTC).minusMinutes(5)
@@ -103,7 +108,7 @@ public class PreRegUtil extends AdminTestUtil {
 	private static final Map<String, String> userTokens = new ConcurrentHashMap<>();
 	// Users whose login already failed in this run, so later cases fail fast instead of waiting for an OTP again.
 	private static final Set<String> failedLogins = ConcurrentHashMap.newKeySet();
-	private static Boolean piiBackwardCompatibility = null;
+	private static Boolean piiBackwardCompatibility;
 
 	public static void setLogLevel() {
 		if (PreRegConfigManager.IsDebugEnabled())
@@ -145,17 +150,17 @@ public class PreRegUtil extends AdminTestUtil {
 			throw new SkipException(GlobalConstants.FEATURE_NOT_SUPPORTED_MESSAGE);
 		}
 
-		// Legacy-record cases apply to one value of mosip.prereg.pii.backward.compatibility only.
+		// Legacy-record cases apply to one value of the effective compatibility flag.
 		// Reported as Ignored: the environment runs the other compatibility mode.
 		if (testCaseName.contains(PII_COMPAT_ON_MARKER) && !isPiiBackwardCompatibilityEnabled()) {
 			throw new SkipException("Test case applies only when PII backward compatibility is enabled; "
-					+ GlobalConstants.FEATURE_NOT_SUPPORTED + " as " + PII_BACKWARD_COMPATIBILITY_PROPERTY
-					+ "=false. Hence skipping the testcase");
+					+ GlobalConstants.FEATURE_NOT_SUPPORTED
+					+ " as " + PII_COMPAT_PROPERTY + "=false. Hence skipping the testcase");
 		}
 		if (testCaseName.contains(PII_COMPAT_OFF_MARKER) && isPiiBackwardCompatibilityEnabled()) {
 			throw new SkipException("Test case applies only when PII backward compatibility is disabled; "
-					+ GlobalConstants.FEATURE_NOT_SUPPORTED + " as " + PII_BACKWARD_COMPATIBILITY_PROPERTY
-					+ "=true. Hence skipping the testcase");
+					+ GlobalConstants.FEATURE_NOT_SUPPORTED
+					+ " as " + PII_COMPAT_PROPERTY + "=true. Hence skipping the testcase");
 		}
 		// Features planned for a future release. Reported as Ignored until they are delivered.
 		if (testCaseName.contains(PII_FUTURE_SCOPE_MARKER)) {
@@ -173,24 +178,16 @@ public class PreRegUtil extends AdminTestUtil {
 		return testCaseName;
 	}
 
-	/**
-	 * The environment's mosip.prereg.pii.backward.compatibility, read once per run with readActuatorProperty (the
-	 * same lookup TC_prereg_PiiEnvironment_01 uses). When the actuator is unreachable or not readable, or the value
-	 * is masked or not set, it falls back to true, the mosip-config default for upgraded data; TC_prereg_PiiEnvironment_01 then
-	 * reports the problem.
-	 */
 	public static synchronized boolean isPiiBackwardCompatibilityEnabled() {
 		if (piiBackwardCompatibility == null) {
-			String value;
+			String value = null;
 			try {
-				value = readActuatorProperty(getActuatorEnvUrl(), PII_BACKWARD_COMPATIBILITY_PROPERTY);
+				value = readActuatorProperty(getActuatorEnvUrl(), PII_COMPAT_PROPERTY);
 			} catch (Exception e) {
-				// Not readable, masked, or the actuator is unreachable (connection or timeout error).
-				value = String.valueOf(e.getMessage());
+				logger.warn("Unable to read " + PII_COMPAT_PROPERTY + " from Actuator", e);
 			}
 			if (!"true".equalsIgnoreCase(value) && !"false".equalsIgnoreCase(value)) {
-				logger.error(PII_BACKWARD_COMPATIBILITY_PROPERTY + " not available from the actuator (" + value
-						+ "), using true");
+				logger.error(PII_COMPAT_PROPERTY + " unavailable or invalid in Actuator. Using true.");
 				value = "true";
 			}
 			piiBackwardCompatibility = Boolean.parseBoolean(value);
@@ -269,8 +266,8 @@ public class PreRegUtil extends AdminTestUtil {
 				jsonString = jsonString.replace(PII_COMPAT_FLAG_KEYWORD,
 						String.valueOf(isPiiBackwardCompatibilityEnabled()));
 			}
-			jsonString = jsonString.replace(PII_RUN_START_KEYWORD, PII_RUN_START).replace(PII_RUN_ID_KEYWORD,
-					PII_RUN_ID);
+			jsonString = jsonString.replace(PII_RUN_START_KEYWORD, PII_RUN_START)
+					.replace(PII_RUN_ID_KEYWORD, PII_RUN_ID);
 		}
 		return super.inputJsonKeyWordHandeler(jsonString, testCaseName);
 	}
@@ -368,13 +365,25 @@ public class PreRegUtil extends AdminTestUtil {
 		// No OTP is sent when send-OTP is rejected (e.g. phone login disabled), so do not wait for one.
 		JSONArray sendOtpErrors = new JSONObject(sendOtp.asString()).optJSONArray("errors");
 		if (sendOtpErrors != null && !sendOtpErrors.isEmpty()) {
-			logger.error("Send OTP rejected for a PII test user: " + sendOtpErrors);
-			return null;
+			boolean otpAlreadySent = false;
+			for (int i = 0; i < sendOtpErrors.length(); i++) {
+				if ("PRE-REG-OTP-408".equals(sendOtpErrors.getJSONObject(i).optString("errorCode"))) {
+					otpAlreadySent = true;
+					break;
+				}
+			}
+			if (!otpAlreadySent) {
+				logger.error("Send OTP rejected for a PII test user " + userId + ": " + sendOtp.asString());
+				return null;
+			}
 		}
 
 		String otp;
-		if (ConfigManager.getUsePreConfiguredOtp().equalsIgnoreCase("yes")) {
-			otp = "111111";
+		if (usePreConfiguredOtp()) {
+			otp = ConfigManager.getPreConfiguredOtp();
+			if (otp == null || otp.isBlank()) {
+				otp = "111111";
+			}
 		} else {
 			otp = NotificationListener.getOtp(userId);
 			// The mail relay may deliver an upper-case login's OTP to the lower-case address.
@@ -386,6 +395,11 @@ public class PreRegUtil extends AdminTestUtil {
 				otp = NotificationListener.getOtp(preRegUser);
 			}
 		}
+		if (otp == null || otp.isBlank()) {
+			logger.error("No OTP for PII test user " + userId
+					+ " (usePreConfiguredOtp=" + ConfigManager.getUsePreConfiguredOtp() + ")");
+			return null;
+		}
 
 		JSONObject validateOtpRequest = new JSONObject();
 		validateOtpRequest.put("id", "mosip.pre-registration.login.useridotp");
@@ -395,7 +409,36 @@ public class PreRegUtil extends AdminTestUtil {
 		Response otpValidate = AdminTestUtil.postWithJson(
 				getPropertyOrDefault("preregValidateOtp", "/preregistration/v1/login/validateOtp"),
 				validateOtpRequest.toString());
-		return otpValidate.getCookie(GlobalConstants.AUTHORIZATION);
+		String token = otpValidate.getCookie(GlobalConstants.AUTHORIZATION);
+		if (token == null || token.isEmpty()) {
+			token = authorizationCookie(otpValidate);
+		}
+		if (token == null || token.isEmpty()) {
+			logger.error("Validate OTP returned no Authorization cookie for " + userId + ": "
+					+ otpValidate.asString());
+		}
+		return token;
+	}
+
+	/** Login sets a Secure cookie; RestAssured may drop it on http://localhost. Read Set-Cookie. */
+	private static String authorizationCookie(Response response) {
+		String header = response.getHeader("Set-Cookie");
+		if (header == null || header.isBlank()) {
+			return "";
+		}
+		for (String part : header.split(";")) {
+			String trimmed = part.trim();
+			if (trimmed.regionMatches(true, 0, "Authorization=", 0, "Authorization=".length())) {
+				return trimmed.substring("Authorization=".length());
+			}
+		}
+		return "";
+	}
+
+	/** Commons getOtp checks "true"; this module also accepted "yes". */
+	public static boolean usePreConfiguredOtp() {
+		String value = ConfigManager.getUsePreConfiguredOtp();
+		return "true".equalsIgnoreCase(value) || "yes".equalsIgnoreCase(value);
 	}
 
 	private static String getPropertyOrDefault(String key, String defaultValue) {
@@ -453,10 +496,15 @@ public class PreRegUtil extends AdminTestUtil {
 		}
 	}
 
-	/** application-service actuator env URL (preregActuatorEndpoint in prereg.properties). */
+	/**
+	 * application-service actuator env URL ({@code preregActuatorEndpoint} in prereg.properties).
+	 * Local runs set {@code env.endpoint} to WireMock; rewrite with the same
+	 * {@code mosip_components_base_urls} host map as the HTTP tests so this hits :9090, not :8082.
+	 */
 	public static String getActuatorEnvUrl() {
 		String endpoint = PreRegConfigManager.getproperty("preregActuatorEndpoint");
-		return ApplnURI + (endpoint == null || endpoint.isBlank() ? DEFAULT_ACTUATOR_ENDPOINT : endpoint.trim());
+		String url = ApplnURI + (endpoint == null || endpoint.isBlank() ? DEFAULT_ACTUATOR_ENDPOINT : endpoint.trim());
+		return GlobalMethods.getUpdatedEndPointURL(url);
 	}
 
 	/**
@@ -497,12 +545,31 @@ public class PreRegUtil extends AdminTestUtil {
 	}
 
 	/**
-	 * Fills $PHONENUMBERFORIDENTITY$ (ID schema phone format) and $EMAILVALUE$ (unique per test case) in an
-	 * identity JSON.
+	 * Phone value actually placed in the identity request. The generated
+	 * {@code $PHONENUMBERFORIDENTITY$} stand-in is not this value when the pre-registration
+	 * template copies {@code phone} from the test input.
+	 */
+	protected static String submittedIdentityPhone(String json) {
+		java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("\"phone\"\\s*:\\s*\"([^\"]*)\"")
+				.matcher(json);
+		if (matcher.find() && !matcher.group(1).contains("$")) {
+			return matcher.group(1);
+		}
+		return "";
+	}
+
+	/**
+	 * Fills {@code $PHONENUMBERFORIDENTITY$} and {@code $EMAILVALUE$} the same way id-repository
+	 * {@code AddIdentity} does. Email is {@code <testCaseName>_<runContext><yyyyMMddHHmmss>@mosip.net}.
+	 * Phone follows the ID-schema regex, or the last six timestamp digits plus four random digits.
+	 * A value already substituted for {@code $EMAILVALUE$} is left as-is.
 	 */
 	public static String replaceIdentityContactKeywords(String json, String testCaseName) {
 		if (!json.contains("$PHONENUMBERFORIDENTITY$") && !json.contains("$EMAILVALUE$"))
 			return json;
+		DateFormat dateFormatter = new SimpleDateFormat("yyyyMMddHHmmss");
+		String timestampValue = dateFormatter.format(Calendar.getInstance().getTime());
+		String email = testCaseName + "_" + BaseTestCase.runContext + timestampValue + "@mosip.net";
 		String phoneNumber = "";
 		if (!phoneSchemaRegex.isEmpty()) {
 			try {
@@ -511,8 +578,13 @@ public class PreRegUtil extends AdminTestUtil {
 				logger.error(e.getMessage());
 			}
 		}
+		if (phoneNumber.isEmpty()) {
+			phoneNumber = timestampValue.substring(timestampValue.length() - 6) + generateRandomNumberString(4);
+		}
 		json = replaceKeywordWithValue(json, "$PHONENUMBERFORIDENTITY$", phoneNumber);
-		return replaceKeywordWithValue(json, "$EMAILVALUE$", testCaseName + "_" + BaseTestCase.runContext + "@mosip.com");
+		if (json.contains("$EMAILVALUE$"))
+			json = replaceKeywordWithValue(json, "$EMAILVALUE$", email);
+		return json;
 	}
 
 	/** User id claim of a JWT (userId, preferred_username or sub), never the token itself; "unknown" if none. */
@@ -531,16 +603,92 @@ public class PreRegUtil extends AdminTestUtil {
 	}
 
 	/**
+	 * Document upload used by {@code PostWithFormPathParamAndFile}. Commons
+	 * {@code RestClient.postWithFormPathParamAndFile} sends the file as
+	 * {@code application/octet-stream}; password-protected PDF checks need the real MIME.
+	 */
+	@Override
+	protected Response postWithFormPathParamAndFile(String url, String jsonInput, String role, String testCaseName,
+			String idKeyName) throws SecurityXSSException {
+		Response response = null;
+		String inputJson = inputJsonKeyWordHandeler(jsonInput, testCaseName);
+		JSONObject req = new JSONObject(inputJson);
+		HashMap<String, String> pathParams = new HashMap<>();
+		File filetoUpload = null;
+		String fileKeyName = null;
+		if (req.has(GlobalConstants.FILE_PATH) && req.has(GlobalConstants.FILE_KEY_NAME)) {
+			filetoUpload = new File(getResourcePath() + req.get(GlobalConstants.FILE_PATH).toString());
+			req.remove(GlobalConstants.FILE_PATH);
+			fileKeyName = req.get(GlobalConstants.FILE_KEY_NAME).toString();
+			req.remove(GlobalConstants.FILE_KEY_NAME);
+		} else {
+			logger.error("request doesn't contanin filePath and fileKeyName: " + inputJson);
+		}
+		String documentRequest;
+		boolean residentUpload = testCaseName.contains("Resident_UploadDocument");
+		if (residentUpload) {
+			pathParams.put(GlobalConstants.TRANSACTIONID, req.get(GlobalConstants.TRANSACTIONID).toString());
+			req.remove(GlobalConstants.TRANSACTIONID);
+			try {
+				documentRequest = encodeBase64(req.toString());
+			} catch (Exception e) {
+				logger.error(e.getMessage());
+				documentRequest = req.toString();
+			}
+		} else {
+			pathParams.put(GlobalConstants.PREREGISTRATIONID, req.get(GlobalConstants.PREREGISTRATIONID).toString());
+			req.remove(GlobalConstants.PREREGISTRATIONID);
+			documentRequest = req.toString();
+		}
+		token = kernelAuthLib.getTokenByRole(role);
+		logger.info(GlobalConstants.POST_REQ_URL + url);
+		GlobalMethods.reportRequest(null, inputJson, url);
+		try {
+			String resolvedUrl = GlobalMethods.addToServerEndPointMap(url);
+			for (Map.Entry<String, String> entry : pathParams.entrySet()) {
+				resolvedUrl = resolvedUrl.replace("{" + entry.getKey() + "}", entry.getValue());
+			}
+			io.restassured.specification.RequestSpecification spec = RestAssured.given().relaxedHTTPSValidation()
+					.cookie(GlobalConstants.AUTHORIZATION, token)
+					.contentType(MediaType.MULTIPART_FORM_DATA)
+					.formParam(residentUpload ? GlobalConstants.REQUEST : "Document request", documentRequest);
+			if (filetoUpload != null) {
+				spec = spec.multiPart(fileKeyName, filetoUpload, documentPartMime(filetoUpload));
+			}
+			response = spec.post(resolvedUrl);
+			GlobalMethods.checkXSSProtectionHeader(response, resolvedUrl);
+			GlobalMethods.reportResponse(response.getHeaders().asList().toString(), resolvedUrl, response);
+			if (testCaseName.toLowerCase().contains("_sid")) {
+				writeAutoGeneratedId(response, idKeyName, testCaseName);
+			}
+			return response;
+		} catch (SecurityXSSException se) {
+			String responseHeadersString = (response == null) ? "No response"
+					: response.getHeaders().asList().toString();
+			logger.error("XSS check failed for URL: " + url + "\nHeaders: " + responseHeadersString
+					+ "\nError: " + se.getMessage(), se);
+			throw se;
+		} catch (Exception e) {
+			logger.error(GlobalConstants.EXCEPTION_STRING_2 + e);
+			return response;
+		}
+	}
+
+	/**
 	 * Sends a request with the auth cookie: multipart "document" (upload) or "notification", otherwise JSON. GET and
 	 * DELETE send no body.
 	 */
 	public static Response sendRequestWithCookie(String method, String url, String body, String token,
 			String multipart, File file, String fileKeyName) {
 		if ("document".equals(multipart)) {
-			Map<String, String> formParams = new HashMap<>();
-			formParams.put("Document request", body);
-			return RestClient.postWithFormPathParamAndFile(url, formParams, new HashMap<>(), file, fileKeyName,
-					MediaType.MULTIPART_FORM_DATA, token);
+			io.restassured.specification.RequestSpecification spec = RestAssured.given().relaxedHTTPSValidation()
+					.cookie(GlobalConstants.AUTHORIZATION, token)
+					.contentType(MediaType.MULTIPART_FORM_DATA)
+					.formParam("Document request", body);
+			if (file != null) {
+				spec = spec.multiPart(fileKeyName, file, documentPartMime(file));
+			}
+			return spec.post(GlobalMethods.addToServerEndPointMap(url));
 		}
 		if ("notification".equals(multipart)) {
 			Map<String, String> formParams = new HashMap<>();
@@ -566,6 +714,21 @@ public class PreRegUtil extends AdminTestUtil {
 		default:
 			throw new IllegalArgumentException("Unsupported method: " + method);
 		}
+	}
+
+	/** RestClient.multiPart(String, File) defaults PDFs to application/octet-stream; password checks require application/pdf. */
+	private static String documentPartMime(File file) {
+		String name = file.getName().toLowerCase(Locale.ROOT);
+		if (name.endsWith(".pdf")) {
+			return "application/pdf";
+		}
+		if (name.endsWith(".png")) {
+			return "image/png";
+		}
+		if (name.endsWith(".jpg") || name.endsWith(".jpeg")) {
+			return "image/jpeg";
+		}
+		return "application/octet-stream";
 	}
 
 	/** Sends the same request from {@code threads} threads released together; each waits at most 120 s. */

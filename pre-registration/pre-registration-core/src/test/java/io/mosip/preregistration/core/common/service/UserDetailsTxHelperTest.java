@@ -8,45 +8,38 @@ import static org.mockito.Mockito.when;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import io.mosip.preregistration.core.common.entity.UserDetails;
 import io.mosip.preregistration.core.common.repository.UserDetailsRepository;
 
-public class UserDetailsTxHelperTest {
+@ExtendWith(MockitoExtension.class)
+class UserDetailsTxHelperTest {
 
-    @Mock
-    private UserDetailsRepository userDetailsRepository;
+	@Mock
+	private UserDetailsRepository userDetailsRepository;
 
-    @InjectMocks
-    private UserDetailsTxHelper userDetailsTxHelper;
+	@Test
+	void saveInNewTransactionDelegatesToRepository() {
+		UserDetailsTxHelper helper = new UserDetailsTxHelper(userDetailsRepository);
+		UserDetails row = new UserDetails();
+		row.setUserId(UUID.randomUUID());
+		when(userDetailsRepository.save(row)).thenReturn(row);
 
-    public UserDetailsTxHelperTest() {
-        MockitoAnnotations.openMocks(this);
-    }
+		assertSame(row, helper.saveInNewTransaction(row));
+		verify(userDetailsRepository).save(row);
+	}
 
-    @Test
-    public void testSaveInNewTransactionReturnsPersistedRow() {
-        UserDetails userDetails = new UserDetails();
-        userDetails.setUserId(UUID.randomUUID());
-        when(userDetailsRepository.save(userDetails)).thenReturn(userDetails);
+	@Test
+	void saveInNewTransactionPropagatesDuplicateKeyViolation() {
+		UserDetailsTxHelper helper = new UserDetailsTxHelper(userDetailsRepository);
+		UserDetails row = new UserDetails();
+		when(userDetailsRepository.save(row))
+				.thenThrow(new DataIntegrityViolationException("duplicate key"));
 
-        assertSame(userDetails, userDetailsTxHelper.saveInNewTransaction(userDetails));
-        verify(userDetailsRepository).save(userDetails);
-    }
-
-    /** The violation must reach the caller, which re-reads the winner's row outside this transaction. */
-    @Test
-    public void testSaveInNewTransactionPropagatesDuplicateKeyViolation() {
-        UserDetails userDetails = new UserDetails();
-        when(userDetailsRepository.save(userDetails))
-                .thenThrow(new DataIntegrityViolationException("duplicate key value violates unique constraint"));
-
-        assertThrows(DataIntegrityViolationException.class,
-                () -> userDetailsTxHelper.saveInNewTransaction(userDetails));
-    }
-
+		assertThrows(DataIntegrityViolationException.class, () -> helper.saveInNewTransaction(row));
+	}
 }

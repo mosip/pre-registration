@@ -1,0 +1,3860 @@
+{
+  "components" : {
+    "schemas" : {
+      "ApplicationDetailResponseDTO" : {
+        "properties" : {
+          "applicationId" : {
+            "type" : "string"
+          },
+          "applicationStatusCode" : {
+            "type" : "string"
+          },
+          "appointmentDate" : {
+            "type" : "string"
+          },
+          "bookingStatusCode" : {
+            "type" : "string"
+          },
+          "bookingType" : {
+            "type" : "string"
+          },
+          "crBy" : {
+            "type" : "string"
+          },
+          "crDtime" : {
+            "type" : "string"
+          },
+          "registrationCenterId" : {
+            "type" : "string"
+          },
+          "slotFromTime" : {
+            "type" : "string"
+          },
+          "slotToTime" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ApplicationEntity" : {
+        "properties" : {
+          "applicationId" : {
+            "type" : "string"
+          },
+          "applicationStatusCode" : {
+            "type" : "string"
+          },
+          "appointmentDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "bookingDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "bookingStatusCode" : {
+            "type" : "string"
+          },
+          "bookingType" : {
+            "type" : "string"
+          },
+          "contactInfo" : {
+            "type" : "string"
+          },
+          "crBy" : {
+            "type" : "string"
+          },
+          "crDtime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "registrationCenterId" : {
+            "type" : "string"
+          },
+          "slotFromTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          },
+          "slotToTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          },
+          "updBy" : {
+            "type" : "string"
+          },
+          "updDtime" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ApplicationRequestDTO" : {
+        "properties" : {
+          "langCode" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ApplicationResponseDTO" : {
+        "properties" : {
+          "applicationId" : {
+            "type" : "string"
+          },
+          "applicationStatusCode" : {
+            "type" : "string"
+          },
+          "bookingStatusCode" : {
+            "type" : "string"
+          },
+          "bookingType" : {
+            "type" : "string"
+          },
+          "createdBy" : {
+            "type" : "string"
+          },
+          "createdDateTime" : {
+            "type" : "string"
+          },
+          "langCode" : {
+            "type" : "string"
+          },
+          "updatedBy" : {
+            "type" : "string"
+          },
+          "updatedDateTime" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ApplicationsListDTO" : {
+        "properties" : {
+          "allApplications" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ApplicationEntity"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "AuthNResponse" : {
+        "properties" : {
+          "message" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AvailabilityDto" : {
+        "properties" : {
+          "centerDetails" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DateTimeDto"
+            },
+            "type" : "array"
+          },
+          "regCenterId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookingRegistrationDTO" : {
+        "properties" : {
+          "appointment_date" : {
+            "type" : "string"
+          },
+          "registration_center_id" : {
+            "type" : "string"
+          },
+          "time_slot_from" : {
+            "type" : "string"
+          },
+          "time_slot_to" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookingRequestDTO" : {
+        "properties" : {
+          "appointment_date" : {
+            "type" : "string"
+          },
+          "registration_center_id" : {
+            "type" : "string"
+          },
+          "time_slot_from" : {
+            "type" : "string"
+          },
+          "time_slot_to" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BookingStatus" : {
+        "properties" : {
+          "bookingStatusResponse" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BookingStatusDTO"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "BookingStatusDTO" : {
+        "properties" : {
+          "bookingMessage" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CancelBookingResponseDTO" : {
+        "properties" : {
+          "message" : {
+            "type" : "string"
+          },
+          "transactionId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DateTimeDto" : {
+        "properties" : {
+          "date" : {
+            "type" : "string"
+          },
+          "holiday" : {
+            "type" : "boolean"
+          },
+          "timeSlots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SlotDto"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "DeleteApplicationDTO" : {
+        "properties" : {
+          "applicationId" : {
+            "type" : "string"
+          },
+          "deletedBy" : {
+            "type" : "string"
+          },
+          "deletedDateTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "preRegistrationId" : {
+            "type" : "string",
+            "writeOnly" : true
+          }
+        },
+        "type" : "object"
+      },
+      "DeleteBookingDTO" : {
+        "properties" : {
+          "deletedBy" : {
+            "type" : "string"
+          },
+          "deletedDateTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "preRegistrationId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DeletePreRegistartionDTO" : {
+        "properties" : {
+          "deletedBy" : {
+            "type" : "string"
+          },
+          "deletedDateTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "preRegistrationId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DemographicCreateResponseDTO" : {
+        "properties" : {
+          "createdDateTime" : {
+            "type" : "string"
+          },
+          "demographicDetails" : {
+            "$ref" : "#/components/schemas/JSONObject"
+          },
+          "langCode" : {
+            "type" : "string"
+          },
+          "preRegistrationId" : {
+            "type" : "string"
+          },
+          "statusCode" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DemographicMetadataDTO" : {
+        "properties" : {
+          "basicDetails" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DemographicViewDTO"
+            },
+            "type" : "array"
+          },
+          "noOfRecords" : {
+            "type" : "string"
+          },
+          "pageIndex" : {
+            "type" : "string"
+          },
+          "totalRecords" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DemographicRequestDTO" : {
+        "properties" : {
+          "demographicDetails" : {
+            "additionalProperties" : { },
+            "properties" : {
+              "empty" : {
+                "type" : "boolean"
+              }
+            },
+            "type" : "object"
+          },
+          "langCode" : {
+            "type" : "string"
+          },
+          "requiredFields" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "DemographicResponseDTO" : {
+        "properties" : {
+          "createdBy" : {
+            "type" : "string"
+          },
+          "createdDateTime" : {
+            "type" : "string"
+          },
+          "demographicDetails" : {
+            "$ref" : "#/components/schemas/JSONObject"
+          },
+          "langCode" : {
+            "type" : "string"
+          },
+          "preRegistrationId" : {
+            "type" : "string"
+          },
+          "statusCode" : {
+            "type" : "string"
+          },
+          "updatedBy" : {
+            "type" : "string"
+          },
+          "updatedDateTime" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DemographicUpdateResponseDTO" : {
+        "properties" : {
+          "demographicDetails" : {
+            "$ref" : "#/components/schemas/JSONObject"
+          },
+          "langCode" : {
+            "type" : "string"
+          },
+          "preRegistrationId" : {
+            "type" : "string"
+          },
+          "statusCode" : {
+            "type" : "string"
+          },
+          "updatedDateTime" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DemographicViewDTO" : {
+        "properties" : {
+          "bookingMetadata" : {
+            "$ref" : "#/components/schemas/BookingRegistrationDTO"
+          },
+          "dataCaptureLanguage" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "demographicMetadata" : {
+            "$ref" : "#/components/schemas/JSONObject"
+          },
+          "preRegistrationId" : {
+            "type" : "string"
+          },
+          "statusCode" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DocumentDTO" : {
+        "properties" : {
+          "document" : {
+            "format" : "byte",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DocumentDeleteResponseDTO" : {
+        "properties" : {
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DocumentMultipartResponseDTO" : {
+        "properties" : {
+          "docCatCode" : {
+            "type" : "string"
+          },
+          "docName" : {
+            "type" : "string"
+          },
+          "docTypCode" : {
+            "type" : "string"
+          },
+          "documentId" : {
+            "type" : "string"
+          },
+          "langCode" : {
+            "type" : "string"
+          },
+          "refNumber" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DocumentResponseDTO" : {
+        "properties" : {
+          "docCatCode" : {
+            "type" : "string"
+          },
+          "docFileFormat" : {
+            "type" : "string"
+          },
+          "docId" : {
+            "type" : "string"
+          },
+          "docName" : {
+            "type" : "string"
+          },
+          "docTypCode" : {
+            "type" : "string"
+          },
+          "preRegistrationId" : {
+            "type" : "string"
+          },
+          "refNumber" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DocumentUploadForm" : {
+        "properties" : {
+          "Document request" : {
+            "type" : "string"
+          },
+          "file" : {
+            "format" : "binary",
+            "type" : "string"
+          }
+        },
+        "required" : [ "Document request", "file" ],
+        "type" : "object"
+      },
+      "DocumentsMetaData" : {
+        "properties" : {
+          "documentsMetaData" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentMultipartResponseDTO"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "ExceptionJSONInfoDTO" : {
+        "properties" : {
+          "errorCode" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "JSONObject" : {
+        "additionalProperties" : { },
+        "properties" : {
+          "empty" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "JsonNode" : { },
+      "MainRequestDTOApplicationRequestDTO" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/ApplicationRequestDTO"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOBookingRequestDTO" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/BookingRequestDTO"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTODemographicRequestDTO" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/DemographicRequestDTO"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOMultiBookingRequest" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/MultiBookingRequest"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOOTPRequestWithLangCodeAndCaptchaToken" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/OTPRequestWithLangCodeAndCaptchaToken"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOOTPWithLangCodeDTO" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/OTPWithLangCodeDTO"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOOtpRequestDTO" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/OtpRequestDTO"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOPreRegIdsByRegCenterIdDTO" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/PreRegIdsByRegCenterIdDTO"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOString" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "type" : "string"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOTransliterationRequestDTO" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/TransliterationRequestDTO"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOUIAuditRequest" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/UIAuditRequest"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOUser" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/User"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOApplicationEntity" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/ApplicationEntity"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOApplicationResponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/ApplicationResponseDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOApplicationsListDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/ApplicationsListDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOAuthNResponse" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/AuthNResponse"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOAvailabilityDto" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/AvailabilityDto"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOBookingRegistrationDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/BookingRegistrationDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOBookingStatus" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/BookingStatus"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOBookingStatusDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/BookingStatusDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOCancelBookingResponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/CancelBookingResponseDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTODeleteApplicationDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/DeleteApplicationDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTODeleteBookingDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/DeleteBookingDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTODeletePreRegistartionDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/DeletePreRegistartionDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTODemographicCreateResponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/DemographicCreateResponseDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTODemographicMetadataDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/DemographicMetadataDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTODemographicResponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/DemographicResponseDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTODemographicUpdateResponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/DemographicUpdateResponseDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTODocumentDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/DocumentDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTODocumentDeleteResponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/DocumentDeleteResponseDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTODocumentResponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/DocumentResponseDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTODocumentsMetaData" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/DocumentsMetaData"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOListApplicationDetailResponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ApplicationDetailResponseDTO"
+            },
+            "type" : "array"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOMapStringString" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTONotificationResponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/NotificationResponseDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOObject" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : { },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOPageDTOUISpecMetaDataDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/PageDTOUISpecMetaDataDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOPreRegistartionStatusDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/PreRegistartionStatusDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOQRCodeResponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/QRCodeResponseDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOString" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "type" : "string"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOTransliterationResponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/TransliterationResponseDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOUISpecMetaDataDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/UISpecMetaDataDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MultiBookingRequest" : {
+        "properties" : {
+          "bookingRequest" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MultiBookingRequestDTO"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "MultiBookingRequestDTO" : {
+        "properties" : {
+          "appointment_date" : {
+            "type" : "string"
+          },
+          "preRegistrationId" : {
+            "type" : "string"
+          },
+          "registration_center_id" : {
+            "type" : "string"
+          },
+          "time_slot_from" : {
+            "type" : "string"
+          },
+          "time_slot_to" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "NotificationResponseDTO" : {
+        "properties" : {
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "OTPRequestWithLangCodeAndCaptchaToken" : {
+        "properties" : {
+          "captchaToken" : {
+            "type" : "string"
+          },
+          "langCode" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "userId" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "langCode", "userId" ],
+        "type" : "object"
+      },
+      "OTPWithLangCodeDTO" : {
+        "properties" : {
+          "langCode" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "OtpRequestDTO" : {
+        "properties" : {
+          "userId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PageDTOUISpecMetaDataDTO" : {
+        "properties" : {
+          "data" : {
+            "items" : {
+              "$ref" : "#/components/schemas/UISpecMetaDataDTO"
+            },
+            "type" : "array"
+          },
+          "pageNo" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageSize" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sort" : {
+            "$ref" : "#/components/schemas/Sort"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PreRegIdsByRegCenterIdDTO" : {
+        "properties" : {
+          "pre_registration_ids" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "registartion_center_id" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PreRegistartionStatusDTO" : {
+        "properties" : {
+          "preRegistartionId" : {
+            "type" : "string"
+          },
+          "statusCode" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "QRCodeResponseDTO" : {
+        "properties" : {
+          "qrcode" : {
+            "format" : "byte",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SlotDto" : {
+        "properties" : {
+          "availability" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fromTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          },
+          "toTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Sort" : {
+        "properties" : {
+          "empty" : {
+            "type" : "boolean"
+          },
+          "sorted" : {
+            "type" : "boolean"
+          },
+          "unsorted" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "TransliterationRequestDTO" : {
+        "properties" : {
+          "from_field_lang" : {
+            "type" : "string"
+          },
+          "from_field_value" : {
+            "type" : "string"
+          },
+          "to_field_lang" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TransliterationResponseDTO" : {
+        "properties" : {
+          "from_field_lang" : {
+            "type" : "string"
+          },
+          "from_field_value" : {
+            "type" : "string"
+          },
+          "to_field_lang" : {
+            "type" : "string"
+          },
+          "to_field_value" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "UIAuditRequest" : {
+        "properties" : {
+          "actionTimeStamp" : {
+            "type" : "string"
+          },
+          "actionUserId" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "eventName" : {
+            "type" : "string"
+          },
+          "moduleId" : {
+            "type" : "string"
+          },
+          "moduleName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "actionTimeStamp", "actionUserId", "description", "eventName", "moduleId", "moduleName" ],
+        "type" : "object"
+      },
+      "UISpecMetaDataDTO" : {
+        "properties" : {
+          "createdOn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "effectiveFrom" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "idSchemaVersion" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "identitySchemaId" : {
+            "type" : "string"
+          },
+          "jsonSpec" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedOn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "User" : {
+        "properties" : {
+          "otp" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      }
+    },
+    "securitySchemes" : {
+      "Authorization" : {
+        "in" : "header",
+        "name" : "Authorization",
+        "type" : "apiKey"
+      }
+    }
+  },
+  "info" : {
+    "description" : "Demographic, document, login, notification, and application-appointment APIs",
+    "license" : {
+      "name" : "Mosip",
+      "url" : "https://docs.mosip.io/platform/license"
+    },
+    "title" : "MOSIP Pre-Registration Application",
+    "version" : "1.0"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/applications" : {
+      "get" : {
+        "description" : "Fetch all applications for current user",
+        "operationId" : "getAllApplications",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOApplicationsListDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "getAllApplications",
+        "tags" : [ "application-controller" ]
+      }
+    },
+    "/applications/appointment" : {
+      "delete" : {
+        "description" : "CDiscard Booking",
+        "operationId" : "discardIndividual",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODeleteBookingDTO"
+                }
+              }
+            },
+            "description" : "Deletion of Booking is successfully"
+          },
+          "204" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODeleteBookingDTO"
+                }
+              }
+            },
+            "description" : "No Content"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          }
+        },
+        "summary" : "Discard Booking",
+        "tags" : [ "appointment-controller" ]
+      },
+      "post" : {
+        "description" : "Booking Appointment",
+        "operationId" : "bookMultiAppoinment",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "User-Agent",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOMultiBookingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOBookingStatus"
+                }
+              }
+            },
+            "description" : "Appointment Booked Successfully"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Booking Appointment",
+        "tags" : [ "appointment-controller" ]
+      }
+    },
+    "/applications/appointment/slots/availability/{registrationCenterId}" : {
+      "get" : {
+        "description" : "Fetch availability Data",
+        "operationId" : "getAvailability",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "registrationCenterId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOAvailabilityDto"
+                }
+              }
+            },
+            "description" : "Availablity details fetched successfully"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Fetch availability Data",
+        "tags" : [ "appointment-controller" ]
+      }
+    },
+    "/applications/appointment/{preRegistrationId}" : {
+      "get" : {
+        "description" : "Fetch Appointment details",
+        "operationId" : "getAppointments",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOBookingRegistrationDTO"
+                }
+              }
+            },
+            "description" : "Appointment details fetched Successfully"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Fetch Appointment details",
+        "tags" : [ "appointment-controller" ]
+      },
+      "post" : {
+        "description" : "Booking Appointment",
+        "operationId" : "bookAppoinment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "User-Agent",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOBookingRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOBookingStatusDTO"
+                }
+              }
+            },
+            "description" : "Appointment Booked Successfully"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Booking Appointment",
+        "tags" : [ "appointment-controller" ]
+      },
+      "put" : {
+        "description" : "Cancel an booked appointment",
+        "operationId" : "cancelBook",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOCancelBookingResponseDTO"
+                }
+              }
+            },
+            "description" : "Appointment cancelled successfully"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Cancel an booked appointment",
+        "tags" : [ "appointment-controller" ]
+      }
+    },
+    "/applications/bookings/{regCenterId}" : {
+      "get" : {
+        "description" : "Fetch all bookings for regCenterId on the given appointmentDate",
+        "operationId" : "getBookingsForRegCenter",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "regCenterId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "appointmentDate",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "appointmentToDate",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOListApplicationDetailResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "getBookingsForRegCenter",
+        "tags" : [ "application-controller" ]
+      }
+    },
+    "/applications/lostuin" : {
+      "post" : {
+        "description" : "Creates a new application with Booking Type as LOST_FORGOTTEN_UIN",
+        "operationId" : "addLostUinApplication",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOApplicationRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOApplicationResponseDTO"
+                }
+              }
+            },
+            "description" : "New application with booking type as LOST_FORGOTTEN_UIN successfully Created"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "addLostUinApplication",
+        "tags" : [ "lost-uin-controller" ]
+      }
+    },
+    "/applications/lostuin/{applicationId}" : {
+      "delete" : {
+        "description" : "Delete application with booking type LOST_FORGOTTEN_UIN.",
+        "operationId" : "deleteLostUinApplication",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODeleteApplicationDTO"
+                }
+              }
+            },
+            "description" : "Deletion of application is successfully"
+          },
+          "204" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODeleteApplicationDTO"
+                }
+              }
+            },
+            "description" : "No Content"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          }
+        },
+        "summary" : "deleteLostUinApplication",
+        "tags" : [ "lost-uin-controller" ]
+      }
+    },
+    "/applications/prereg" : {
+      "get" : {
+        "description" : "Fetch all the prereg applications created by user",
+        "operationId" : "getAllPreRegApplications",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "pageIndex",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODemographicMetadataDTO"
+                }
+              }
+            },
+            "description" : "All applications fetched successfully"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "getAllPreRegApplications",
+        "tags" : [ "demographic-controller" ]
+      },
+      "post" : {
+        "description" : "Add demographic data for a new preregistration application",
+        "operationId" : "addPreRegDemographicData",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTODemographicRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODemographicCreateResponseDTO"
+                }
+              }
+            },
+            "description" : "Pre-Registration successfully Created"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "addPreRegDemographicData",
+        "tags" : [ "demographic-controller" ]
+      }
+    },
+    "/applications/prereg/info/{preregistrationId}" : {
+      "get" : {
+        "description" : "Retrive Application demographic and document info for given prid",
+        "operationId" : "getPreRegDemographicAndDocumentData",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preregistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOObject"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "getPreRegDemographicAndDocumentData",
+        "tags" : [ "demographic-controller", "application-controller" ]
+      }
+    },
+    "/applications/prereg/status/{preRegistrationId}" : {
+      "get" : {
+        "description" : "Fetch the status of a application",
+        "operationId" : "getPreRegApplicationStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOPreRegistartionStatusDTO"
+                }
+              }
+            },
+            "description" : "All applications status fetched successfully"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "getPreRegApplicationStatus",
+        "tags" : [ "demographic-controller" ]
+      },
+      "put" : {
+        "description" : "Update Pre-Registartion status",
+        "operationId" : "updatePreRegApplicationStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "statusCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOString"
+                }
+              }
+            },
+            "description" : "Pre-Registration Status successfully updated"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "updatePreRegApplicationStatus",
+        "tags" : [ "demographic-controller" ]
+      }
+    },
+    "/applications/prereg/updatedTime" : {
+      "post" : {
+        "description" : "Get Updated Date Time for List of Pre-Registration Id",
+        "operationId" : "getUpdatedDateTimeByPreIds",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOPreRegIdsByRegCenterIdDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOMapStringString"
+                }
+              }
+            },
+            "description" : "Updated Date Time successfully fetched for list of pre-registration ids"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "getUpdatedDateTimeByPreIds",
+        "tags" : [ "demographic-controller" ]
+      }
+    },
+    "/applications/prereg/{preRegistrationId}" : {
+      "delete" : {
+        "description" : "Discard prereg application",
+        "operationId" : "deletePreRegApplication",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODeletePreRegistartionDTO"
+                }
+              }
+            },
+            "description" : "Deletion of individual is successfully"
+          },
+          "204" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODeletePreRegistartionDTO"
+                }
+              }
+            },
+            "description" : "No Content"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          }
+        },
+        "summary" : "deletePreRegApplication",
+        "tags" : [ "demographic-controller" ]
+      },
+      "get" : {
+        "description" : "Get demographic data for a new preregistration application",
+        "operationId" : "getPreRegDemographicData",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODemographicResponseDTO"
+                }
+              }
+            },
+            "description" : "Demographic data successfully retrieved"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "getPreRegDemographicData",
+        "tags" : [ "demographic-controller" ]
+      },
+      "put" : {
+        "description" : "Update demographic data for a new preregistration application",
+        "operationId" : "updatePreRegDemographicData",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTODemographicRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODemographicUpdateResponseDTO"
+                }
+              }
+            },
+            "description" : "Demographic data successfully Updated"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "updatePreRegDemographicData",
+        "tags" : [ "demographic-controller" ]
+      }
+    },
+    "/applications/status/{applicationId}" : {
+      "get" : {
+        "description" : "Fetch the status of a application",
+        "operationId" : "getApplicationStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOString"
+                }
+              }
+            },
+            "description" : "All applications status fetched successfully"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "getApplicationStatus",
+        "tags" : [ "application-controller" ]
+      }
+    },
+    "/applications/updateregistration" : {
+      "post" : {
+        "description" : "Creates a new application with Booking Type as UPDATE_REGISTRATION",
+        "operationId" : "addUpdateRegistration",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOApplicationRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOApplicationResponseDTO"
+                }
+              }
+            },
+            "description" : "New Application with booking type as UPDATE_REGISTRATION successfully Created"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "addUpdateRegistration",
+        "tags" : [ "update-registration-controller" ]
+      }
+    },
+    "/applications/updateregistration/{applicationId}" : {
+      "delete" : {
+        "description" : "Delete application with booking type UPDATE_REGISTRATION.",
+        "operationId" : "deleteUpdateRegistration",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODeleteApplicationDTO"
+                }
+              }
+            },
+            "description" : "Deletion of application is successfully"
+          },
+          "204" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODeleteApplicationDTO"
+                }
+              }
+            },
+            "description" : "No Content"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          }
+        },
+        "summary" : "deleteUpdateRegistration",
+        "tags" : [ "update-registration-controller" ]
+      }
+    },
+    "/applications/{applicationId}" : {
+      "get" : {
+        "description" : "Fetch application details for applicationId",
+        "operationId" : "getApplication",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOApplicationEntity"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "getApplication",
+        "tags" : [ "application-controller" ]
+      }
+    },
+    "/documents/document/{documentId}" : {
+      "put" : {
+        "description" : "update document reference Id",
+        "operationId" : "updateDocRefId",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "refNumber",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOString"
+                }
+              }
+            },
+            "description" : "Document Reference Id successfully updated"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "updateDocRefId",
+        "tags" : [ "document-controller" ]
+      }
+    },
+    "/documents/preregistration/{preRegistrationId}" : {
+      "delete" : {
+        "description" : "Delete all documents by pre-registration Id",
+        "operationId" : "deleteAllByPreId",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODocumentDeleteResponseDTO"
+                }
+              }
+            },
+            "description" : "Documents successfully deleted"
+          },
+          "204" : {
+            "description" : "No Content"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          }
+        },
+        "summary" : "deleteAllByPreId",
+        "tags" : [ "document-controller" ]
+      },
+      "get" : {
+        "description" : "Get All Document for Pre-Registration Id",
+        "operationId" : "getAllDocumentforPreid",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODocumentsMetaData"
+                }
+              }
+            },
+            "description" : "Documents reterived successfully"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "getDocumentforDocId",
+        "tags" : [ "document-controller" ]
+      }
+    },
+    "/documents/{documentId}" : {
+      "delete" : {
+        "description" : "Delete document by document Id",
+        "operationId" : "deleteDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODocumentDeleteResponseDTO"
+                }
+              }
+            },
+            "description" : "Document successfully deleted"
+          },
+          "204" : {
+            "description" : "No Content"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          }
+        },
+        "summary" : "deleteDocument",
+        "tags" : [ "document-controller" ]
+      },
+      "get" : {
+        "description" : "Get All Document for Document Id",
+        "operationId" : "getDocumentforDocId",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODocumentDTO"
+                }
+              }
+            },
+            "description" : "Documents reterived successfully"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "getDocumentforDocId",
+        "tags" : [ "document-controller" ]
+      }
+    },
+    "/documents/{preRegistrationId}" : {
+      "post" : {
+        "description" : "Document Upload",
+        "operationId" : "fileUpload",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DocumentUploadForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODocumentResponseDTO"
+                }
+              }
+            },
+            "description" : "Document uploaded successfully"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "fileUpload",
+        "tags" : [ "document-controller" ]
+      },
+      "put" : {
+        "description" : "Copy uploaded document",
+        "operationId" : "copyDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "catCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sourcePreId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTODocumentResponseDTO"
+                }
+              }
+            },
+            "description" : "Document successfully copied"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "copyDocument",
+        "tags" : [ "document-controller" ]
+      }
+    },
+    "/internal/applications/appointment/{preRegistrationId}" : {
+      "put" : {
+        "description" : "Cancel an booked appointment. Used internally by batch job,",
+        "operationId" : "internalCancelBook",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOCancelBookingResponseDTO"
+                }
+              }
+            },
+            "description" : "Appointment cancelled successfully"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Cancel an booked appointment. Used internally by batch job",
+        "tags" : [ "appointment-controller" ]
+      }
+    },
+    "/internal/notification" : {
+      "post" : {
+        "description" : "Trigger notification by internal batch job",
+        "operationId" : "sendNotificationsInternal",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "NotificationRequestDTO" : {
+                    "type" : "string"
+                  },
+                  "attachment" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  },
+                  "langCode" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "NotificationRequestDTO" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTONotificationResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "sendNotificationsInternal",
+        "tags" : [ "notification-controller" ]
+      }
+    },
+    "/logAudit" : {
+      "post" : {
+        "description" : "log audit events from ui",
+        "operationId" : "logAugit",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOUIAuditRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOString"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "logAugit",
+        "tags" : [ "application-controller" ]
+      }
+    },
+    "/login/config" : {
+      "get" : {
+        "description" : "Get global and Pre-Registration config data",
+        "operationId" : "configParams",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOMapStringString"
+                }
+              }
+            },
+            "description" : "global and Pre-Registration config data successfully retrieved"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "configParams",
+        "tags" : [ "login-controller" ]
+      }
+    },
+    "/login/invalidateToken" : {
+      "post" : {
+        "description" : "Invalidate the token",
+        "operationId" : "invalidateToken",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOString"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "invalidateToken",
+        "tags" : [ "login-controller" ]
+      }
+    },
+    "/login/sendOtp" : {
+      "post" : {
+        "deprecated" : true,
+        "description" : "Send Otp to UserId",
+        "operationId" : "sendOTP",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOOtpRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOAuthNResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "sendOTP",
+        "tags" : [ "login-controller" ]
+      }
+    },
+    "/login/sendOtp/langcode" : {
+      "post" : {
+        "description" : "Send Otp to UserId",
+        "operationId" : "sendOTPWithLangCode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOOTPWithLangCodeDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOAuthNResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "sendOTPWithLangCode",
+        "tags" : [ "login-controller" ]
+      }
+    },
+    "/login/sendOtpWithCaptcha" : {
+      "post" : {
+        "description" : "sendOtpWithCaptcha",
+        "operationId" : "sendOtpWithCaptcha",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOOTPRequestWithLangCodeAndCaptchaToken"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOObject"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "sendOtpWithCaptcha",
+        "tags" : [ "login-controller" ]
+      }
+    },
+    "/login/validateOtp" : {
+      "post" : {
+        "description" : "Validate UserId and Otp",
+        "operationId" : "validateWithUserIdOtp",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOUser"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOAuthNResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "validateWithUserIdOtp",
+        "tags" : [ "login-controller" ]
+      }
+    },
+    "/notification" : {
+      "post" : {
+        "description" : "Trigger notification with legacy demographic-first flow",
+        "operationId" : "sendNotifications",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "NotificationRequestDTO" : {
+                    "type" : "string"
+                  },
+                  "attachment" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  },
+                  "langCode" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "NotificationRequestDTO" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTONotificationResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "sendNotifications",
+        "tags" : [ "notification-controller" ]
+      }
+    },
+    "/notification/notify" : {
+      "post" : {
+        "description" : "Trigger notification",
+        "operationId" : "sendNotification",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "NotificationRequestDTO" : {
+                    "type" : "string"
+                  },
+                  "attachment" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  },
+                  "langCode" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "NotificationRequestDTO", "langCode" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTONotificationResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "sendNotification",
+        "tags" : [ "notification-controller" ]
+      }
+    },
+    "/notification/v2" : {
+      "post" : {
+        "description" : "Trigger notification with application-first flow",
+        "operationId" : "sendNotificationsV2",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "NotificationRequestDTO" : {
+                    "type" : "string"
+                  },
+                  "attachment" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  },
+                  "langCode" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "NotificationRequestDTO" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTONotificationResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "sendNotificationsV2",
+        "tags" : [ "notification-controller" ]
+      }
+    },
+    "/proxy/**" : {
+      "get" : {
+        "description" : "Master data proxy",
+        "operationId" : "masterDataGetProxyController",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "string"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "GET Master data proxy",
+        "tags" : [ "proxy-masterdata-controller" ]
+      },
+      "post" : {
+        "description" : "Master data proxy",
+        "operationId" : "masterDataPostProxyController",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "string"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "POST Master data proxy",
+        "tags" : [ "proxy-masterdata-controller" ]
+      }
+    },
+    "/qrCode/generate" : {
+      "post" : {
+        "description" : "Generate QR Code",
+        "operationId" : "generateQRCode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOString"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOQRCodeResponseDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Generate QR Code",
+        "tags" : [ "generate-q-rcode-controller" ]
+      }
+    },
+    "/transliteration/transliterate" : {
+      "post" : {
+        "description" : "Get Pre-Registartion-Translitration data",
+        "operationId" : "translitrator",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOTransliterationRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOTransliterationResponseDTO"
+                }
+              }
+            },
+            "description" : "Given key is translitrated successfully"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Get Pre-Registartion-Translitration data",
+        "tags" : [ "Transliteration Controller" ]
+      }
+    },
+    "/uispec/all" : {
+      "get" : {
+        "description" : "Service to fetch all published ui specification",
+        "operationId" : "getAllPublishedSchema",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "pageNumber",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "pageSize",
+          "required" : false,
+          "schema" : {
+            "default" : 10,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOPageDTOUISpecMetaDataDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Service to fetch all published ui specification",
+        "tags" : [ "UISpecification Controller" ]
+      }
+    },
+    "/uispec/latest" : {
+      "get" : {
+        "description" : "Service to fetch latest published ui specification",
+        "operationId" : "getLatestPublishedSchema",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "version",
+          "required" : false,
+          "schema" : {
+            "default" : 0.0,
+            "format" : "double",
+            "type" : "number"
+          }
+        }, {
+          "in" : "query",
+          "name" : "identitySchemaVersion",
+          "required" : false,
+          "schema" : {
+            "default" : 0.0,
+            "format" : "double",
+            "type" : "number"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOUISpecMetaDataDTO"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Service to fetch latest published ui specification",
+        "tags" : [ "UISpecification Controller" ]
+      }
+    }
+  },
+  "security" : [ {
+    "Authorization" : [ ]
+  }, {
+    "Authorization" : [ ]
+  } ],
+  "servers" : [ {
+    "url" : "/preregistration/v1"
+  } ],
+  "tags" : [ {
+    "description" : "Application Controller",
+    "name" : "application-controller"
+  }, {
+    "description" : "Generate Q Rcode Controller",
+    "name" : "generate-q-rcode-controller"
+  }, {
+    "description" : "Lost UIN Controller",
+    "name" : "lost-uin-controller"
+  }, {
+    "description" : "Update Registration Controller",
+    "name" : "update-registration-controller"
+  }, {
+    "description" : "Document Controller",
+    "name" : "document-controller"
+  }, {
+    "description" : "Demographic Controller",
+    "name" : "demographic-controller"
+  }, {
+    "description" : "Transliteration Controller",
+    "name" : "Transliteration Controller"
+  }, {
+    "description" : "Login Controller",
+    "name" : "login-controller"
+  }, {
+    "description" : "UI Specification Controller",
+    "name" : "UISpecification Controller"
+  }, {
+    "description" : "Notification Controller",
+    "name" : "notification-controller"
+  }, {
+    "description" : "Appointment Controller",
+    "name" : "appointment-controller"
+  }, {
+    "description" : "Proxy Masterdata Controller",
+    "name" : "proxy-masterdata-controller"
+  } ]
+}

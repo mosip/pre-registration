@@ -1,0 +1,500 @@
+{
+  "components" : {
+    "schemas" : {
+      "ApplicationDTO" : {
+        "properties" : {
+          "applicationId" : {
+            "type" : "string"
+          },
+          "appointmentDtTime" : {
+            "type" : "string"
+          },
+          "bookingType" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ApplicationsDTO" : {
+        "properties" : {
+          "applications" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ApplicationDTO"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "DataSyncRequestDTO" : {
+        "properties" : {
+          "fromDate" : {
+            "type" : "string"
+          },
+          "registrationCenterId" : {
+            "type" : "string"
+          },
+          "toDate" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ExceptionJSONInfoDTO" : {
+        "properties" : {
+          "errorCode" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTODataSyncRequestDTO" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/DataSyncRequestDTO"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainRequestDTOReverseDataSyncRequestDTO" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "request" : {
+            "$ref" : "#/components/schemas/ReverseDataSyncRequestDTO"
+          },
+          "requesttime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOApplicationsDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/ApplicationsDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOPreRegArchiveDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/PreRegArchiveDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOPreRegistrationIdsDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/PreRegistrationIdsDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MainResponseDTOReverseDatasyncReponseDTO" : {
+        "properties" : {
+          "errors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExceptionJSONInfoDTO"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "response" : {
+            "$ref" : "#/components/schemas/ReverseDatasyncReponseDTO"
+          },
+          "responsetime" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PreRegArchiveDTO" : {
+        "properties" : {
+          "appointment-date" : {
+            "type" : "string"
+          },
+          "from-time-slot" : {
+            "type" : "string"
+          },
+          "pre-registration-id" : {
+            "type" : "string"
+          },
+          "registration-client-id" : {
+            "type" : "string"
+          },
+          "to-time-slot" : {
+            "type" : "string"
+          },
+          "zip-bytes" : {
+            "format" : "byte",
+            "type" : "string"
+          },
+          "zip-filename" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PreRegistrationIdsDTO" : {
+        "properties" : {
+          "countOfPreRegIds" : {
+            "type" : "string"
+          },
+          "preRegistrationIds" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
+          },
+          "transactionId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ReverseDataSyncRequestDTO" : {
+        "properties" : {
+          "preRegistrationIds" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "ReverseDatasyncReponseDTO" : {
+        "properties" : {
+          "countOfStoredPreRegIds" : {
+            "type" : "string"
+          },
+          "preRegistrationIds" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "transactionId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      }
+    },
+    "securitySchemes" : {
+      "Authorization" : {
+        "in" : "header",
+        "name" : "Authorization",
+        "type" : "apiKey"
+      }
+    }
+  },
+  "info" : {
+    "description" : "Forward and reverse sync APIs",
+    "license" : {
+      "name" : "Mosip",
+      "url" : "https://docs.mosip.io/platform/license"
+    },
+    "title" : "MOSIP Pre-Registration Datasync",
+    "version" : "1.0"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/sync" : {
+      "post" : {
+        "description" : "Fetch all PreRegistrationIds",
+        "operationId" : "retrieveAllPreRegids",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTODataSyncRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOPreRegistrationIdsDTO"
+                }
+              }
+            },
+            "description" : "All PreRegistrationIds fetched successfully"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Fetch all PreRegistrationIds",
+        "tags" : [ "Data-Sync" ]
+      }
+    },
+    "/sync/consumedPreRegIds" : {
+      "post" : {
+        "description" : "Store consumed Pre-Registrations",
+        "operationId" : "storeConsumedPreRegistrationsIds",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTOReverseDataSyncRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOReverseDatasyncReponseDTO"
+                }
+              }
+            },
+            "description" : "Consumed Pre-Registrations saved"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Store consumed Pre-Registrations",
+        "tags" : [ "Data-Sync" ]
+      }
+    },
+    "/sync/{preRegistrationId}" : {
+      "get" : {
+        "description" : "Retrieve Pre-Registrations",
+        "operationId" : "retrievePreRegistrations",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOPreRegArchiveDTO"
+                }
+              }
+            },
+            "description" : "Data Sync records fetched"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Retrieve Pre-Registrations",
+        "tags" : [ "Data-Sync" ]
+      }
+    },
+    "/sync/{preRegistrationId}/{machineId}" : {
+      "get" : {
+        "description" : "Retrieve Pre-Registrations",
+        "operationId" : "retrievePreRegistrations_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "preRegistrationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "machineId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOPreRegArchiveDTO"
+                }
+              }
+            },
+            "description" : "Data Sync records fetched"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Retrieve Pre-Registrations",
+        "tags" : [ "Data-Sync" ]
+      }
+    },
+    "/syncV2" : {
+      "post" : {
+        "description" : "Fetch all Application Ids for all booking types",
+        "operationId" : "retrieveAllAppointmentsSyncV2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MainRequestDTODataSyncRequestDTO"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MainResponseDTOApplicationsDTO"
+                }
+              }
+            },
+            "description" : "All Application Ids for all booking types fetched successfully"
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        },
+        "summary" : "Fetch all application ids for all booking types",
+        "tags" : [ "Data-Sync" ]
+      }
+    }
+  },
+  "security" : [ {
+    "Authorization" : [ ]
+  }, {
+    "Authorization" : [ ]
+  } ],
+  "servers" : [ {
+    "url" : "/preregistration/v1"
+  } ],
+  "tags" : [ {
+    "description" : "Data-Sync Controller",
+    "name" : "Data-Sync"
+  } ]
+}
