@@ -68,7 +68,8 @@ public class MosipTestRunner {
 	/**
 	 * Sets up the API test rig, runs every master TestNG suite, then exits the JVM.
 	 * <p>
-	 * Setup or run failure is logged and the JVM exits with status 1. Keycloak users are still
+	 * A completed run exits with status 0 even if test cases fail; check the report for results.
+	 * A setup error or a run that executes no tests is logged and exits with status 1. Keycloak users are still
 	 * removed when partner setup ran. HealthChecker/OTPListener threads otherwise keep the JVM
 	 * alive, so this method always {@code System.exit}s.
 	 *
@@ -189,8 +190,10 @@ public class MosipTestRunner {
 	 * Runs every TestNG suite file whose name contains {@code mastertestsuite}.
 	 * Reports go to {@code testng-report}.
 	 *
-	 * @throws IllegalStateException if no master suite XML is found, TestNG reports
-	 * failures, or zero tests were executed, so {@link #main} exits 1.
+	 * Failed test cases are only reported, so the pod still ends as Completed.
+	 *
+	 * @throws IllegalStateException if no master suite XML is found or zero tests were
+	 * executed, so {@link #main} exits 1.
 	 */
 	public static void startTestRunner() {
 		File homeDir = null;
@@ -222,8 +225,11 @@ public class MosipTestRunner {
 		if (suitefiles.isEmpty()) {
 			throw new IllegalStateException("No TestNG master suite XML found in " + homeDir);
 		}
-		if (runner.hasFailure() || !runner.hasExecutedTests) {
-			throw new IllegalStateException("TestNG reported failures or zero executed tests");
+		if (!runner.hasExecutedTests) {
+			throw new IllegalStateException("TestNG executed zero tests");
+		}
+		if (runner.hasFailure()) {
+			LOGGER.warn("Test run completed with test failures. Check the report for details.");
 		}
 	}
 
