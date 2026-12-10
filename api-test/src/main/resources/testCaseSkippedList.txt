@@ -4,6 +4,3 @@ mosip/pre-registration#1079------Prereg_PiiCrossUserActions_ListDocuments_OtherU
 MOSIP-41819------Prereg_GetAppointmentDetails_empty_space_preRegistrationId
 MOSIP-41819------Prereg_GetBookingsForRegCenter_with_InValid_regcenter
 MOSIP-43952------Prereg_BookAppointment_On_holiday
-TC_Prereg_CreatePrereg_23------Prereg_CreatePrereg_Invalid_OTP_Neg_StatusCode
-TC_prereg_GetApplicationStatusWithPrId_03------Prereg_GetApplicationStatusWithPrId_Blank_PRID_sid
-TC_prereg_BookAppointment_05------Prereg_BookAppointment_blank_preRegistrationId
