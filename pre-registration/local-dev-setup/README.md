@@ -38,6 +38,12 @@ bash run-local-stack.sh up
 run-prereg-local.bat build
 ```
 
+**Linux / macOS / Git Bash**
+
+```sh
+bash run-prereg-local.sh build
+```
+
 Object store images are `pgsty/minio:RELEASE.2026-08-04T00-00-00Z` and `pgsty/mc:RELEASE.2026-11-12T00-00-00Z` (Docker Hub `minio/minio` / `minio/mc` were withdrawn). Config server is `mosipid/config-server:1.1.2`. Postgres is `postgres:16-bookworm`.
 
 ### Verify deps
@@ -45,7 +51,7 @@ Object store images are `pgsty/minio:RELEASE.2026-08-04T00-00-00Z` and `pgsty/mc
 | Service | Check |
 |---------|--------|
 | Postgres | `localhost:5455` user `postgres` / `mosip123` |
-| Config server | http://localhost:51100/config |
+| Config server | http://localhost:51100/config/application/default |
 | WireMock | http://localhost:8082/__admin/health |
 | MinIO | http://localhost:9000  console :9001  bucket `prereg` |
 | Keymanager | http://localhost:8088/v1/keymanager/actuator/health |
@@ -83,10 +89,20 @@ Local OTP is always `111111`.
 
 ## Data seeding
 
-`deps/init.sql` runs once on an empty Postgres volume: schemas, slot rows for centre `10003` (from init date + 2), keymanager seed. Wipe to re-seed:
+PostgreSQL runs `deps/init.sql` when it initializes an empty data volume. The script creates the schemas, seeds Keymanager data, and adds appointment slots for centre `10003` starting two days after initialization.
+
+To reseed, run `wipe` from `pre-registration/local-dev-setup`. This stops the host Pre-Registration app, removes the Docker dependencies and their volumes, and starts the dependencies again. **All local PostgreSQL data in the volume is deleted.** PostgreSQL then runs `deps/init.sql` on the fresh volume. Start the host app separately after the dependencies are ready.
+
+**Windows Command Prompt**
 
 ```bat
 run-prereg-local.bat wipe
+```
+
+**Linux / macOS / Git Bash**
+
+```sh
+bash run-prereg-local.sh wipe
 ```
 
 ## Swagger and Postman
