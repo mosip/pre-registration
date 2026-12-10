@@ -31,7 +31,7 @@ Paths below are from that **git clone root**. Nested Java/Maven lives in `pre-re
 
 ## 1. Run locally (laptop)
 
-Local means: Docker deps + **host** `pre-registration-service` on `:9090`. Tests do **not** use `prereg.properties` (server/QA). They use `prereg-local.properties` and WireMock IAM on `:8082`.
+Local testing uses the Docker dependencies and the host `pre-registration-service` on `:9090`. Apply the temporary overrides in Step C before running the suite.
 
 | Piece | URL | Role |
 |-------|-----|------|
@@ -77,7 +77,46 @@ curl.exe -s http://localhost:8082/__admin/health
 
 Secrets default to local-dev values (`mosip123`, `local-dev-testrig-secret`, …). Optional override: copy `api-test/run-local.env.example` to gitignored `api-test/.env.local`.
 
-Do **not** edit `prereg.properties` for local runs.
+#### Temporary local overrides
+
+The runner loads `prereg.properties`, which contains QA addresses. For a local run, make these edits in your working copy only. **Do not commit them.** Leave `prereg.properties` unchanged.
+
+1. `src/main/java/io/mosip/testrig/apirig/prereg/utils/PreRegConfigManager.java`: add this block immediately before `init(moduleSpecificPropertiesMap);`.
+
+   ```java
+   if ("api-internal.local".equals(System.getProperty("env.user"))) {
+       moduleSpecificPropertiesMap.put("keycloak-external-url", System.getProperty("env.keycloak"));
+       moduleSpecificPropertiesMap.put("mockSmtpWebSocketUrl", "ws://localhost:8081");
+       moduleSpecificPropertiesMap.put("mockNotificationChannel", "email,phone");
+       moduleSpecificPropertiesMap.put("usePreConfiguredOtp", "false");
+       moduleSpecificPropertiesMap.put("preconfiguredOtp", "111111");
+       moduleSpecificPropertiesMap.put("db-server", "localhost");
+       moduleSpecificPropertiesMap.put("db-port", "5455");
+       moduleSpecificPropertiesMap.put("audit_url", "jdbc:postgresql://localhost:5455/mosip_audit");
+       moduleSpecificPropertiesMap.put("partner_url", "jdbc:postgresql://localhost:5455/mosip_prereg");
+       moduleSpecificPropertiesMap.put("mosip_components_base_urls",
+               "preregistration=localhost:9090;booking=localhost:9090;authmanager=localhost:8082;"
+               + "masterdata=localhost:8082;auditmanager=localhost:8082;notifier=localhost:8083;"
+               + "pridgenerator=localhost:8082;keymanager=localhost:8088");
+   }
+   ```
+
+2. `src/main/java/io/mosip/testrig/apirig/prereg/testrunner/MosipTestRunner.java` (macOS / Linux only): in `startTestRunner()`, change the suite path. Rancher needs the original path.
+
+   ```java
+   // original
+   homeDir = new File(dir.getParent() + "/mosip/testNgXmlFiles");
+   // local run
+   homeDir = new File(dir.getParent() + "/api-test/testNgXmlFiles");
+   ```
+
+3. `run-local-smoke.sh` or `run-local-smoke.bat` (optional): remove the `-Dprereg.propertiesFile=prereg-local.properties` Java argument. `prereg-local.properties` no longer exists and the config loader ignores the flag.
+
+Run the suite with the commands below and check that TestNG reports executed cases. Then, from `api-test`, discard the edits. This removes **all** uncommitted changes in these files:
+
+```sh
+git restore run-local-smoke.sh run-local-smoke.bat src/main/java/io/mosip/testrig/apirig/prereg/utils/PreRegConfigManager.java src/main/java/io/mosip/testrig/apirig/prereg/testrunner/MosipTestRunner.java
+```
 
 **Windows:**
 
@@ -197,7 +236,8 @@ On `smoke`, most YAML cases are skipped (not failed). A large skip count with a 
 | Preflight: `:9090` down | Start `run-prereg-local.bat start` |
 | Preflight: `:8082` down | `run-prereg-local.bat up` (WireMock) |
 | `Unknown lifecycle phase ".skip=true"` | PowerShell split `-D`; quote `"-Dgpg.skip=true"` or use `run-local-smoke.bat` |
-| Runner hits QA hosts | You used green ▶ on `MosipTestRunner` or omitted `prereg-local.properties` |
+| `No TestNG master suite XML found` on macOS or Linux | For local testing, temporarily replace `mosip/testNgXmlFiles` with `api-test/testNgXmlFiles` in `MosipTestRunner.java`. Restore the Rancher path after the run and before committing. |
+| Runner hits QA hosts or the OTP WebSocket fails | Check the temporary local overrides in Step C. |
 | YAML change not picked up | `run-local-smoke.bat` and `.sh` rebuild when `src/main/java`, `src/main/resources`, or the pom is newer than the jar |
 | Auth / token failures | Recreate WireMock; testrig secret is `local-dev-testrig-secret` |
 | Slack / `/home/mosip/testrig/report` errors | Cluster-only; ignore on a laptop |
