@@ -1,5 +1,5 @@
 # Official wiremock/wiremock:* images still ship Temurin 17.
-ARG WIREMOCK_BASE=wiremock/wiremock:3.13.2-alpine
+ARG WIREMOCK_BASE=wiremock/wiremock:3.13.2
 FROM ${WIREMOCK_BASE} AS upstream
 
 FROM eclipse-temurin:21-jre-alpine
