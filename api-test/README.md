@@ -145,7 +145,7 @@ The script:
 
 ## 2. Run against a server / QA environment
 
-Use this for a deployed MOSIP env (not localhost). Edit **server** properties; do **not** use `run-local-smoke.*` or `prereg-local.properties`.
+Use this for a deployed MOSIP env (not localhost). Edit **server** properties; do **not** use `run-local-smoke.*` or the temporary local overrides.
 
 The rig reads `mosip.prereg.pii.backward.compatibility` from
 `/preregistration/v1/actuator/env` on the internal gateway to select the
@@ -201,7 +201,7 @@ java -Dmodules=prereg -Denv.user=api-internal.<env> -Denv.endpoint=https://api-i
 | `env.endpoint` | `https://api-internal.<env>.mosip.net` | MOSIP internal gateway |
 | `env.testLevel` | `smoke` or `smokeAndRegression` | Suite size |
 
-Omit `-Dprereg.propertiesFile` so the runner loads `prereg.properties`.
+The runner loads `prereg.properties`.
 
 ### Eclipse (server)
 
