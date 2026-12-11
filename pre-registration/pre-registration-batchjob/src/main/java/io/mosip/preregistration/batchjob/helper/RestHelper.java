@@ -339,7 +339,7 @@ public class RestHelper {
     public boolean cancelBookedApplication(String preRegId, String logIdentifier) {
 
         LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                "Cancelling Booked Application Pre Reg Id: " + preRegId);
+                "Cancelling Booked Application");
         String uriBuilder = "";
         try {
             Map<String, Object> params = new HashMap<>();
@@ -347,7 +347,7 @@ public class RestHelper {
 			UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(cancelApplicationURL);
 			uriBuilder = builder.buildAndExpand(params).encode().toUriString();
             LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                "Cancelling Booked Application endpoint: " + uriBuilder);
+                "Cancelling Booked Application endpoint: " + cancelApplicationURL);
 
             ResponseEntity<ObjectNode> response =  restTemplate.exchange(uriBuilder, HttpMethod.PUT, null, ObjectNode.class);
             ObjectNode responseObjNode = response.getBody();
@@ -355,28 +355,26 @@ public class RestHelper {
             if (responseObjNode != null && response.getStatusCode().is2xxSuccessful()) {
             	if (responseObjNode.has(PreRegBatchContants.ERRORS) && !responseObjNode.get(PreRegBatchContants.ERRORS).isNull()) {
                     LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier,
-                        "Error in response for URL: " + uriBuilder + ", Errors:" 
+                        "Error in response for URL: " + cancelApplicationURL + ", Errors:" 
                             +  responseObjNode.get(PreRegBatchContants.ERRORS).toString());
                     return false;
                 }
                 CancelBookingResponseDTO cancelResponse = objectMapper.convertValue(
                                 responseObjNode.get(PreRegBatchContants.RESPONSE), CancelBookingResponseDTO.class);
                 LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                            "Booked Application cancelled for pre reg Id: " + preRegId + 
-                            ", Server Tranaction Id: " + cancelResponse.getTransactionId() +
-                            ", Server Response Message: " + cancelResponse.getMessage());
+                            "Booked Application cancelled, Server Tranaction Id: " + cancelResponse.getTransactionId() + ", Server Response Message: " + cancelResponse.getMessage());
                 return true;	
                  
             } else {
             	if (responseObjNode != null) {
             		LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EMPTY,
                             "Response Code: " + response.getStatusCode() +
-                            ", Error in response for URL: " + uriBuilder + ", Errors:" 
+                            ", Error in response for URL: " + cancelApplicationURL + ", Errors:" 
                                 + responseObjNode.get(PreRegBatchContants.ERRORS).toString());	
             	} else {
             		LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EMPTY,
                             "Response Code: " + response.getStatusCode() +
-                            ", Error in response for URL: " + uriBuilder + ", Errors:" 
+                            ", Error in response for URL: " + cancelApplicationURL + ", Errors:" 
                                 + response);
             	}
                 
@@ -400,9 +398,7 @@ public class RestHelper {
                 CancelBookingResponseDTO cancelResponse = objectMapper.convertValue(
                                 responseObjNode.get(PreRegBatchContants.RESPONSE), CancelBookingResponseDTO.class);
                 LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                            "Booked Application cancelled for pre reg Id: " + preRegId + 
-                            ", Server Tranaction Id: " + cancelResponse.getTransactionId() +
-                            ", Server Response Message: " + cancelResponse.getMessage());
+                            "Booked Application cancelled, Server Tranaction Id: " + cancelResponse.getTransactionId() + ", Server Response Message: " + cancelResponse.getMessage());
                 return true; 
             } else {
                 LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EMPTY,
@@ -413,7 +409,7 @@ public class RestHelper {
             } */
         } catch (Throwable t) {
             LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EMPTY, 
-                    "Unknown Error in fetching data for endpoint: " + uriBuilder + ", Error: "  + t.getMessage(), t);
+                    "Unknown Error in fetching data for endpoint: " + cancelApplicationURL + ", Error: "  + t.getMessage(), t);
         }
         return false;
     }
@@ -422,7 +418,7 @@ public class RestHelper {
         try {
 
             LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                "Sending Cancelling Notification for Booked Application Pre Reg Id: " + sendNotificationURL + ", Pre Reg Id: " + preRegId);
+                "Sending Cancelling Notification for Booked Application, URL: " + sendNotificationURL);
  
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.MULTIPART_FORM_DATA);
@@ -444,9 +440,7 @@ public class RestHelper {
                 NotificationResponseDTO notifyResponse = objectMapper.convertValue(
                                 responseObjNode.get(PreRegBatchContants.RESPONSE), NotificationResponseDTO.class);
                 LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                            "Nofitication Sent for cancelled Application for pre reg Id: " + preRegId + 
-                            ", Notification Status: " + notifyResponse.getStatus() +
-                            ", Notification Response Message: " + notifyResponse.getMessage());
+                            "Nofitication Sent for cancelled Application, Notification Status: " + notifyResponse.getStatus() + ", Notification Response Message: " + notifyResponse.getMessage());
                 return true; 
 			} else {
 				if (responseObjNode != null) {
@@ -483,9 +477,7 @@ public class RestHelper {
                 NotificationResponseDTO notifyResponse = objectMapper.convertValue(
                                 responseObjNode.get(PreRegBatchContants.RESPONSE), NotificationResponseDTO.class);
                 LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                            "Booked Application cancelled for pre reg Id: " + preRegId + 
-                            ", Notification Status: " + notifyResponse.getStatus() +
-                            ", Notification Response Message: " + notifyResponse.getMessage());
+                            "Booked Application cancelled, Notification Status: " + notifyResponse.getStatus() + ", Notification Response Message: " + notifyResponse.getMessage());
                 return true; 
             } else {
                 LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EMPTY,

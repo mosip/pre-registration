@@ -165,11 +165,9 @@ public class AnonymousProfileUtil {
 	public void saveAnonymousProfile(DemographicResponseDTO demographicData, DocumentsMetaData documentsData,
 			BookingRegistrationDTO bookingData, BrowserInfoDTO browserData) throws AnonymousProfileException {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"The demographicData in saveAnonymousProfile() method of AnonymousProfileUtil service - "
-						+ demographicData);
+				"The demographicData received in saveAnonymousProfile() method of AnonymousProfileUtil service");
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"The documentsData in saveAnonymousProfile() method of AnonymousProfileUtil service - "
-						+ documentsData);
+				"The documentsData received in saveAnonymousProfile() method of AnonymousProfileUtil service");
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"The bookingData in saveAnonymousProfile() method of AnonymousProfileUtil service - " + bookingData);
 		try {

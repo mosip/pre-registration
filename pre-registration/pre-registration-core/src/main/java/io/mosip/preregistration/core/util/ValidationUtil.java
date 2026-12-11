@@ -105,7 +105,7 @@ public class ValidationUtil {
 
 	public boolean requestValidator(MainRequestDTO<?> mainRequest) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In requestValidator method of pre-registration core with mainRequest " + mainRequest);
+				"In requestValidator method of pre-registration core with mainRequest id " + mainRequest.getId());
 		if (mainRequest.getId() == null) {
 			throw new InvalidRequestException(ErrorCodes.PRG_CORE_REQ_001.getCode(),
 					ErrorMessages.INVALID_REQUEST_ID.getMessage(), null);
@@ -125,8 +125,8 @@ public class ValidationUtil {
 	public boolean requestValidator(Map<String, String> requestMap, Map<String, String> requiredRequestMap) {
 
 		log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In requestValidator");
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In requestValidator method of pre-registration core with requestMap "
-				+ requestMap + " againt requiredRequestMap " + requiredRequestMap);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In requestValidator method of pre-registration core with request id "
+				+ requestMap.get(RequestCodes.ID) + " againt requiredRequestMap " + requiredRequestMap);
 		for (String key : requestMap.keySet()) {
 			if (key.equals(RequestCodes.ID) && (requestMap.get(RequestCodes.ID) == null
 					|| !requestMap.get(RequestCodes.ID).equals(requiredRequestMap.get(RequestCodes.ID)))) {
@@ -166,7 +166,7 @@ public class ValidationUtil {
 
 	public boolean requstParamValidator(Map<String, String> requestMap) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In requstParamValidator method of pre-registration core with requestMap " + requestMap);
+				"In requstParamValidator method of pre-registration core with requestMap keys " + requestMap.keySet());
 		for (String key : requestMap.keySet()) {
 			if (key.equals(RequestCodes.USER_ID) && (requestMap.get(RequestCodes.USER_ID) == null
 					|| requestMap.get(RequestCodes.USER_ID).equals(""))) {
@@ -257,19 +257,17 @@ public class ValidationUtil {
 	@SuppressWarnings("unchecked")
 	@Lock(LockModeType.READ)
 	public boolean validateDocuments(String langCode, String catCode, String typeCode, String preRegistrationId) {
-		log.debug("In validateDocuments method with docCatMap:{} preRegistrationId: {} ", validDocsMap,
-				preRegistrationId);
-		log.debug("In validateDocuments method with typeCode: {} catCode: {} preRegistrationId: {}", typeCode, catCode,
-				preRegistrationId);
+		log.debug("In validateDocuments method with docCatMap:{} ", validDocsMap);
+		log.debug("In validateDocuments method with typeCode: {} catCode: {}", typeCode, catCode);
 		if (validDocsMap.containsKey(catCode)) {
 			List<String> docTypes = (List<String>) validDocsMap.get(catCode);
 			if (docTypes.contains(typeCode)) {
 				log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"inside validateDocuments inside second if preRegistrationId " + preRegistrationId);
+						"inside validateDocuments inside second if");
 				return true;
 			} else {
 				log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"inside validateDocuments inside else preRegistrationId " + preRegistrationId);
+						"inside validateDocuments inside else");
 				throw new InvalidRequestException(ErrorCodes.PRG_CORE_REQ_017.toString(),
 						ErrorMessages.INVALID_DOC_TYPE_CODE.getMessage() + "   " + validDocsMap + "  catcode " + catCode
 								+ " typeCode  ",
@@ -277,7 +275,7 @@ public class ValidationUtil {
 			}
 		} else {
 			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"inside validateDocuments inside second else  preRegistrationId " + preRegistrationId);
+					"inside validateDocuments inside second else");
 			throw new InvalidRequestException(ErrorCodes.PRG_CORE_REQ_018.toString(),
 					ErrorMessages.INVALID_DOC_CAT_CODE.getMessage() + "   " + validDocsMap + "  langCode " + langCode,
 					null);

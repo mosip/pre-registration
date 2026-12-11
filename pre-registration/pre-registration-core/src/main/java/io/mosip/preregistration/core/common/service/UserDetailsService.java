@@ -65,12 +65,12 @@ public class UserDetailsService {
         try {
             byte[] encryptedValue = cryptoUtil.encrypt(userId.getBytes(StandardCharsets.UTF_8), LocalDateTime.now());
             if (encryptedValue == null || encryptedValue.length == 0) {
-                LOGGER.error("Empty encrypted value generated for masked user {}", GenericUtil.maskIdentifier(userId));
+                LOGGER.error("Empty encrypted value generated");
                 return null;
             }
             return new String(encryptedValue, StandardCharsets.UTF_8);
         } catch (Exception ex) {
-            LOGGER.error("Failed encrypting userId for masked user {}", GenericUtil.maskIdentifier(userId), ex);
+            LOGGER.error("Failed encrypting userId", ex);
             return null;
         }
     }
@@ -98,12 +98,12 @@ public class UserDetailsService {
             String userHash = sha256Hex(standardizedUserId);
             UserDetails userDetails = userDetailsRepository.findByIdentifierHash(userHash)
                     .orElseGet(() -> createInternalUser(userId, standardizedUserId, userHash));
-            LOGGER.debug("Fetched internal user ID for masked user {}", GenericUtil.maskIdentifier(userId));
+            LOGGER.debug("Fetched internal user ID");
             return userDetails.getUserId().toString();
         } catch (UserLookupException ex) {
             throw ex;
         } catch (Exception ex) {
-            LOGGER.error("Failed fetching internal user ID for masked user {}", GenericUtil.maskIdentifier(userId), ex);
+            LOGGER.error("Failed fetching internal user ID", ex);
             throw new UserLookupException(ErrorCodes.PRG_CORE_REQ_024.getCode(),
                     ErrorMessages.USER_LOOKUP_FAILED.getMessage(), ex);
         }
@@ -136,8 +136,7 @@ public class UserDetailsService {
                     .map(this::decryptIdentifier)
                     .orElse(null);
         } catch (Exception ex) {
-            LOGGER.error("Failed recovering identifier for canonical user {}",
-                    GenericUtil.maskIdentifier(canonicalUserId), ex);
+            LOGGER.error("Failed recovering identifier", ex);
             return null;
         }
     }
@@ -147,8 +146,7 @@ public class UserDetailsService {
                 userDetails.getIdentifierEncrypted().getBytes(StandardCharsets.UTF_8),
                 userDetails.getEncryptedDtimes());
         if (decrypted == null || decrypted.length == 0) {
-            LOGGER.error("Empty decrypted identifier for canonical user {}",
-                    GenericUtil.maskIdentifier(String.valueOf(userDetails.getUserId())));
+            LOGGER.error("Empty decrypted identifier");
             return null;
         }
         return new String(decrypted, StandardCharsets.UTF_8);
@@ -184,8 +182,7 @@ public class UserDetailsService {
                     .map(userDetails -> userDetails.getUserId().toString())
                     .orElse(null);
         } catch (Exception ex) {
-            LOGGER.error("Failed looking up internal user ID for masked user {}",
-                    GenericUtil.maskIdentifier(trimmedUserId), ex);
+            LOGGER.error("Failed looking up internal user ID", ex);
             return null;
         }
     }
@@ -203,8 +200,8 @@ public class UserDetailsService {
                 lookupIds.add(internalUserId.toLowerCase(Locale.ROOT));
             }
         } catch (UserLookupException ex) {
-            LOGGER.warn("UUID resolution failed for lookup, piiBackwardCompatibility={}. maskedUser={}",
-                    piiBackwardCompatibility, GenericUtil.maskIdentifier(userId));
+            LOGGER.warn("UUID resolution failed for lookup, piiBackwardCompatibility={}.",
+                    piiBackwardCompatibility);
         }
         if (piiBackwardCompatibility) {
             // Lower-cased: the lookup queries compare lower(cr_by), so legacy rows match any login casing.
@@ -254,7 +251,7 @@ public class UserDetailsService {
         try {
             internalAuthUserId = getOrCreateInternalUserId(authUserId);
         } catch (UserLookupException ex) {
-            LOGGER.warn("UUID resolution failed during user match for masked user {}", GenericUtil.maskIdentifier(authUserId));
+            LOGGER.warn("UUID resolution failed during user match");
             return false;
         }
         if (internalAuthUserId == null) {
@@ -274,7 +271,7 @@ public class UserDetailsService {
                 return internalAuthUserId.equalsIgnoreCase(internalStoredUserId);
             }
         } catch (UserLookupException ex) {
-            LOGGER.warn("UUID resolution failed for stored user during match for masked user {}", GenericUtil.maskIdentifier(storedUserId));
+            LOGGER.warn("UUID resolution failed for stored user during match");
             return false;
         }
         return false;
@@ -298,7 +295,7 @@ public class UserDetailsService {
         userDetails.setCrDtimes(LocalDateTime.now());
         userDetails.setIdentifierEncrypted(encryptUserIdRequired(userId));
         userDetails.setEncryptedDtimes(LocalDateTime.now());
-        LOGGER.info("Creating new internal user mapping for masked identifier {}", GenericUtil.maskIdentifier(standardizedUserId));
+        LOGGER.info("Creating new internal user mapping");
         try {
             return userDetailsTxHelper.saveInNewTransaction(userDetails);
         } catch (DataIntegrityViolationException ex) {

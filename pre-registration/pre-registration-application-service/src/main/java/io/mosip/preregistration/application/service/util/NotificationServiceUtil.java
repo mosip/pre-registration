@@ -64,7 +64,6 @@ import io.mosip.preregistration.core.common.dto.NotificationDTO;
 import io.mosip.preregistration.core.common.dto.ResponseWrapper;
 import io.mosip.preregistration.core.common.dto.SMSRequestDTO;
 import io.mosip.preregistration.core.config.LoggerConfiguration;
-import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * The util class.
@@ -129,7 +128,7 @@ public class NotificationServiceUtil {
 			ParseException, com.fasterxml.jackson.core.JsonParseException,
 			com.fasterxml.jackson.databind.JsonMappingException, IOException {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In createUploadDto method of notification service util with body " + jsonString);
+				"In createUploadDto method of notification service util");
 		MainRequestDTO<NotificationDTO> notificationReqDto = new MainRequestDTO<>();
 		JSONObject notificationData = new JSONObject(jsonString);
 		JSONObject notificationDtoData = (JSONObject) notificationData.get("request");
@@ -190,7 +189,7 @@ public class NotificationServiceUtil {
 	public void invokeSmsNotification(Map values, String userId, MainRequestDTO<OtpRequestDTO> requestDTO,
 			String langCode) throws PreRegLoginException, IOException {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In invokeSmsNotification method of notification service util" + GenericUtil.maskIdentifier(userId));
+				"In invokeSmsNotification method of notification service util");
 		String otpSmsTemplate = environment.getProperty(PreRegLoginConstant.OTP_SMS_TEMPLATE);
 		String smsTemplate = applyTemplate(values, otpSmsTemplate, langCode);
 		sendSmsNotification(userId, smsTemplate, requestDTO);
@@ -212,7 +211,7 @@ public class NotificationServiceUtil {
 	public void invokeEmailNotification(Map values, String userId, MainRequestDTO<OtpRequestDTO> requestDTO,
 			String langCode) throws PreRegLoginException, IOException {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In invokeEmailNotification method of notification service util" + GenericUtil.maskIdentifier(userId));
+				"In invokeEmailNotification method of notification service util");
 		String otpContentTemaplate = environment.getProperty(PreRegLoginConstant.OTP_CONTENT_TEMPLATE);
 		String otpSubjectTemplate = environment.getProperty(PreRegLoginConstant.OTP_SUBJECT_TEMPLATE);
 		String mailSubject = applyTemplate(values, otpSubjectTemplate, langCode);

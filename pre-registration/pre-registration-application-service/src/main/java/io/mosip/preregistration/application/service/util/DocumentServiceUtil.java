@@ -189,9 +189,7 @@ public class DocumentServiceUtil {
 		documentEntity.setUpdDtime(LocalDateTime.now(ZoneId.of("UTC")));
 		String effectiveUserId = resolveEffectiveUserId(userId);
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Resolved effective user id for document write. preRegistrationId=" + preRegistrationId
-						+ ", maskedUserId=" + GenericUtil.maskIdentifier(userId) + ", canonicalApplied="
-						+ GenericUtil.isCanonicalApplied(userId, effectiveUserId));
+				"Resolved effective user id for document write. canonicalApplied=" + GenericUtil.isCanonicalApplied(userId, effectiveUserId));
 		documentEntity.setCrBy(effectiveUserId);
 		documentEntity.setUpdBy(effectiveUserId);
 		documentEntity.setRefNumber(dto.getRefNumber());
@@ -397,11 +395,9 @@ public class DocumentServiceUtil {
 			throws org.json.simple.parser.ParseException {
 		List<String> availableDocuments = demographicEntity.getDocumentEntity().stream().map(doc -> doc.getDocCatCode())
 				.collect(Collectors.toList());
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "uploaded documents for user {"
-				+ demographicEntity.getPreRegistrationId() + "} ----> {" + availableDocuments + "}");
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "uploaded documents ----> {" + availableDocuments + "}");
 		List<String> mandatoryDoc = validMandatoryDocuments(demographicEntity);
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "mandatory documents for user {"
-				+ demographicEntity.getPreRegistrationId() + "} ----> {" + mandatoryDoc + "}");
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "mandatory documents ----> {" + mandatoryDoc + "}");
 		return compareUploadedDocListAndValidMandatoryDocList(availableDocuments, mandatoryDoc);
 
 	}

@@ -70,7 +70,7 @@ public class NotificationController {
 			@RequestPart(value = "langCode", required = true) String langCode,
 			@RequestPart(value = "attachment", required = false) MultipartFile file, HttpServletRequest res) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In notification controller for send notification with request notification dto  " + jsonbObject);
+				"In notification controller for send notification with langCode " + langCode);
 		log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, res.getHeader("Cookie"));
 		return new ResponseEntity<>(notificationService.sendNotification(jsonbObject, langCode, file, false),
 				HttpStatus.OK);
@@ -99,7 +99,7 @@ public class NotificationController {
 			@RequestPart(value = "langCode", required = false) String langCode,
 			@RequestPart(value = "attachment", required = false) MultipartFile file, HttpServletRequest res) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In notification controller for send notification with request notification dto  " + jsonbObject);
+				"In notification controller for send notification with langCode " + langCode);
 		log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, res.getHeader("Cookie"));
 		return new ResponseEntity<>(notificationService.sendNotification(jsonbObject, langCode, file, true),
 				HttpStatus.OK);
@@ -126,7 +126,7 @@ public class NotificationController {
 			@RequestPart(value = "langCode", required = false) String langCode,
 			@RequestPart(value = "attachment", required = false) MultipartFile file, HttpServletRequest res) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In notification controller for send notification v2 with request notification dto  " + jsonbObject);
+				"In notification controller for send notification v2 with langCode " + langCode);
 		log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, res.getHeader("Cookie"));
 		return new ResponseEntity<>(notificationService.sendNotificationV2(jsonbObject, langCode, file, true),
 				HttpStatus.OK);
@@ -154,8 +154,7 @@ public class NotificationController {
 			@RequestPart(value = "langCode", required = false) String langCode,
 			@RequestPart(value = "attachment", required = false) MultipartFile file, HttpServletRequest res) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In notification controller for sendNotificationsInternal() with request notification dto  "
-						+ jsonbObject);
+				"In notification controller for sendNotificationsInternal() with langCode " + langCode);
 		log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, res.getHeader("Cookie"));
 		return new ResponseEntity<>(notificationService.sendNotification(jsonbObject, langCode, file, false),
 				HttpStatus.OK);

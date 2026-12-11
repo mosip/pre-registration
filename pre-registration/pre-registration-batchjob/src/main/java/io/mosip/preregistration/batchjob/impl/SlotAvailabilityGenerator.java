@@ -457,7 +457,7 @@ public class SlotAvailabilityGenerator {
 				final AtomicInteger counter = new AtomicInteger();
 				regBookingEntityList.stream().forEach(bookedSlot -> {
 					LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-									"Cancelling Application for PreReg Id(lunch hours): " + bookedSlot.getPreregistrationId());
+									"Cancelling Application (lunch hours)");
 					counter.incrementAndGet();
 					cancelAndNotifyHelper.cancelAndNotifyApplicant(bookedSlot, logIdentifier, cancelledTracker, notifierTracker);
 				});
@@ -541,7 +541,7 @@ public class SlotAvailabilityGenerator {
 			final AtomicInteger counter = new AtomicInteger();
 			regBookingEntityList.stream().forEach(bookedSlot -> {
 				LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-								"Cancelling Application for PreReg Id: " + bookedSlot.getPreregistrationId());
+								"Cancelling Application");
 				counter.incrementAndGet();
 				cancelAndNotifyHelper.cancelAndNotifyApplicant(bookedSlot, logIdentifier, cancelledTracker, notifierTracker);
 			});
@@ -576,11 +576,9 @@ public class SlotAvailabilityGenerator {
 
 	private void printCancelNotifyStatus(Map<String, Boolean> tracker, String trackerLog) {
 
-		tracker.entrySet().stream().forEach(trackerKey -> {
-			String mesg = trackerKey.getValue() == Boolean.TRUE ? "Success" : "Failed";
-			LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, trackerLog, 
-						"For Pre Reg Id: " + trackerKey.getKey() + ", Status: " + mesg);
-		});
+		long succeeded = tracker.values().stream().filter(Boolean.TRUE::equals).count();
+		LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, trackerLog,
+				"Success: " + succeeded + ", Failed: " + (tracker.size() - succeeded));
 	}
 
 }

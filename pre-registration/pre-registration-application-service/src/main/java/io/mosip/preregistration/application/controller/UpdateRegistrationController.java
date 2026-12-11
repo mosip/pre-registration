@@ -109,7 +109,7 @@ public class UpdateRegistrationController {
 	public ResponseEntity<MainResponseDTO<DeleteApplicationDTO>> deleteUpdateRegistration(
 			@PathVariable("applicationId") String applicationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In pre-registration LostUINController for deleteApplication with preId " + applicationId);
+				"In pre-registration LostUINController for deleteApplication");
 
 		return ResponseEntity.status(HttpStatus.OK).body(applicationService.deleteLostOrUpdateApplication(applicationId,
 				BookingTypeCodes.UPDATE_REGISTRATION.toString()));

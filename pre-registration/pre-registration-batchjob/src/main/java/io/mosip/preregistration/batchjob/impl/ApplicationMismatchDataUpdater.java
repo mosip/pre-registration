@@ -83,18 +83,18 @@ public class ApplicationMismatchDataUpdater {
             String preRegId = regAppointment.getPreregistrationId();
             try {
                 LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPOINTMENT_MISMATCH_JOB, 
-                        "Checking and Updating Mismatch data in Application for Pre Reg Id: " + preRegId);
+                        "Checking and Updating Mismatch data in Application");
                 ApplicationEntity applicationEntity = batchServiceDAO.getApplicantEntityDetails(preRegId);
                 boolean dataMismatch = isAppointmentDataMismatch(regAppointment, applicationEntity);
                 if(dataMismatch) {
                     LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPOINTMENT_MISMATCH_JOB, 
-                        "Mismatch data found for Pre Reg Id: " + preRegId);
+                        "Mismatch data found");
                     updateMismatchData(regAppointment, applicationEntity, resolvedJobActor);
                 }
             } catch(Exception exp) {
                 errorredPreRegIds.add(preRegId);
                 LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPOINTMENT_MISMATCH_JOB, 
-                        "Errorred in updating appointment mismatch data for pre reg id: " + preRegId, ExceptionUtils.getStackTrace(exp));
+                        "Errorred in updating appointment mismatch data", ExceptionUtils.getStackTrace(exp));
             }
         });
 
@@ -143,6 +143,6 @@ public class ApplicationMismatchDataUpdater {
 		application.setUpdDtime(LocalDateTime.now());
         batchServiceDAO.updateApplicantEntity(application);
         LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPOINTMENT_MISMATCH_JOB, 
-                        "Updated Mismatch data in Application for Pre Reg Id: " + regAppointment.getPreregistrationId());
+                        "Updated Mismatch data in Application");
     }
 }

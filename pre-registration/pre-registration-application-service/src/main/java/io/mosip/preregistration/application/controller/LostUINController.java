@@ -107,7 +107,7 @@ public class LostUINController {
 	public ResponseEntity<MainResponseDTO<DeleteApplicationDTO>> deleteLostUinApplication(
 			@PathVariable("applicationId") String applicationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In pre-registration LostUINController for deleteApplication with preId " + applicationId);
+				"In pre-registration LostUINController for deleteApplication");
 		return ResponseEntity.status(HttpStatus.OK).body(applicationService.deleteLostOrUpdateApplication(applicationId,
 				BookingTypeCodes.LOST_FORGOTTEN_UIN.toString()));
 	}

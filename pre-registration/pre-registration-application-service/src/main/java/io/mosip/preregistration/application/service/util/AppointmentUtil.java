@@ -111,7 +111,7 @@ public class AppointmentUtil {
 
 		ResponseEntity<MainResponseDTO<BookingStatusDTO>> responseEntity = null;
 
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "making an appointment rest call for url : "+ constructedAppointmentUrl);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "making an appointment rest call for url : "+ appointmentUrl);
 
 		try {
 			responseEntity = restTemplate.exchange(constructedAppointmentUrl, HttpMethod.POST, entity,
@@ -128,7 +128,7 @@ public class AppointmentUtil {
 			}
 
 		} catch (RestClientException ex) {
-			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while booking an appointment for preRegistrationId:"+ preRegistrationId);
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while booking an appointment");
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
 			throw new AppointmentExecption(AppointmentErrorCodes.BOOKING_FAILED.getCode(),
 					AppointmentErrorCodes.BOOKING_FAILED.getMessage());
@@ -150,7 +150,7 @@ public class AppointmentUtil {
 
 		ResponseEntity<MainResponseDTO<BookingRegistrationDTO>> responseEntity = null;
 
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Fetching appointment details rest call for url : "+ constructedAppointmentUrl);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Fetching appointment details rest call for url : "+ appointmentUrl);
 
 		try {
 			responseEntity = restTemplate.exchange(constructedAppointmentUrl, HttpMethod.GET, entity,
@@ -166,7 +166,7 @@ public class AppointmentUtil {
 				response.setResponse(body.getResponse());
 			}
 		} catch (RestClientException ex) {
-			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while fetching appointment details for preRegistrationId:" + preRegistrationId);
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while fetching appointment details");
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
 			throw new AppointmentExecption(AppointmentErrorCodes.FAILED_TO_FETCH_APPOINTMENT_DETAILS.getCode(),
 					AppointmentErrorCodes.FAILED_TO_FETCH_APPOINTMENT_DETAILS.getMessage());
@@ -189,7 +189,7 @@ public class AppointmentUtil {
 
 			HttpEntity<?> entity = new HttpEntity<>(headers);
 
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Delete an appointment rest call for url : "+ constructedAppointmentUrl);
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Delete an appointment rest call for url : "+ multiBookingUrl);
 
 			responseEntity = restTemplate.exchange(constructedAppointmentUrl, HttpMethod.DELETE, entity,
 					new ParameterizedTypeReference<MainResponseDTO<DeleteBookingDTO>>() {
@@ -228,7 +228,7 @@ public class AppointmentUtil {
 
 		ResponseEntity<MainResponseDTO<CancelBookingResponseDTO>> responseEntity = null;
 
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Cancel an appointment rest call for url : "+ constructedAppointmentUrl);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Cancel an appointment rest call for url : "+ appointmentUrl);
 
 		try {
 			responseEntity = restTemplate.exchange(constructedAppointmentUrl, HttpMethod.PUT, entity,
@@ -244,7 +244,7 @@ public class AppointmentUtil {
 				response.setResponse(body.getResponse());
 			}
 		} catch (RestClientException ex) {
-			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while Cancelling an appointment for preRegistrationId: "+ preRegistrationId);
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while Cancelling an appointment");
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
 			throw new AppointmentExecption(AppointmentErrorCodes.CANCEL_APPOINTMENT_FAILED.getCode(),
 					AppointmentErrorCodes.CANCEL_APPOINTMENT_FAILED.getMessage());
