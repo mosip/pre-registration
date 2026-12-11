@@ -121,7 +121,7 @@ public class DataSyncController {
 	public ResponseEntity<MainResponseDTO<PreRegArchiveDTO>> retrievePreRegistrations(
 			@PathVariable(required = true, value = "preRegistrationId") String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In Datasync controller for retreiving pre-registration data with preRegId " + preRegistrationId);
+				"In Datasync controller for retreiving pre-registration data");
 		return ResponseEntity.status(HttpStatus.OK).body(dataSyncService.getPreRegistrationData(preRegistrationId));
 	}
 
@@ -140,8 +140,7 @@ public class DataSyncController {
 			@PathVariable(required = true, value = "preRegistrationId") String preRegistrationId,
 			@PathVariable(required = true, value = "machineId") String machineId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In Datasync controller for retreiving pre-registration data with preRegId and machineId "
-						+ preRegistrationId + " " + machineId);
+				"In Datasync controller for retreiving pre-registration data with machineId " + machineId);
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(dataSyncService.fetchPreRegistrationData(preRegistrationId, machineId));
 	}

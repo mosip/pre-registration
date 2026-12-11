@@ -15,7 +15,6 @@ import java.util.List;
 
 import io.mosip.preregistration.core.common.service.ApplicationIdentityMigrationService;
 import io.mosip.preregistration.core.common.service.UserDetailsService;
-import io.mosip.preregistration.core.util.GenericUtil;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -164,22 +163,20 @@ public class AppointmentServiceImpl implements AppointmentService {
 		List<String> list = listAuth(authUserDetails().getAuthorities());
 		if (list.contains("ROLE_INDIVIDUAL")) {
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In userValidation method of AppointmentService with applicationId " + applicationId
-							+ " and userID " + GenericUtil.maskIdentifier(authUserId));
+					"In userValidation method of AppointmentService");
 			ApplicationEntity applicationEntity = null;
 			try {
 				applicationEntity = applicationRepostiory.findById(applicationId).orElseThrow();
 			} catch (Exception ex) {
 				log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"Invaid applicationId/Not Record Found for the ID : " + applicationId);
+						"Invaid applicationId/Not Record Found");
 				throw new AppointmentExecption(ApplicationErrorCodes.PRG_APP_013.getCode(),
 						ApplicationErrorMessages.NO_RECORD_FOUND.getMessage());
 			}
 			String expectedCrBy = applicationEntity.getEffectiveCrBy() == null ? "" : applicationEntity.getEffectiveCrBy().trim();
 			if (!userDetailsService.matchesUser(authUserId, expectedCrBy, piiBackwardCompatibility)) {
 				log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"Appointment ownership validation failed for applicationId " + applicationId
-								+ " and masked user " + GenericUtil.maskIdentifier(authUserId));
+						"Appointment ownership validation failed");
 				throw new AppointmentExecption(AppointmentErrorCodes.INVALID_APP_ID_FOR_USER.getCode(),
 						AppointmentErrorCodes.INVALID_APP_ID_FOR_USER.getMessage());
 			}
@@ -220,7 +217,7 @@ public class AppointmentServiceImpl implements AppointmentService {
 				.setResponsetime(DateTimeFormatter.ofPattern(mosipDateTimeFormat).format(LocalDateTime.now()));
 		try {
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In appointment service to make an appointment for ID : " + preRegistrationId);
+					"In appointment service to make an appointment");
 			// first check if the applicationId/preRegistrationId belongs to the logged in
 			// user or not
 			userValidation(preRegistrationId);
@@ -228,13 +225,12 @@ public class AppointmentServiceImpl implements AppointmentService {
 			if (bookingResponse == null || bookingResponse.getBookingMessage() == null
 					|| bookingResponse.getBookingMessage().isBlank()) {
 				log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"Booking response was empty or invalid for preRegistrationId " + preRegistrationId);
+						"Booking response was empty or invalid");
 				throw new AppointmentExecption(AppointmentErrorCodes.BOOKING_FAILED.getCode(),
 						AppointmentErrorCodes.BOOKING_FAILED.getMessage());
 			}
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In appointment booked successfully , updating the applications and demographic tables for ID: "
-							+ preRegistrationId);
+					"In appointment booked successfully , updating the applications and demographic tables");
 			ApplicationEntity applicationEntity = this.updateApplicationEntity(preRegistrationId,
 					bookingDTO.getRequest(), StatusCodes.BOOKED.getCode());
 			if (applicationEntity.getBookingType().equals(BookingTypeCodes.NEW_PREREGISTRATION.toString())) {
@@ -258,7 +254,7 @@ public class AppointmentServiceImpl implements AppointmentService {
 		deleteResponse.setVersion(version);
 		deleteResponse.setResponsetime(DateTimeFormatter.ofPattern(mosipDateTimeFormat).format(LocalDateTime.now()));
 		try {
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Deleting appointment for ID: " + preRegistrationId);
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Deleting appointment");
 			// first check if the applicationId/preRegistrationId belongs to the logged in
 			// user or not
 			userValidation(preRegistrationId);
@@ -266,12 +262,11 @@ public class AppointmentServiceImpl implements AppointmentService {
 			if (res == null || res.getDeletedBy() == null || res.getDeletedDateTime() == null
 					|| res.getPreRegistrationId() == null) {
 				log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"Delete booking response was incomplete for preRegistrationId " + preRegistrationId);
+						"Delete booking response was incomplete");
 				throw new AppointmentExecption(AppointmentErrorCodes.FAILED_TO_DELETE_APPOINTMENT.getCode(),
 						AppointmentErrorCodes.FAILED_TO_DELETE_APPOINTMENT.getMessage());
 			}
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In appointment deleted successfully for ID:{"
-					+ preRegistrationId + "}, updating the applications and demographic tables");
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In appointment deleted successfully, updating the applications and demographic tables");
 			this.updateApplicationEntity(preRegistrationId, null, null);
 			deleteResponse.setResponse(res);
 
@@ -290,7 +285,7 @@ public class AppointmentServiceImpl implements AppointmentService {
 		deleteResponse.setVersion(version);
 		deleteResponse.setResponsetime(DateTimeFormatter.ofPattern(mosipDateTimeFormat).format(LocalDateTime.now()));
 		try {
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Deleting appointment for ID: " + preRegistrationId);
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Deleting appointment");
 			// first check if the applicationId/preRegistrationId belongs to the logged in
 			// user or not
 			userValidation(preRegistrationId);
@@ -298,12 +293,11 @@ public class AppointmentServiceImpl implements AppointmentService {
 			if (res == null || res.getDeletedBy() == null || res.getDeletedDateTime() == null
 					|| res.getPreRegistrationId() == null) {
 				log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"Delete booking-and-update response was incomplete for preRegistrationId " + preRegistrationId);
+						"Delete booking-and-update response was incomplete");
 				throw new AppointmentExecption(AppointmentErrorCodes.FAILED_TO_DELETE_APPOINTMENT.getCode(),
 						AppointmentErrorCodes.FAILED_TO_DELETE_APPOINTMENT.getMessage());
 			}
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In appointment deleted successfully for ID:{ "
-					+ preRegistrationId + " }, updating the applications and demographic tables");
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In appointment deleted successfully, updating the applications and demographic tables");
 			ApplicationEntity applicationEntity = this.updateApplicationEntity(preRegistrationId, null,
 					StatusCodes.CANCELLED.getCode());
 			if (applicationEntity.getBookingType().equals(BookingTypeCodes.NEW_PREREGISTRATION.toString())) {
@@ -327,19 +321,19 @@ public class AppointmentServiceImpl implements AppointmentService {
 		cancelResponse.setVersion(version);
 		cancelResponse.setResponsetime(DateTimeFormatter.ofPattern(mosipDateTimeFormat).format(LocalDateTime.now()));
 		try {
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Cancelling appointment for ID: " + preRegistrationId);
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Cancelling appointment");
 			// first check if the applicationId/preRegistrationId belongs to the logged in
 			// user or not
 			userValidation(preRegistrationId);
 			CancelBookingResponseDTO response = appointmentUtils.cancelAppointment(preRegistrationId);
 			if (response == null || response.getMessage() == null || response.getTransactionId() == null) {
 				log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"Cancel appointment response was incomplete for preRegistrationId " + preRegistrationId);
+						"Cancel appointment response was incomplete");
 				throw new AppointmentExecption(AppointmentErrorCodes.CANCEL_APPOINTMENT_FAILED.getCode(),
 						AppointmentErrorCodes.CANCEL_APPOINTMENT_FAILED.getMessage());
 			}
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In appointment cancelled successfully for ID: " + preRegistrationId + ", updating the applications and demographic tables");
+					"In appointment cancelled successfully, updating the applications and demographic tables");
 			ApplicationEntity applicationEntity = this.updateApplicationEntity(preRegistrationId, null,
 					StatusCodes.CANCELLED.getCode());
 			if (applicationEntity.getBookingType().equals(BookingTypeCodes.NEW_PREREGISTRATION.toString())) {
@@ -446,7 +440,7 @@ public class AppointmentServiceImpl implements AppointmentService {
 		ApplicationEntity applicationEntity = null;
 		applicationEntity = applicationRepostiory.findById(preRegistrationId).orElseThrow(() -> {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"Invaid applicationId/Not Record Found for the ID " + preRegistrationId);
+					"Invaid applicationId/Not Record Found");
 			return new RecordNotFoundException(ApplicationErrorCodes.PRG_APP_014.getCode(),
 					ApplicationErrorMessages.INVALID_REQUEST_APPLICATION_ID.getMessage());
 		});
@@ -490,8 +484,7 @@ public class AppointmentServiceImpl implements AppointmentService {
 				// transiently-missed row self-heals; the failure is logged for ops. See
 				// ApplicationIdentityMigrationService#migrateRawUserToEffectiveUser for the full rationale.
 				log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"Best-effort identity migration failed after appointment update for preRegistrationId: "
-								+ preRegistrationId);
+						"Best-effort identity migration failed after appointment update");
 				log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(migrationEx));
 			}
 			return savedApplicationEntity;
@@ -502,7 +495,7 @@ public class AppointmentServiceImpl implements AppointmentService {
 			throw ae;
 		} catch (Exception ex) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"Failed to update application for the preregistrationId: " + preRegistrationId, ex);
+					"Failed to update application", ex);
 			throw new AppointmentExecption(AppointmentErrorCodes.FAILED_TO_UPDATE_APPLICATIONS.getCode(),
 					String.format(AppointmentErrorCodes.FAILED_TO_UPDATE_APPLICATIONS.getMessage(), preRegistrationId));
 		}

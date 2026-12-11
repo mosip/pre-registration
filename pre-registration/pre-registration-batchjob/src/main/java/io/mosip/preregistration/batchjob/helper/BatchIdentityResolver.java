@@ -10,7 +10,6 @@ import io.mosip.preregistration.batchjob.code.PreRegBatchContants;
 import io.mosip.preregistration.core.common.service.UserDetailsService;
 import io.mosip.preregistration.core.config.LoggerConfiguration;
 import io.mosip.preregistration.core.exception.UserLookupException;
-import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * Resolves an identifier to its canonical UUID for batch jobs that stamp an actor onto ownership
@@ -49,8 +48,7 @@ public class BatchIdentityResolver {
 			return userDetailsService.getOrCreateInternalUserId(trimmedUserId);
 		} catch (UserLookupException ex) {
 			LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, jobId,
-					"Failed to resolve UUID for masked user " + GenericUtil.maskIdentifier(trimmedUserId)
-							+ "; leaving the actor raw for this record.");
+					"Failed to resolve UUID; leaving the actor raw for this record.");
 			return userId;
 		}
 	}

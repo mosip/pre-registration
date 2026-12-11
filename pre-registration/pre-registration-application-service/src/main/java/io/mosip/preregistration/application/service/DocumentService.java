@@ -70,7 +70,6 @@ import io.mosip.preregistration.core.exception.HashingException;
 import io.mosip.preregistration.core.exception.InvalidRequestException;
 import io.mosip.preregistration.core.util.AuditLogUtil;
 import io.mosip.preregistration.core.util.CryptoUtil;
-import io.mosip.preregistration.core.util.GenericUtil;
 import io.mosip.preregistration.core.util.HashUtill;
 import io.mosip.preregistration.core.util.ValidationUtil;
 
@@ -214,7 +213,7 @@ public class DocumentService implements DocumentServiceIntf {
 	public MainResponseDTO<DocumentResponseDTO> uploadDocument(MultipartFile file, String documentJsonString,
 			String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In uploadDocument method of document service with document string " + documentJsonString);
+				"In uploadDocument method of document service");
 		MainResponseDTO<DocumentResponseDTO> responseDto = new MainResponseDTO<>();
 		MainRequestDTO<DocumentRequestDTO> docReqDto = null;
 		boolean isUploadSuccess = false;
@@ -222,7 +221,7 @@ public class DocumentService implements DocumentServiceIntf {
 		responseDto.setVersion(ver);
 		try {
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"calling serviceUtil createUploadDto  preRegistrationId " + preRegistrationId);
+					"calling serviceUtil createUploadDto");
 			docReqDto = serviceUtil.createUploadDto(documentJsonString, preRegistrationId);
 			responseDto.setId(docReqDto.getId());
 			responseDto.setVersion(docReqDto.getVersion());
@@ -238,7 +237,7 @@ public class DocumentService implements DocumentServiceIntf {
 				if (serviceUtil.fileSizeCheck(file.getSize()) && serviceUtil.fileExtensionCheck(file)) {
 					serviceUtil.isValidRequest(docReqDto.getRequest(), preRegistrationId);
 					validationUtil.langvalidation(docReqDto.getRequest().getLangCode());
-					log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "calling validationUtil.validateDocuments preRegistrationId "+ preRegistrationId);
+					log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "calling validationUtil.validateDocuments");
 					validationUtil.validateDocuments(docReqDto.getRequest().getLangCode(),
 							docReqDto.getRequest().getDocCatCode(), docReqDto.getRequest().getDocTypCode(),
 							preRegistrationId);
@@ -306,8 +305,7 @@ public class DocumentService implements DocumentServiceIntf {
 						documentEntity.getEffectiveCrBy());
 			} catch (Exception migrationEx) {
 				log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"Best-effort identity migration failed after document create for preId: " + preRegistrationId
-								+ ", effectiveCrBy: " + GenericUtil.maskIdentifier(documentEntity.getEffectiveCrBy()));
+						"Best-effort identity migration failed after document create");
 				log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(migrationEx));
 			}
 			String key = documentEntity.getDocCatCode() + "_" + documentEntity.getDocumentId();
@@ -378,9 +376,7 @@ public class DocumentService implements DocumentServiceIntf {
 								copyDocumentEntity.getEffectiveCrBy());
 					} catch (Exception migrationEx) {
 						log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-								"Best-effort identity migration failed after document copy for preId: "
-										+ destinationPreId + ", effectiveCrBy: "
-										+ GenericUtil.maskIdentifier(copyDocumentEntity.getEffectiveCrBy()));
+								"Best-effort identity migration failed after document copy");
 						log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 								ExceptionUtils.getStackTrace(migrationEx));
 					}
@@ -594,7 +590,6 @@ public class DocumentService implements DocumentServiceIntf {
 		List<DocumentMultipartResponseDTO> allDocRes = new ArrayList<>();
 		DocumentsMetaData documentsMetaData = new DocumentsMetaData();
 		for (DocumentEntity doc : entityList) {
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Demographic preid: "+ doc.getDemographicEntity().getPreRegistrationId());
 
 			DocumentMultipartResponseDTO allDocDto = new DocumentMultipartResponseDTO();
 			allDocDto.setDocCatCode(doc.getDocCatCode());
@@ -707,7 +702,7 @@ public class DocumentService implements DocumentServiceIntf {
 			throws ParseException {
 
 		List<String> mandatoryDocs = serviceUtil.validMandatoryDocuments(demographicEntity);
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "mandatory documents for user {" + demographicEntity.getPreRegistrationId() + "} ----> {" + mandatoryDocs.toString() + "}");
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "mandatory documents ----> {" + mandatoryDocs.toString() + "}");
 		List<String> filteredMandatoryDocs = mandatoryDocs.stream()
 				.filter(doc -> doc.equalsIgnoreCase(docCateCodeOfDoc)).collect(Collectors.toList());
 		if (!filteredMandatoryDocs.isEmpty()) {
@@ -772,7 +767,7 @@ public class DocumentService implements DocumentServiceIntf {
 	}
 
 	public DocumentDeleteResponseDTO deleteFile(List<DocumentEntity> documentEntityList, String preregId) {
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In pre-registration service inside delete File for preregid  "+ preregId);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In pre-registration service inside delete File");
 		DocumentDeleteResponseDTO deleteDTO = new DocumentDeleteResponseDTO();
 		if (documnetDAO.deleteAllBypreregId(preregId) >= 0) {
 			for (DocumentEntity documentEntity : documentEntityList) {
@@ -862,15 +857,13 @@ public class DocumentService implements DocumentServiceIntf {
 						}
 						if (serviceUtil.isNull(effectiveUserId)) {
 							log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-									"Skipping document identity migration because no effective userId could be resolved for preId {} and documentId {}",
-									preId, documentId);
+									"Skipping document identity migration because no effective userId could be resolved");
 						} else {
 							applicationIdentityMigrationService.migrateRawUserToEffectiveUser(preId, effectiveUserId);
 						}
 					} catch (Exception migrationEx) {
 						log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-								"Best-effort identity migration failed after document update for preId: " + preId
-										+ ", documentId: " + documentId);
+								"Best-effort identity migration failed after document update");
 						log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 								ExceptionUtils.getStackTrace(migrationEx));
 					}

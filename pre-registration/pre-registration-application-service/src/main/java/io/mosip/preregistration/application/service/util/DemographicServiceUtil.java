@@ -332,8 +332,7 @@ public class DemographicServiceUtil {
 		
 		String effectiveUserId = resolveEffectiveUserId(userId);
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Resolved effective user id for demographic create. maskedUserId=" + GenericUtil.maskIdentifier(userId)
-						+ ", canonicalApplied=" + GenericUtil.isCanonicalApplied(userId, effectiveUserId));
+				"Resolved effective user id for demographic create. canonicalApplied=" + GenericUtil.isCanonicalApplied(userId, effectiveUserId));
 		demographicEntity.setCrAppuserId(effectiveUserId);
 		demographicEntity.setCreatedBy(effectiveUserId);
 		demographicEntity.setUpdatedBy(effectiveUserId);
@@ -379,9 +378,7 @@ public class DemographicServiceUtil {
 		demographicEntity.setEncryptedDateTime(encryptionDateTime);
 		String effectiveUserId = resolveEffectiveUserId(userId);
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Resolved effective user id for demographic update. preRegistrationId=" + preRegistrationId
-						+ ", maskedUserId=" + GenericUtil.maskIdentifier(userId) + ", canonicalApplied="
-						+ GenericUtil.isCanonicalApplied(userId, effectiveUserId));
+				"Resolved effective user id for demographic update. canonicalApplied=" + GenericUtil.isCanonicalApplied(userId, effectiveUserId));
 		demographicEntity.setCrAppuserId(effectiveUserId);
 		demographicEntity.setCreatedBy(effectiveUserId);
 		demographicEntity.setUpdatedBy(effectiveUserId);
@@ -407,15 +404,12 @@ public class DemographicServiceUtil {
 			} catch (Exception ex) {
 				failed++;
 				log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"Best-effort identity migration failed for a linked document. preRegistrationId="
-								+ preRegistrationId + ", documentId=" + documentEntity.getDocumentId());
+						"Best-effort identity migration failed for a linked document.");
 				log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
 			}
 		}
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Migrated linked documents to canonical user id during demographic update. preRegistrationId="
-						+ preRegistrationId + ", documentsCount=" + demographicEntity.getDocumentEntity().size()
-						+ ", migrated=" + migrated + ", failed=" + failed);
+				"Migrated linked documents to canonical user id during demographic update. documentsCount=" + demographicEntity.getDocumentEntity().size() + ", migrated=" + migrated + ", failed=" + failed);
 	}
 
 	/**
@@ -758,7 +752,7 @@ public class DemographicServiceUtil {
 	public ApplicationEntity saveAndUpdateApplicationEntity(String preId, String bookingTypeCode,
 			String applicationStatusCode, String bookingStatusCode, String userId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Creating/Updating an applications in applications table with ID: " + preId);
+				"Creating/Updating an applications in applications table");
 		ApplicationEntity applicationEntity = new ApplicationEntity();
 		applicationEntity.setApplicationId(preId);
 		applicationEntity.setApplicationStatusCode(applicationStatusCode);
@@ -770,8 +764,7 @@ public class DemographicServiceUtil {
 		applicationEntity.setUpdDtime(LocalDateTime.now(ZoneId.of("UTC")));
 		String effectiveUserId = resolveEffectiveUserId(userId);
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Resolved effective user id for applications write. applicationId=" + preId + ", maskedUserId="
-						+ GenericUtil.maskIdentifier(userId) + ", canonicalApplied=" + GenericUtil.isCanonicalApplied(userId, effectiveUserId));
+				"Resolved effective user id for applications write. canonicalApplied=" + GenericUtil.isCanonicalApplied(userId, effectiveUserId));
 		applicationEntity.setCrBy(effectiveUserId);
 		applicationEntity.setUpdBy(effectiveUserId);
 		applicationEntity.setContactInfo(effectiveUserId);
@@ -790,8 +783,7 @@ public class DemographicServiceUtil {
 			applicationIdentityMigrationService.migrateRawUserToEffectiveUser(preId, effectiveUserId);
 		} catch (Exception migrationEx) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"Best-effort identity migration failed after applications create for applicationId: " + preId
-							+ ", maskedUserId: " + GenericUtil.maskIdentifier(userId));
+					"Best-effort identity migration failed after applications create");
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(migrationEx));
 		}
 		return applicationEntity;
@@ -800,8 +792,7 @@ public class DemographicServiceUtil {
 	@Transactional
 	public void updateApplicationStatus(String applicationId, String status, String userId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Updating applications status in applications table with statuscode: {" + status
-						+ "} for applicationId: {" + applicationId + "}");
+				"Updating applications status in applications table with statuscode: {" + status + "}");
 		String effectiveUserId;
 		try {
 			ApplicationEntity applicationEntity = findApplicationById(applicationId);
@@ -810,9 +801,7 @@ public class DemographicServiceUtil {
 			applicationEntity.setUpdDtime(LocalDateTime.now());
 			effectiveUserId = resolveEffectiveUserId(userId);
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"Resolved effective user id for application status update. applicationId=" + applicationId
-							+ ", maskedUserId=" + GenericUtil.maskIdentifier(userId) + ", canonicalApplied="
-							+ GenericUtil.isCanonicalApplied(userId, effectiveUserId));
+					"Resolved effective user id for application status update. canonicalApplied=" + GenericUtil.isCanonicalApplied(userId, effectiveUserId));
 			applicationEntity.setUpdBy(effectiveUserId);
 			if (status.toLowerCase().equals(StatusCodes.PENDING_APPOINTMENT.getCode().toLowerCase())) {
 				applicationEntity.setApplicationStatusCode(ApplicationStatusCode.SUBMITTED.getApplicationStatusCode());
@@ -831,14 +820,13 @@ public class DemographicServiceUtil {
 			applicationIdentityMigrationService.migrateRawUserToEffectiveUser(applicationId, effectiveUserId);
 		} catch (Exception migrationEx) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"Best-effort identity migration failed after application status update for applicationId: "
-							+ applicationId + ", maskedUserId: " + GenericUtil.maskIdentifier(userId));
+					"Best-effort identity migration failed after application status update");
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(migrationEx));
 		}
 	}
 
 	public ApplicationEntity findApplicationById(String applicationId) {
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,"Fetching applications entry for applicationID: "+ applicationId);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,"Fetching applications entry");
 		ApplicationEntity applicationEntity = null;
 		try {
 			applicationEntity = applicationRepostiory.findByApplicationId(applicationId);
@@ -854,7 +842,7 @@ public class DemographicServiceUtil {
 	}
 
 	public void deleteApplicationFromApplications(String applicationId) {
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,"Deleting applications entry for applicationID: "+ applicationId);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,"Deleting applications entry");
 		try {
 			applicationRepostiory.deleteById(applicationId);
 		} catch (DatabaseOperationException e) {

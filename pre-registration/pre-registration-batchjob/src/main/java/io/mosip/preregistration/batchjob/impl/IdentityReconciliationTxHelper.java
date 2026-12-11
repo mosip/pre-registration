@@ -108,7 +108,7 @@ public class IdentityReconciliationTxHelper {
 		if (changed) {
 			log.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH,
 					PreRegBatchContants.IDENTITY_RECONCILIATION_JOB,
-					"Reconciled identity for preRegistrationId: " + preRegistrationId);
+					"Reconciled identity");
 		}
 		return changed;
 	}
@@ -139,8 +139,7 @@ public class IdentityReconciliationTxHelper {
 			return userDetailsService.getOrCreateInternalUserId(userId);
 		} catch (UserLookupException ex) {
 			log.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH,
-					PreRegBatchContants.IDENTITY_RECONCILIATION_JOB, "Failed to resolve UUID for masked user "
-							+ GenericUtil.maskIdentifier(userId) + "; leaving field raw for a later run.");
+					PreRegBatchContants.IDENTITY_RECONCILIATION_JOB, "Failed to resolve UUID; leaving field raw for a later run.");
 			return userId;
 		}
 	}

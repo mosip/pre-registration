@@ -149,8 +149,7 @@ public class LoginService {
 		String userid = null;
 		boolean isSuccess = false;
 
-		log.info("In callsendOtp method of login service with userID: {} and langCode: {}",
-				GenericUtil.maskIdentifier(userOtpRequest.getRequest().getUserId()), language);
+		log.info("In callsendOtp method of login service with langCode: {}", language);
 
 		try {
 			response = (MainResponseDTO<AuthNResponse>) loginCommonUtil.getMainResponseDto(userOtpRequest);
@@ -202,8 +201,7 @@ public class LoginService {
 	public MainResponseDTO<AuthNResponse> validateCaptchaAndSendOtp(
 			MainRequestDTO<OTPRequestWithLangCodeAndCaptchaToken> request) {
 
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In validateCaptchaAndSendOtp method with userId "
-				+ GenericUtil.maskIdentifier(request.getRequest().getUserId()) + " and langCode " + request.getRequest().getLangCode());
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In validateCaptchaAndSendOtp method with langCode " + request.getRequest().getLangCode());
 		MainResponseDTO<AuthNResponse> response = (MainResponseDTO<AuthNResponse>) loginCommonUtil
 				.getMainResponseDto(request);
 
@@ -395,7 +393,7 @@ public class LoginService {
 			return userDetailsService.getOrCreateInternalUserId(userId);
 		} catch (UserLookupException ex) {
 			log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"Failed to resolve UUID for audit user " + GenericUtil.maskIdentifier(userId));
+					"Failed to resolve UUID for audit user");
 			return GenericUtil.maskIdentifier(userId);
 		}
 	}
@@ -430,7 +428,7 @@ public class LoginService {
 	}
 
 	private String generateJWTToken(String userId, String issuerUrl, String jwtTokenExpiryTime) {
-		log.info("In generateJWTToken method of loginservice:{} {}", GenericUtil.maskIdentifier(userId), issuerUrl);
+		log.info("In generateJWTToken method of loginservice: {}", issuerUrl);
 		Map<String, Object> claims = new HashMap<>();
 		claims.put("userId", userId);
 		claims.put("scope", jwtScope);

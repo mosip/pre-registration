@@ -423,14 +423,14 @@ public class AvailabilityUtil {
 	private boolean cancelBooking(String preRegistrationId, HttpHeaders headers, List<String> cancelFailedList) {
 
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In cancelBooking method of Availability Util: " + preRegistrationId);
+				"In cancelBooking method of Availability Util");
 		try {
 			Map<String, Object> params = new HashMap<>();
 			params.put("preRegistrationId", preRegistrationId);
 			UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(cancelResourceUrl);
 			String uriBuilder = builder.buildAndExpand(params).encode().toUriString();
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In cancelBooking method of Availability Util URL- " + uriBuilder);
+					"In cancelBooking method of Availability Util URL- " + cancelResourceUrl);
 			HttpEntity<MainResponseDTO<PreRegistartionStatusDTO>> httpEntity = new HttpEntity<>(headers);
 			ResponseEntity<MainResponseDTO<CancelBookingResponseDTO>> respEntity = restTemplate.exchange(uriBuilder,
 					HttpMethod.PUT, httpEntity,

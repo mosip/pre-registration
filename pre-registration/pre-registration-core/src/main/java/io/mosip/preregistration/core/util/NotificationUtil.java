@@ -263,7 +263,7 @@ public class NotificationUtil {
 		String url = getAppointmentResourseUrl + "/appointment/" + preRegId;
 		try {
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In callBookingService method of DemographicServiceUtil" + url);
+					"In callBookingService method of DemographicServiceUtil" + getAppointmentResourseUrl + "/appointment/");
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);
 			HttpEntity<?> entity = new HttpEntity<>(headers);
@@ -281,7 +281,7 @@ public class NotificationUtil {
 					response.setResponse(body.getResponse());
 				}
 			}
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In call to booking rest service :" + url);
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In call to booking rest service :" + getAppointmentResourseUrl + "/appointment/");
 		} catch (Exception ex) {
 			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 					"Booking rest call exception " + ExceptionUtils.getStackTrace(ex));

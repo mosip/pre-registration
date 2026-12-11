@@ -47,13 +47,11 @@ public class ApplicationIdentityMigrationService {
         try {
             String uuid = userDetailsService.getOrCreateInternalUserId(userId);
             if (uuid == null) {
-                throw new IllegalStateException("Failed to resolve UUID for user during migration, maskedUserId="
-                        + GenericUtil.maskIdentifier(userId));
+                throw new IllegalStateException("Failed to resolve UUID for user during migration");
             }
             return uuid;
         } catch (UserLookupException ex) {
-            throw new IllegalStateException("Failed to resolve UUID for user during migration, maskedUserId="
-                    + GenericUtil.maskIdentifier(userId), ex);
+            throw new IllegalStateException("Failed to resolve UUID for user during migration", ex);
         }
     }
 
@@ -102,7 +100,7 @@ public class ApplicationIdentityMigrationService {
 
         if (effectiveUserId == null || effectiveUserId.isBlank()) {
             log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-                    "migrateRawUserToEffectiveUser skipped: effectiveUserId is blank for preRegistrationId=" + preRegistrationId);
+                    "migrateRawUserToEffectiveUser skipped: effectiveUserId is blank");
             return;
         }
         String trimmedPreRegistrationId = preRegistrationId.trim();
@@ -159,8 +157,7 @@ public class ApplicationIdentityMigrationService {
         }
 
         log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-                "Completed aggregate identity migration for preRegistrationId " + trimmedPreRegistrationId
-                        + " with migrated record count " + migratedRecords);
+                "Completed aggregate identity migration with migrated record count " + migratedRecords);
     }
 
     /**
@@ -191,8 +188,7 @@ public class ApplicationIdentityMigrationService {
             resolved = userDetailsService.getOrCreateInternalUserId(trimmed);
         } catch (UserLookupException ex) {
             log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-                    "Leaving ownership column raw; could not resolve maskedUserId="
-                            + GenericUtil.maskIdentifier(trimmed));
+                    "Leaving ownership column raw; could not resolve the user");
             return false;
         }
         if (resolved == null || !GenericUtil.isUuid(resolved.trim())) {

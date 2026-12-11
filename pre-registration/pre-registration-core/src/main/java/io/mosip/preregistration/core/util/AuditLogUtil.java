@@ -121,9 +121,21 @@ public class AuditLogUtil {
 		}
 	}
 
+	/**
+	 * Builds the audit details to be written to the service log. Only the event and
+	 * module are logged, so no resident identifier (login id, user id or
+	 * application id) is written to the log.
+	 *
+	 * @param auditRequestDto
+	 * @return the audit details for the log
+	 */
+	private String getAuditLogDetails(AuditRequestDto auditRequestDto) {
+		return "eventId: " + auditRequestDto.getEventId() + ", moduleId: " + auditRequestDto.getModuleId();
+	}
+
 	public void saveAuditDetails(AuditRequestDto auditRequestDto) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In saveAuditDetails method of AugitLogUtil service - " + auditRequestDto);
+				"In saveAuditDetails method of AugitLogUtil service - " + getAuditLogDetails(auditRequestDto));
 
 		auditRequestDto.setActionTimeStamp(LocalDateTime.now(ZoneId.of("UTC")));
 		auditRequestDto.setApplicationId(AuditLogVariables.MOSIP_1.toString());
@@ -148,7 +160,7 @@ public class AuditLogUtil {
 
 	public boolean callAuditManager(AuditRequestDto auditRequestDto) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In callAuditManager method of AugitLogUtil service - " + auditRequestDto);
+				"In callAuditManager method of AugitLogUtil service - " + getAuditLogDetails(auditRequestDto));
 
 		boolean auditFlag = false;
 		try {
@@ -220,7 +232,7 @@ public class AuditLogUtil {
 	 */
 	public void saveAuditDetails(AuditRequestDto auditRequestDto, HttpHeaders header) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In saveAuditDetails method of AugitLogUtil service - " + auditRequestDto);
+				"In saveAuditDetails method of AugitLogUtil service - " + getAuditLogDetails(auditRequestDto));
 
 		auditRequestDto.setActionTimeStamp(LocalDateTime.now(ZoneId.of("UTC")));
 		auditRequestDto.setApplicationId(AuditLogVariables.MOSIP_1.toString());
@@ -262,7 +274,7 @@ public class AuditLogUtil {
 				}
 			} catch (UserLookupException ex) {
 				log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"Failed to resolve UUID for audit user " + GenericUtil.maskIdentifier(sessionUser));
+						"Failed to resolve UUID for audit user");
 			}
 		}
 		return GenericUtil.maskIdentifier(sessionUser);
@@ -277,7 +289,7 @@ public class AuditLogUtil {
 	 */
 	public boolean callAuditManager(AuditRequestDto auditRequestDto, HttpHeaders headers) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In callAuditManager method of AugitLogUtil service - " + auditRequestDto);
+				"In callAuditManager method of AugitLogUtil service - " + getAuditLogDetails(auditRequestDto));
 
 		boolean auditFlag = false;
 		try {

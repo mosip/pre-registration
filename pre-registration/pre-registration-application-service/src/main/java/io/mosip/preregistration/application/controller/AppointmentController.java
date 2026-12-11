@@ -76,7 +76,7 @@ public class AppointmentController {
 			@PathVariable("preRegistrationId") String preRegistrationId,
 			@Validated @RequestBody(required = true) MainRequestDTO<BookingRequestDTO> bookingDTO,
 			@ApiParam(hidden = true) Errors errors, @RequestHeader(value = "User-Agent") String userAgent) {
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Book an appointment for preRegId: " + preRegistrationId);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Book an appointment");
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(appointmentService.makeAppointment(bookingDTO, preRegistrationId, userAgent));
 	}
@@ -92,7 +92,7 @@ public class AppointmentController {
 	public ResponseEntity<MainResponseDTO<BookingRegistrationDTO>> getAppointments(
 			@PathVariable("preRegistrationId") String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"To fetch appointment details for preRegID: " + preRegistrationId);
+				"To fetch appointment details");
 		return ResponseEntity.status(HttpStatus.OK).body(appointmentService.getAppointmentDetails(preRegistrationId));
 	}
 
@@ -107,7 +107,7 @@ public class AppointmentController {
 	public ResponseEntity<MainResponseDTO<CancelBookingResponseDTO>> cancelBook(
 			@PathVariable("preRegistrationId") String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Cancel the appointment for preRegId : " + preRegistrationId);
+				"Cancel the appointment");
 		return ResponseEntity.status(HttpStatus.OK).body(appointmentService.cancelAppointment(preRegistrationId));
 	}
 
@@ -122,7 +122,7 @@ public class AppointmentController {
 	public ResponseEntity<MainResponseDTO<CancelBookingResponseDTO>> internalCancelBook(
 			@PathVariable("preRegistrationId") String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Cancel the appointment for preRegId called internally :" + preRegistrationId);
+				"Cancel the appointment called internally");
 		return ResponseEntity.status(HttpStatus.OK).body(appointmentService.cancelAppointment(preRegistrationId));
 	}
 
@@ -135,7 +135,7 @@ public class AppointmentController {
 			@ApiResponse(responseCode = "403", description = "Forbidden", content = @Content(schema = @Schema(hidden = true))), })
 	public ResponseEntity<MainResponseDTO<DeleteBookingDTO>> discardIndividual(
 			@RequestParam(value = "preRegistrationId") String preId) {
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Delete booking with preId: " + preId);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Delete booking");
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(appointmentService.deleteBookingAndUpdateApplicationStatus(preId));
 	}
