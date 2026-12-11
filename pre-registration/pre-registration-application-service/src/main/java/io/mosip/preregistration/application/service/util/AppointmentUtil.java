@@ -1,5 +1,6 @@
 package io.mosip.preregistration.application.service.util;
 
+import io.mosip.preregistration.core.util.GenericUtil;
 import static io.mosip.preregistration.application.constant.PreRegApplicationConstant.LOGGER_ID;
 import static io.mosip.preregistration.application.constant.PreRegApplicationConstant.LOGGER_IDTYPE;
 import static io.mosip.preregistration.application.constant.PreRegApplicationConstant.LOGGER_SESSIONID;
@@ -16,11 +17,11 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import io.mosip.kernel.core.exception.ExceptionUtils;
 import io.mosip.kernel.core.logger.spi.Logger;
 import io.mosip.preregistration.application.errorcodes.AppointmentErrorCodes;
 import io.mosip.preregistration.application.exception.AppointmentExecption;
@@ -88,7 +89,7 @@ public class AppointmentUtil {
 			}
 		} catch (RestClientException ex) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while fetching availablity for regCenterID: "+ regCenterId);
-			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, restErrorForLog(ex));
 			throw new AppointmentExecption(AppointmentErrorCodes.FAILED_TO_FETCH_AVAILABLITY.getCode(),
 					AppointmentErrorCodes.FAILED_TO_FETCH_AVAILABLITY.getMessage());
 		}
@@ -111,7 +112,7 @@ public class AppointmentUtil {
 
 		ResponseEntity<MainResponseDTO<BookingStatusDTO>> responseEntity = null;
 
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "making an appointment rest call for url : "+ constructedAppointmentUrl);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "making an appointment rest call for url : "+ appointmentUrl);
 
 		try {
 			responseEntity = restTemplate.exchange(constructedAppointmentUrl, HttpMethod.POST, entity,
@@ -128,8 +129,8 @@ public class AppointmentUtil {
 			}
 
 		} catch (RestClientException ex) {
-			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while booking an appointment for preRegistrationId:"+ preRegistrationId);
-			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while booking an appointment for preRegistrationId:"+ GenericUtil.maskIdentifier(preRegistrationId));
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, restErrorForLog(ex));
 			throw new AppointmentExecption(AppointmentErrorCodes.BOOKING_FAILED.getCode(),
 					AppointmentErrorCodes.BOOKING_FAILED.getMessage());
 		}
@@ -150,7 +151,7 @@ public class AppointmentUtil {
 
 		ResponseEntity<MainResponseDTO<BookingRegistrationDTO>> responseEntity = null;
 
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Fetching appointment details rest call for url : "+ constructedAppointmentUrl);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Fetching appointment details rest call for url : "+ appointmentUrl);
 
 		try {
 			responseEntity = restTemplate.exchange(constructedAppointmentUrl, HttpMethod.GET, entity,
@@ -166,8 +167,8 @@ public class AppointmentUtil {
 				response.setResponse(body.getResponse());
 			}
 		} catch (RestClientException ex) {
-			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while fetching appointment details for preRegistrationId:" + preRegistrationId);
-			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while fetching appointment details for preRegistrationId:" + GenericUtil.maskIdentifier(preRegistrationId));
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, restErrorForLog(ex));
 			throw new AppointmentExecption(AppointmentErrorCodes.FAILED_TO_FETCH_APPOINTMENT_DETAILS.getCode(),
 					AppointmentErrorCodes.FAILED_TO_FETCH_APPOINTMENT_DETAILS.getMessage());
 		}
@@ -189,7 +190,7 @@ public class AppointmentUtil {
 
 			HttpEntity<?> entity = new HttpEntity<>(headers);
 
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Delete an appointment rest call for url : "+ constructedAppointmentUrl);
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Delete an appointment rest call for url : "+ multiBookingUrl);
 
 			responseEntity = restTemplate.exchange(constructedAppointmentUrl, HttpMethod.DELETE, entity,
 					new ParameterizedTypeReference<MainResponseDTO<DeleteBookingDTO>>() {
@@ -205,7 +206,7 @@ public class AppointmentUtil {
 			}
 
 		} catch (RestClientException ex) {
-			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Booking RestCall Exception " + ExceptionUtils.getStackTrace(ex));
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Booking RestCall Exception " + restErrorForLog(ex));
 			throw new AppointmentExecption(AppointmentErrorCodes.FAILED_TO_DELETE_APPOINTMENT.getCode(),
 					AppointmentErrorCodes.FAILED_TO_DELETE_APPOINTMENT.getMessage());
 		}
@@ -228,7 +229,7 @@ public class AppointmentUtil {
 
 		ResponseEntity<MainResponseDTO<CancelBookingResponseDTO>> responseEntity = null;
 
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Cancel an appointment rest call for url : "+ constructedAppointmentUrl);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Cancel an appointment rest call for url : "+ appointmentUrl);
 
 		try {
 			responseEntity = restTemplate.exchange(constructedAppointmentUrl, HttpMethod.PUT, entity,
@@ -244,8 +245,8 @@ public class AppointmentUtil {
 				response.setResponse(body.getResponse());
 			}
 		} catch (RestClientException ex) {
-			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while Cancelling an appointment for preRegistrationId: "+ preRegistrationId);
-			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while Cancelling an appointment for preRegistrationId: "+ GenericUtil.maskIdentifier(preRegistrationId));
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, restErrorForLog(ex));
 			throw new AppointmentExecption(AppointmentErrorCodes.CANCEL_APPOINTMENT_FAILED.getCode(),
 					AppointmentErrorCodes.CANCEL_APPOINTMENT_FAILED.getMessage());
 		}
@@ -279,10 +280,24 @@ public class AppointmentUtil {
 				response.setResponse(body.getResponse());
 			}
 		} catch (RestClientException ex) {
-			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, restErrorForLog(ex));
 			throw new AppointmentExecption(AppointmentErrorCodes.MULTI_BOOKING_FAILED.getCode(),
 					AppointmentErrorCodes.MULTI_BOOKING_FAILED.getMessage());
 		}
 		return response.getResponse();
+	}
+
+	/**
+	 * Describes a failed booking REST call for logging without the request URI
+	 * (which carries the PRID) or the response body.
+	 *
+	 * @param ex REST client exception
+	 * @return exception type, plus the HTTP status when the call returned one
+	 */
+	private static String restErrorForLog(RestClientException ex) {
+		if (ex instanceof HttpStatusCodeException statusException) {
+			return ex.getClass().getSimpleName() + ", HttpStatus " + statusException.getStatusCode();
+		}
+		return ex.getClass().getSimpleName();
 	}
 }

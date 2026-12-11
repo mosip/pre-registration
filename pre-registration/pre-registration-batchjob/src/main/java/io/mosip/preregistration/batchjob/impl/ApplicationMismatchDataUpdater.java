@@ -24,6 +24,7 @@ import io.mosip.preregistration.core.code.StatusCodes;
 import io.mosip.preregistration.core.common.entity.ApplicationEntity;
 import io.mosip.preregistration.core.common.entity.RegistrationBookingEntity;
 import io.mosip.preregistration.core.config.LoggerConfiguration;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * @author Mahammed Taheer
@@ -83,18 +84,18 @@ public class ApplicationMismatchDataUpdater {
             String preRegId = regAppointment.getPreregistrationId();
             try {
                 LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPOINTMENT_MISMATCH_JOB, 
-                        "Checking and Updating Mismatch data in Application for Pre Reg Id: " + preRegId);
+                        "Checking and Updating Mismatch data in Application for Pre Reg Id: " + GenericUtil.maskIdentifier(preRegId));
                 ApplicationEntity applicationEntity = batchServiceDAO.getApplicantEntityDetails(preRegId);
                 boolean dataMismatch = isAppointmentDataMismatch(regAppointment, applicationEntity);
                 if(dataMismatch) {
                     LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPOINTMENT_MISMATCH_JOB, 
-                        "Mismatch data found for Pre Reg Id: " + preRegId);
+                        "Mismatch data found for Pre Reg Id: " + GenericUtil.maskIdentifier(preRegId));
                     updateMismatchData(regAppointment, applicationEntity, resolvedJobActor);
                 }
             } catch(Exception exp) {
                 errorredPreRegIds.add(preRegId);
                 LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPOINTMENT_MISMATCH_JOB, 
-                        "Errorred in updating appointment mismatch data for pre reg id: " + preRegId, ExceptionUtils.getStackTrace(exp));
+                        "Errorred in updating appointment mismatch data for pre reg id: " + GenericUtil.maskIdentifier(preRegId), ExceptionUtils.getStackTrace(exp));
             }
         });
 
@@ -143,6 +144,6 @@ public class ApplicationMismatchDataUpdater {
 		application.setUpdDtime(LocalDateTime.now());
         batchServiceDAO.updateApplicantEntity(application);
         LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPOINTMENT_MISMATCH_JOB, 
-                        "Updated Mismatch data in Application for Pre Reg Id: " + regAppointment.getPreregistrationId());
+                        "Updated Mismatch data in Application for Pre Reg Id: " + GenericUtil.maskIdentifier(regAppointment.getPreregistrationId()));
     }
 }

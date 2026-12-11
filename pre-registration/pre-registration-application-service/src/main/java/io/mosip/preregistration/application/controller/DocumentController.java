@@ -39,6 +39,7 @@ import jakarta.validation.Valid;
 import static io.mosip.preregistration.application.constant.PreRegApplicationConstant.LOGGER_SESSIONID;
 import static io.mosip.preregistration.application.constant.PreRegApplicationConstant.LOGGER_IDTYPE;
 import static io.mosip.preregistration.application.constant.PreRegApplicationConstant.LOGGER_ID;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * This class provides different API's to perform operations on Document upload.
@@ -86,9 +87,9 @@ public class DocumentController {
 			@RequestPart(value = "Document request", required = true) String reqDto,
 			@RequestPart(value = "file", required = true) MultipartFile file) {
 		log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In doc controller ");
-		log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Pre-id " + preRegistrationId);
+		log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Pre-id " + GenericUtil.maskIdentifier(preRegistrationId));
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In fileUpload method of document controller to upload the document for request " + reqDto);
+				"In fileUpload method of document controller to upload the document");
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "iN Controller v2");
 
 		return ResponseEntity.status(HttpStatus.OK)
@@ -122,7 +123,7 @@ public class DocumentController {
 
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In copyDocument method of document controller to copy the document for request " + catCode + ","
-						+ sourcePreId + "," + preRegistrationId);
+						+ GenericUtil.maskIdentifier(sourcePreId) + "," + GenericUtil.maskIdentifier(preRegistrationId));
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(documentUploadService.copyDocument(catCode, sourcePreId, preRegistrationId));
 	}
@@ -146,7 +147,7 @@ public class DocumentController {
 			@Valid @PathVariable(required = true) String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In getAllDocumentforPreid method of document controller to get all the document for pre_registration_id "
-						+ preRegistrationId);
+						+ GenericUtil.maskIdentifier(preRegistrationId));
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(documentUploadService.getAllDocumentForPreId(preRegistrationId));
 	}
@@ -172,7 +173,7 @@ public class DocumentController {
 			@Valid @RequestParam(required = true, value = "preRegistrationId") String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In getAllDocumentforDocId method of document controller to get all the document for documentId "
-						+ documentId);
+						+ GenericUtil.maskIdentifier(documentId));
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(documentUploadService.getDocumentForDocId(documentId, preRegistrationId));
 	}
@@ -197,7 +198,7 @@ public class DocumentController {
 			@Valid @PathVariable(required = true) String documentId,
 			@Valid @RequestParam(required = true, value = "preRegistrationId") String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In deleteDocument method of document controller to delete the document for documentId " + documentId);
+				"In deleteDocument method of document controller to delete the document for documentId " + GenericUtil.maskIdentifier(documentId));
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(documentUploadService.deleteDocument(documentId, preRegistrationId));
 	}
@@ -221,7 +222,7 @@ public class DocumentController {
 			@Valid @PathVariable(required = true) String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In deleteDocument method of document controller to delete all the document for preId "
-						+ preRegistrationId);
+						+ GenericUtil.maskIdentifier(preRegistrationId));
 		return ResponseEntity.status(HttpStatus.OK).body(documentUploadService.deleteAllByPreId(preRegistrationId));
 	}
 
@@ -241,8 +242,9 @@ public class DocumentController {
 			@Valid @RequestParam(required = true, value = "preRegistrationId") String preRegistrationId,
 			@Valid @RequestParam(required = true, value = "refNumber") String refNumebr) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In updateDocRefId method of document controller to update the docRefId for documentId " + documentId
-						+ "preregistrationId " + preRegistrationId + "DocRefId " + refNumebr);
+				"In updateDocRefId method of document controller to update the docRefId for documentId " + GenericUtil.maskIdentifier(documentId)
+						+ "preregistrationId " + GenericUtil.maskIdentifier(preRegistrationId)
+						+ " DocRefId " + GenericUtil.maskIdentifier(refNumebr));
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(documentUploadService.updateDocRefId(documentId, preRegistrationId, refNumebr));
 	}

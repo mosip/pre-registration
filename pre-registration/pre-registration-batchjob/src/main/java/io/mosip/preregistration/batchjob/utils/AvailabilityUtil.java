@@ -73,6 +73,7 @@ import io.mosip.preregistration.core.config.LoggerConfiguration;
 import io.mosip.preregistration.core.exception.NotificationException;
 import io.mosip.preregistration.core.util.AuditLogUtil;
 import jakarta.annotation.PostConstruct;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * @author Rajath Kr
@@ -398,11 +399,12 @@ public class AvailabilityUtil {
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 					"cancel appointment failed for - " + cancelFailedList.size());
 			cancelFailedList.forEach(
-					(id) -> log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "cancel booking failed for ", id));
+					(id) -> log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "cancel booking failed for ",
+							GenericUtil.maskIdentifier(id)));
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 					"cancel notifications failed for - " + notificationFailedList.size());
 			notificationFailedList.forEach((id) -> log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"cancel booking notification failed for ", id));
+					"cancel booking notification failed for ", GenericUtil.maskIdentifier(id)));
 			response.setResponsetime(getCurrentResponseTime());
 			if (isSaveSuccess) {
 				setAuditValues(EventId.PRE_407.toString(), EventName.PERSIST.toString(), EventType.SYSTEM.toString(),
@@ -423,14 +425,15 @@ public class AvailabilityUtil {
 	private boolean cancelBooking(String preRegistrationId, HttpHeaders headers, List<String> cancelFailedList) {
 
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In cancelBooking method of Availability Util: " + preRegistrationId);
+				"In cancelBooking method of Availability Util: " + GenericUtil.maskIdentifier(preRegistrationId));
 		try {
 			Map<String, Object> params = new HashMap<>();
 			params.put("preRegistrationId", preRegistrationId);
 			UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(cancelResourceUrl);
 			String uriBuilder = builder.buildAndExpand(params).encode().toUriString();
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In cancelBooking method of Availability Util URL- " + uriBuilder);
+					"In cancelBooking method of Availability Util URL- " + cancelResourceUrl
+							+ ", preRegistrationId: " + GenericUtil.maskIdentifier(preRegistrationId));
 			HttpEntity<MainResponseDTO<PreRegistartionStatusDTO>> httpEntity = new HttpEntity<>(headers);
 			ResponseEntity<MainResponseDTO<CancelBookingResponseDTO>> respEntity = restTemplate.exchange(uriBuilder,
 					HttpMethod.PUT, httpEntity,
