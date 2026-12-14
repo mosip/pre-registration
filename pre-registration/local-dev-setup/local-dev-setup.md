@@ -186,11 +186,11 @@ On Windows, if startup fails at `Selector.open()` or reports a Unix-domain socke
 
 ## Make a change and run checks
 
-After changing service code, restart the IDE session or run the launcher with `run` to rebuild and restart. Use `test` to run the service Maven tests.
+After changing service code, restart the IDE run configuration. If you use a launcher, stop the running JVM first, then run the launcher with `run` to rebuild and start the service. Use `test` to run the service Maven tests.
 
 | Check | Windows Command Prompt | macOS / Linux Bash |
 |---|---|---|
-| Rebuild and start | `run-prereg-local.bat run` | `bash run-prereg-local.sh run` |
+| Rebuild and start | `run-prereg-local.bat stop`, then `run-prereg-local.bat run` | `bash run-prereg-local.sh stop`, then `bash run-prereg-local.sh run` |
 | Service tests | `run-prereg-local.bat test` | `bash run-prereg-local.sh test` |
 | Readiness smoke check | `run-prereg-local.bat smoke` | `bash run-prereg-local.sh smoke` |
 
