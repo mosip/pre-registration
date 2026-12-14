@@ -451,7 +451,7 @@ public class RestHelper {
             if (responseObjNode != null && response.getStatusCode().is2xxSuccessful()) {
             	if (responseObjNode.has(PreRegBatchContants.ERRORS) && !responseObjNode.get(PreRegBatchContants.ERRORS).isNull()) {
                     LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier,
-                        "Error in response for URL: " + uriBuilder + ", Errors:" 
+                        "Error in response for URL: " + cancelApplicationURL + ", Errors:" 
                             +  responseObjNode.get(PreRegBatchContants.ERRORS).toString());
                     return false;
                 }
@@ -467,12 +467,12 @@ public class RestHelper {
             	if (responseObjNode != null) {
             		LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EMPTY,
                             "Response Code: " + response.getStatusCode() +
-                            ", Error in response for URL: " + uriBuilder + ", Errors:" 
+                            ", Error in response for URL: " + cancelApplicationURL + ", Errors:" 
                                 + responseObjNode.get(PreRegBatchContants.ERRORS).toString());	
             	} else {
             		LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EMPTY,
                             "Response Code: " + response.getStatusCode() +
-                            ", Error in response for URL: " + uriBuilder + ", Errors:" 
+                            ", Error in response for URL: " + cancelApplicationURL + ", Errors:" 
                                 + response);
             	}
                 
@@ -509,7 +509,7 @@ public class RestHelper {
             } */
         } catch (Throwable t) {
             LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EMPTY, 
-                    "Unknown Error in fetching data for endpoint: " + uriBuilder + ", Error: "  + t.getMessage(), t);
+                    "Unknown Error in fetching data for endpoint: " + cancelApplicationURL + ", Error: "  + t.getMessage(), t);
         }
         return false;
     }

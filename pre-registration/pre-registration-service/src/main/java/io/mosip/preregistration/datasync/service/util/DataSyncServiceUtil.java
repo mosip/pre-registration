@@ -633,8 +633,7 @@ public class DataSyncServiceUtil {
 			Map<String, Object> finalMap = prepareIdentityMap(documentEntityList, inputFile, identityMap,
 					preRegistrationDTO.getPreRegistrationId());
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In archivingFiles method of datasync service util, Json file content - "
-							+ new JSONObject(finalMap).toJSONString());
+					"In archivingFiles method of datasync service util, identity map prepared");
 			String encryptionPublickey = getEncryptionKey(machineId);
 			inputFile.put("ID.json", mapper.writeValueAsBytes(finalMap));
 			preRegArchiveDTO.setZipBytes(encryptFile(getCompressed(inputFile), encryptionPublickey));
