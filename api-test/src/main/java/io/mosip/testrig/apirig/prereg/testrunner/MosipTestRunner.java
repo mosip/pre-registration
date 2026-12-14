@@ -209,6 +209,12 @@ public class MosipTestRunner {
 			homeDir = new File(dir.getParent() + "/mosip/testNgXmlFiles");
 			LOGGER.info("ELSE :" + homeDir);
 		}
+		if (!homeDir.isDirectory()) {
+			File checkoutSuiteDir = new File(resolveApiTestModuleDir(), "testNgXmlFiles");
+			if (checkoutSuiteDir.isDirectory()) {
+				homeDir = checkoutSuiteDir;
+			}
+		}
 		File[] files = homeDir.listFiles();
 		if (files != null) {
 			for (File file : files) {

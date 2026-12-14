@@ -14,7 +14,7 @@ Only jars that are **not** Maven dependencies belong here. The host JVM
 | `kernel-ref-idobjectvalidator.jar` | **Yes** | [mosip-ref-impl `issue-1633`](https://github.com/mosip/mosip-ref-impl/tree/issue-1633/kernel/kernel-ref-idobjectvalidator) |
 | `kernel-virusscanner-clamav.jar` | **Yes** | [mosip-ref-impl `issue-1633`](https://github.com/mosip/mosip-ref-impl/tree/issue-1633/kernel/kernel-virusscanner-clamav) |
 
-`kernel-virusscanner-clamav.jar` is the ClamAV client, not a scanner. Local compose has no ClamAV daemon, so laptop config sets `mosip.preregistration.document.scan=false`. See `local-dev-setup/README.md`.
+`kernel-virusscanner-clamav.jar` is the ClamAV client, not a scanner. Local compose has no ClamAV daemon, so laptop config sets `mosip.preregistration.document.scan=false`. See the [local development setup guide](../../local-dev-setup.md).
 
 `*.jar` in this folder is gitignored. Cluster images wget from
 `kernel_ref_idobjectvalidator_url` and `virusscanner_url_env` (artifactory-share

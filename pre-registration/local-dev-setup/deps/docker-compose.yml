@@ -26,6 +26,8 @@ services:
 
   config-server:
     image: mosipid/config-server:1.1.2
+    # This tag is AMD64-only. ARM64 hosts use emulation.
+    platform: linux/amd64
     container_name: prereg_local_config_server
     ports:
       - "51100:51000"
@@ -150,6 +152,8 @@ services:
   # UI :8080, websocket :8081, SMTP :8025. GET /sendsms on :8080.
   mock-smtp:
     image: mosipid/mock-smtp:1.0.0
+    # This tag is AMD64-only. ARM64 hosts use emulation.
+    platform: linux/amd64
     container_name: prereg_local_mock_smtp
     ports:
       - "8025:8025"

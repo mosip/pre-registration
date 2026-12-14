@@ -1,6 +1,6 @@
 # local-dev-setup
 
-Docker deps; host app :9090. How-to: README.md. Detail: LOCAL-DEV-SETUP.md.
+Docker deps; host app :9090. How-to: local-dev-setup.md.
 
 ```text
 5455 postgres   51100 config   8082 WireMock   8088 keymanager
