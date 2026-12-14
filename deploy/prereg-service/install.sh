@@ -36,8 +36,16 @@ function installing_prereg() {
   echo Installing pridgenerator
   helm -n $NS install pridgenerator mosip/pridgenerator --version $CHART_VERSION
 
-  echo Installing prereg-ui
-  "$SCRIPT_DIR/../prereg-ui/install.sh"
+  read -p "Do you want to install prereg-ui?(Y/n) " yn
+  if [ "$yn" = "Y" ] || [ "$yn" = "y" ] || [ -z "$yn" ]; then
+    echo Installing prereg-ui
+    "$SCRIPT_DIR/../prereg-ui/install.sh"
+  elif [ "$yn" = "N" ] || [ "$yn" = "n" ]; then
+    echo Skipping prereg-ui
+  else
+    echo "Unknown response"
+    exit 1
+  fi
 
   kubectl -n $NS  get deploy -o name |  xargs -n1 -t  kubectl -n $NS rollout status
 

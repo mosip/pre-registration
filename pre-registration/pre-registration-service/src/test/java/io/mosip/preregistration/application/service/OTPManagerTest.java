@@ -5,7 +5,6 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -33,7 +32,6 @@ import org.springframework.web.client.RestTemplate;
 
 import io.mosip.kernel.core.http.ResponseWrapper;
 import io.mosip.kernel.core.util.DateUtils2;
-import io.mosip.kernel.core.util.HMACUtils2;
 import io.mosip.preregistration.application.constant.PreRegLoginConstant;
 import io.mosip.preregistration.application.dto.OtpRequestDTO;
 import io.mosip.preregistration.application.entity.OtpTransaction;
@@ -361,9 +359,9 @@ public class OTPManagerTest {
 		String userId = "user@example.com";
 		String otp = "123456";
 		String hashed = ReflectionTestUtils.invokeMethod(otpManager, "otpHash", userId, otp);
-		String expected = HMACUtils2.digestAsPlainText(
-				(userId + "#KEY_SPLITTER#" + otp).getBytes(StandardCharsets.UTF_8));
-		assertEquals(expected, hashed);
+		// SHA-256 of UTF-8 "user@example.com#KEY_SPLITTER#123456"
+		String expected = "d792db62d6e11c9d163b9a41662b30fafc8c9477d5689e61315a657debf1c91e";
+		assertTrue(expected.equalsIgnoreCase(hashed));
 		assertEquals(64, hashed.length());
 		assertNotEquals((userId + "#KEY_SPLITTER#" + otp).length() * 2, hashed.length());
 	}

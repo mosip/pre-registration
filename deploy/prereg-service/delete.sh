@@ -14,18 +14,25 @@ function deleting_prereg() {
       read -p "Are you sure you want to delete all prereg helm charts from kube context \"$CONTEXT\"?(y/N) " yn
       if [ "$yn" = "Y" ] || [ "$yn" = "y" ]
         then
-          kubectl -n prereg delete -f "$SCRIPT_DIR/../prereg-ui/rate-control-envoyfilter.yaml"
-          helm -n prereg delete prereg-gateway
           helm -n prereg delete prereg-service --ignore-not-found
           helm -n prereg delete prereg-application --ignore-not-found
           helm -n prereg delete prereg-batchjob
           helm -n prereg delete pridgenerator
-          helm -n prereg delete prereg-ui
           break
         else
           break
       fi
   done
+
+  read -p "Do you want to delete prereg-ui?(Y/n) " ui_yn
+  if [ "$ui_yn" = "Y" ] || [ "$ui_yn" = "y" ] || [ -z "$ui_yn" ]; then
+    "$SCRIPT_DIR/../prereg-ui/delete.sh"
+  elif [ "$ui_yn" = "N" ] || [ "$ui_yn" = "n" ]; then
+    echo Skipping prereg-ui
+  else
+    echo "Unknown response"
+    exit 1
+  fi
   return 0
 }
 
