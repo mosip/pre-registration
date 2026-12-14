@@ -23,16 +23,6 @@ function deleting_prereg() {
           break
       fi
   done
-
-  read -p "Do you want to delete prereg-ui?(Y/n) " ui_yn
-  if [ "$ui_yn" = "Y" ] || [ "$ui_yn" = "y" ] || [ -z "$ui_yn" ]; then
-    "$SCRIPT_DIR/../prereg-ui/delete.sh"
-  elif [ "$ui_yn" = "N" ] || [ "$ui_yn" = "n" ]; then
-    echo Skipping prereg-ui
-  else
-    echo "Unknown response"
-    exit 1
-  fi
   return 0
 }
 

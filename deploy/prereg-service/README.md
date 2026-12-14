@@ -18,10 +18,4 @@
 
 #### NOTE: Pre-Registration UI is in this repo. Chart: `helm/prereg-ui`. Cluster scripts: `deploy/prereg-ui`.
 
-`./install.sh` and `./delete.sh` ask `Do you want to install/delete prereg-ui?(Y/n)` and, if you accept, call `deploy/prereg-ui/install.sh` or `deploy/prereg-ui/delete.sh`. Enter, `y` or `Y` proceeds; `n` or `N` skips; any other answer prints `Unknown response` and exits.
-
-To install the UI on its own (prereg-gateway, prereg-ui, rate-control EnvoyFilter):
-
-```sh
-../prereg-ui/install.sh [kubeconfig]
-```
+`./install.sh` installs prereg-service, prereg-batchjob, and pridgenerator only. To install the UI as well (prereg-gateway, prereg-ui, rate-control EnvoyFilter), run `../install-all.sh` or `../prereg-ui/install.sh`.
