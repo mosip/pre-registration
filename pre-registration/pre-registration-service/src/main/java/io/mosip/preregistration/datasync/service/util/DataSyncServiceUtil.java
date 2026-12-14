@@ -821,7 +821,7 @@ public class DataSyncServiceUtil {
 	 */
 	public Map<String, String> getPreregistrationUpdatedTime(PreRegIdsByRegCenterIdDTO preRegIdsDTO) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In callGetPreRegInfoRestService method of datasync service util " + preRegIdsDTO);
+				"In callGetPreRegInfoRestService method of datasync service util ");
 		Map<String, String> response = null;
 		try {
 			MainResponseDTO<Map<String, String>> body = demographicService.getUpdatedDateTimeForPreIds(preRegIdsDTO);
@@ -879,7 +879,7 @@ public class DataSyncServiceUtil {
 			}
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 					"Resolved effective user id for reverse datasync. maskedUserId=" + GenericUtil.maskIdentifier(userId)
-							+ ", canonicalApplied=" + GenericUtil.isCanonicalApplied(userId, userUuid));
+							+ ", canonicalApplied=" + GenericUtil.isCanonicalApplied(GenericUtil.maskIdentifier(userId), userUuid));
 			return userUuid;
 		} catch (UserLookupException ex) {
 			throw new PreRegistrationException(
@@ -1119,11 +1119,11 @@ public class DataSyncServiceUtil {
 				if (body.getErrors() != null) {
 					if (demographicConsumedRepository.findByPrid(prid) != null)
 					{
-						log.info("PRID has been Consumed{}", prid);
+						log.info("PRID has been Consumed{}", GenericUtil.maskIdentifier(prid));
 						throw new PreRegistrationException(ErrorCodes.PRG_DATA_SYNC_022.getCode(),
 								ErrorMessages.PRID_CONSUMED.getMessage());
 					}
-					log.info("unable to get preregistration data for the prid {}", prid);
+					log.info("unable to get preregistration data for the prid {}", GenericUtil.maskIdentifier(prid));
 					throw new DataSyncRecordNotFoundException(ErrorCodes.PRG_DATA_SYNC_019.getCode(),
 							ErrorMessages.FAILED_TO_FETCH_INFO_FOR_PRID.getMessage(), null);
 				}
@@ -1215,7 +1215,7 @@ public class DataSyncServiceUtil {
 					StatusCodes.PREFETCHED.getCode(), userId);
 			if (body != null) {
 				if (body.getErrors() != null) {
-					log.info("unable to update preregistration status to prefetched for the prid {}", preId);
+					log.info("unable to update preregistration status to prefetched for the prid {}", GenericUtil.maskIdentifier(preId));
 					throw new DataSyncRecordNotFoundException(ErrorCodes.PRG_DATA_SYNC_021.getCode(),
 							ErrorMessages.PREFETCHED_UPDATE_FAILED.getMessage(), null);
 				}

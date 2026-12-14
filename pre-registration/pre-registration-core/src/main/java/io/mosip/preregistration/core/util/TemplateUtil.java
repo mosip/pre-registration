@@ -204,9 +204,9 @@ public class TemplateUtil {
 				applicationDetails = env.getProperty(str);
 			}
 			log.info("Application Details : {} Based on Booking Type: {} by Application Id:{}", applicationDetails,
-					bookingType, applicationId);
+					bookingType, GenericUtil.maskIdentifier(applicationId));
 		} catch (Exception ex) {
-			log.error("Error while Getting the ApplicationDetails for applicationId ", applicationId);
+			log.error("Error while Getting the ApplicationDetails for applicationId ", GenericUtil.maskIdentifier(applicationId));
 			log.error("Exception trace", ex);
 		}
 		return applicationDetails;

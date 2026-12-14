@@ -37,6 +37,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 @RestController
 @Tag(name = "update-registration-controller", description = "Update Registration Controller")
@@ -120,7 +121,7 @@ public class UpdateRegistrationController {
 	public ResponseEntity<MainResponseDTO<DeleteApplicationDTO>> deleteUpdateRegistration(
 			@PathVariable("applicationId") String applicationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In pre-registration LostUINController for deleteApplication with preId " + applicationId);
+				"In pre-registration LostUINController for deleteApplication with preId " + GenericUtil.maskIdentifier(applicationId));
 
 		return ResponseEntity.status(HttpStatus.OK).body(applicationService.deleteLostOrUpdateApplication(applicationId,
 				BookingTypeCodes.UPDATE_REGISTRATION.toString()));

@@ -37,6 +37,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 @RestController
 @Tag(name = "lost-uin-controller", description = "Lost UIN Controller")
@@ -118,7 +119,7 @@ public class LostUINController {
 	public ResponseEntity<MainResponseDTO<DeleteApplicationDTO>> deleteLostUinApplication(
 			@PathVariable("applicationId") String applicationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In pre-registration LostUINController for deleteApplication with preId " + applicationId);
+				"In pre-registration LostUINController for deleteApplication with preId " + GenericUtil.maskIdentifier(applicationId));
 		return ResponseEntity.status(HttpStatus.OK).body(applicationService.deleteLostOrUpdateApplication(applicationId,
 				BookingTypeCodes.LOST_FORGOTTEN_UIN.toString()));
 	}

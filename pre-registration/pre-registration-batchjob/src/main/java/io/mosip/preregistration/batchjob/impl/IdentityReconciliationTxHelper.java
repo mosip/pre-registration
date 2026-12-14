@@ -119,7 +119,7 @@ public class IdentityReconciliationTxHelper {
 		if (changed) {
 			log.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH,
 					PreRegBatchContants.IDENTITY_RECONCILIATION_JOB,
-					"Reconciled identity for preRegistrationId: " + preRegistrationId);
+					"Reconciled identity for preRegistrationId: " + GenericUtil.maskIdentifier(preRegistrationId));
 		}
 		return changed;
 	}

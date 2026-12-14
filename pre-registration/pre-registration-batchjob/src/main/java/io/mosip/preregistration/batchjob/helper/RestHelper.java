@@ -55,6 +55,7 @@ import io.mosip.preregistration.core.common.dto.NotificationDTO;
 import io.mosip.preregistration.core.common.dto.NotificationResponseDTO;
 import io.mosip.preregistration.core.common.dto.RequestWrapper;
 import io.mosip.preregistration.core.config.LoggerConfiguration;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * @author Mahammed Taheer
@@ -433,7 +434,7 @@ public class RestHelper {
     public boolean cancelBookedApplication(String preRegId, String logIdentifier) {
 
         LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                "Cancelling Booked Application Pre Reg Id: " + preRegId);
+                "Cancelling Booked Application Pre Reg Id: " + GenericUtil.maskIdentifier(preRegId));
         String uriBuilder = "";
         try {
             Map<String, Object> params = new HashMap<>();
@@ -441,7 +442,8 @@ public class RestHelper {
 			UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(cancelApplicationURL);
 			uriBuilder = builder.buildAndExpand(params).encode().toUriString();
             LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                "Cancelling Booked Application endpoint: " + uriBuilder);
+                "Cancelling Booked Application endpoint: " + cancelApplicationURL
+						+ ", preRegId: " + GenericUtil.maskIdentifier(preRegId));
 
             ResponseEntity<ObjectNode> response =  restTemplate.exchange(uriBuilder, HttpMethod.PUT, null, ObjectNode.class);
             ObjectNode responseObjNode = response.getBody();
@@ -456,7 +458,7 @@ public class RestHelper {
                 CancelBookingResponseDTO cancelResponse = objectMapper.convertValue(
                                 responseObjNode.get(PreRegBatchContants.RESPONSE), CancelBookingResponseDTO.class);
                 LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                            "Booked Application cancelled for pre reg Id: " + preRegId + 
+                            "Booked Application cancelled for pre reg Id: " + GenericUtil.maskIdentifier(preRegId) + 
                             ", Server Tranaction Id: " + cancelResponse.getTransactionId() +
                             ", Server Response Message: " + cancelResponse.getMessage());
                 return true;	
@@ -494,7 +496,7 @@ public class RestHelper {
                 CancelBookingResponseDTO cancelResponse = objectMapper.convertValue(
                                 responseObjNode.get(PreRegBatchContants.RESPONSE), CancelBookingResponseDTO.class);
                 LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                            "Booked Application cancelled for pre reg Id: " + preRegId + 
+                            "Booked Application cancelled for pre reg Id: " + GenericUtil.maskIdentifier(preRegId) + 
                             ", Server Tranaction Id: " + cancelResponse.getTransactionId() +
                             ", Server Response Message: " + cancelResponse.getMessage());
                 return true; 
@@ -526,7 +528,7 @@ public class RestHelper {
         try {
 
             LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                "Sending Cancelling Notification for Booked Application Pre Reg Id: " + sendNotificationURL + ", Pre Reg Id: " + preRegId);
+                "Sending Cancelling Notification for Booked Application Pre Reg Id: " + sendNotificationURL + ", Pre Reg Id: " + GenericUtil.maskIdentifier(preRegId));
  
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.MULTIPART_FORM_DATA);
@@ -548,7 +550,7 @@ public class RestHelper {
                 NotificationResponseDTO notifyResponse = objectMapper.convertValue(
                                 responseObjNode.get(PreRegBatchContants.RESPONSE), NotificationResponseDTO.class);
                 LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                            "Nofitication Sent for cancelled Application for pre reg Id: " + preRegId + 
+                            "Nofitication Sent for cancelled Application for pre reg Id: " + GenericUtil.maskIdentifier(preRegId) + 
                             ", Notification Status: " + notifyResponse.getStatus() +
                             ", Notification Response Message: " + notifyResponse.getMessage());
                 return true; 
@@ -587,7 +589,7 @@ public class RestHelper {
                 NotificationResponseDTO notifyResponse = objectMapper.convertValue(
                                 responseObjNode.get(PreRegBatchContants.RESPONSE), NotificationResponseDTO.class);
                 LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-                            "Booked Application cancelled for pre reg Id: " + preRegId + 
+                            "Booked Application cancelled for pre reg Id: " + GenericUtil.maskIdentifier(preRegId) + 
                             ", Notification Status: " + notifyResponse.getStatus() +
                             ", Notification Response Message: " + notifyResponse.getMessage());
                 return true; 

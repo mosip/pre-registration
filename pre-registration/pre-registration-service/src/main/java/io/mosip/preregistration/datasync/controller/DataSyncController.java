@@ -36,6 +36,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * This class provides different api to perform operation for datasync
@@ -148,7 +149,7 @@ public class DataSyncController {
 	public ResponseEntity<MainResponseDTO<PreRegArchiveDTO>> retrievePreRegistrations(
 			@PathVariable(required = true, value = "preRegistrationId") String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In Datasync controller for retreiving pre-registration data with preRegId " + preRegistrationId);
+				"In Datasync controller for retreiving pre-registration data with preRegId " + GenericUtil.maskIdentifier(preRegistrationId));
 		return ResponseEntity.status(HttpStatus.OK).body(dataSyncService.getPreRegistrationData(preRegistrationId));
 	}
 
@@ -177,7 +178,7 @@ public class DataSyncController {
 			@PathVariable(required = true, value = "machineId") String machineId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In Datasync controller for retreiving pre-registration data with preRegId and machineId "
-						+ preRegistrationId + " " + machineId);
+						+ GenericUtil.maskIdentifier(preRegistrationId) + " " + machineId);
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(dataSyncService.fetchPreRegistrationData(preRegistrationId, machineId));
 	}

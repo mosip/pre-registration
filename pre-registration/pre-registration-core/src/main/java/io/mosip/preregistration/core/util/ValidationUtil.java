@@ -168,7 +168,7 @@ public class ValidationUtil {
 	 */
 	public boolean requestValidator(MainRequestDTO<?> mainRequest) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In requestValidator method of pre-registration core with mainRequest " + mainRequest);
+				"In requestValidator method of pre-registration core with mainRequest id " + mainRequest.getId());
 		if (mainRequest.getId() == null) {
 			throw new InvalidRequestException(ErrorCodes.PRG_CORE_REQ_001.getCode(),
 					ErrorMessages.INVALID_REQUEST_ID.getMessage(), null);
@@ -349,18 +349,18 @@ public class ValidationUtil {
 	 */
 	public boolean validateDocuments(String langCode, String catCode, String typeCode, String preRegistrationId) {
 		log.debug("In validateDocuments method with docCatMap:{} preRegistrationId: {} ", validDocsMap,
-				preRegistrationId);
+				GenericUtil.maskIdentifier(preRegistrationId));
 		log.debug("In validateDocuments method with typeCode: {} catCode: {} preRegistrationId: {}", typeCode, catCode,
-				preRegistrationId);
+				GenericUtil.maskIdentifier(preRegistrationId));
 		if (validDocsMap.containsKey(catCode)) {
 			List<String> docTypes = (List<String>) validDocsMap.get(catCode);
 			if (docTypes.contains(typeCode)) {
 				log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"inside validateDocuments inside second if preRegistrationId " + preRegistrationId);
+						"inside validateDocuments inside second if preRegistrationId " + GenericUtil.maskIdentifier(preRegistrationId));
 				return true;
 			} else {
 				log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"inside validateDocuments inside else preRegistrationId " + preRegistrationId);
+						"inside validateDocuments inside else preRegistrationId " + GenericUtil.maskIdentifier(preRegistrationId));
 				throw new InvalidRequestException(ErrorCodes.PRG_CORE_REQ_017.toString(),
 						ErrorMessages.INVALID_DOC_TYPE_CODE.getMessage() + "   " + validDocsMap + "  catcode " + catCode
 								+ " typeCode  ",
@@ -368,7 +368,7 @@ public class ValidationUtil {
 			}
 		} else {
 			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"inside validateDocuments inside second else  preRegistrationId " + preRegistrationId);
+					"inside validateDocuments inside second else  preRegistrationId " + GenericUtil.maskIdentifier(preRegistrationId));
 			throw new InvalidRequestException(ErrorCodes.PRG_CORE_REQ_018.toString(),
 					ErrorMessages.INVALID_DOC_CAT_CODE.getMessage() + "   " + validDocsMap + "  langCode " + langCode,
 					null);

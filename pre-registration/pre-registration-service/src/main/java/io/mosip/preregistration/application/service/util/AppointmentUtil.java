@@ -24,6 +24,7 @@ import io.mosip.preregistration.core.common.dto.MainResponseDTO;
 import io.mosip.preregistration.core.config.LoggerConfiguration;
 import io.mosip.preregistration.core.exception.RestCallException;
 import io.mosip.preregistration.pipeline.InProcessBookingClient;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * Application appointment APIs call booking through {@link InProcessBookingClient}.
@@ -56,7 +57,7 @@ public class AppointmentUtil {
 	 */
 	public BookingStatusDTO makeAppointment(MainRequestDTO<BookingRequestDTO> bookingDTO, String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Booking appointment in-process for preRegistrationId: " + preRegistrationId);
+				"Booking appointment in-process for preRegistrationId: " + GenericUtil.maskIdentifier(preRegistrationId));
 		return unwrap(bookingClient.bookAppointment(bookingDTO, preRegistrationId.trim()),
 				AppointmentErrorCodes.BOOKING_FAILED);
 	}
@@ -67,7 +68,7 @@ public class AppointmentUtil {
 	 */
 	public BookingRegistrationDTO fetchAppointmentDetails(String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Fetching appointment details in-process for preRegistrationId: " + preRegistrationId);
+				"Fetching appointment details in-process for preRegistrationId: " + GenericUtil.maskIdentifier(preRegistrationId));
 		return unwrap(bookingClient.getAppointmentDetails(preRegistrationId.trim()),
 				AppointmentErrorCodes.FAILED_TO_FETCH_APPOINTMENT_DETAILS);
 	}
@@ -78,7 +79,7 @@ public class AppointmentUtil {
 	 */
 	public DeleteBookingDTO deleteBooking(String preRegId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Deleting appointment in-process for preRegistrationId: " + preRegId);
+				"Deleting appointment in-process for preRegistrationId: " + GenericUtil.maskIdentifier(preRegId));
 		MainResponseDTO<DeleteBookingDTO> body = bookingClient.deleteBooking(preRegId.trim());
 		if (body != null && body.getErrors() != null && !body.getErrors().isEmpty()) {
 			throw new RestCallException(body.getErrors().get(0).getErrorCode(),
@@ -97,7 +98,7 @@ public class AppointmentUtil {
 	 */
 	public CancelBookingResponseDTO cancelAppointment(String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Cancelling appointment in-process for preRegistrationId: " + preRegistrationId);
+				"Cancelling appointment in-process for preRegistrationId: " + GenericUtil.maskIdentifier(preRegistrationId));
 		return unwrap(bookingClient.cancelAppointment(preRegistrationId.trim()),
 				AppointmentErrorCodes.CANCEL_APPOINTMENT_FAILED);
 	}

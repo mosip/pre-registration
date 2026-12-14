@@ -344,7 +344,7 @@ public class BookingServiceUtil {
 				: applicationEntity.getEffectiveCrBy().trim();
 		if (!userDetailsService.matchesUser(user.getUserId(), expectedCrBy, piiBackwardCompatibility)) {
 			log.warn("sessionId", "idType", "id",
-					"Appointment ownership validation failed for preId " + preId + " and masked user "
+					"Appointment ownership validation failed for preId " + GenericUtil.maskIdentifier(preId) + " and masked user "
 							+ GenericUtil.maskIdentifier(user.getUserId()));
 			throw new PreIdInvalidForUserIdException(ApplicationErrorCodes.PRG_APP_015.getCode(),
 					ApplicationErrorMessages.INVALID_APPLICATION_ID_FOR_USER.getMessage());

@@ -66,6 +66,7 @@ import io.mosip.preregistration.core.config.LoggerConfiguration;
 import io.mosip.preregistration.core.util.AuditLogUtil;
 import io.mosip.preregistration.core.util.UUIDGeneratorUtil;
 import io.mosip.preregistration.core.util.ValidationUtil;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * This class provides the service implementation for Booking application.
@@ -287,7 +288,7 @@ public class BookingService implements BookingServiceIntf {
 		boolean isSaveSuccess = false;
 		synchronized (bookingLock) {
 
-			log.info("Sync block :", preRegistrationId, " Start", "");
+			log.info("Sync block :", GenericUtil.maskIdentifier(preRegistrationId), " Start", "");
 
 			BookingStatusDTO response = new BookingStatusDTO();
 			try {
@@ -394,7 +395,7 @@ public class BookingService implements BookingServiceIntf {
 			}
 			responseDTO.setResponsetime(serviceUtil.getCurrentResponseTime());
 			responseDTO.setResponse(response);
-			log.info("Sync block :", preRegistrationId, " End", "");
+			log.info("Sync block :", GenericUtil.maskIdentifier(preRegistrationId), " End", "");
 			return responseDTO;
 		}
 	}
@@ -416,7 +417,8 @@ public class BookingService implements BookingServiceIntf {
 		bookingLock.setTimeslot(bookingRequestDTOs.getRequest().getBookingRequest().get(0).getSlotFromTime());
 
 		synchronized (bookingLock) {
-			log.info("Sync block :", bookingRequestDTOs.getRequest().getBookingRequest().get(0).getPreRegistrationId(),
+			log.info("Sync block :", GenericUtil.maskIdentifier(
+					bookingRequestDTOs.getRequest().getBookingRequest().get(0).getPreRegistrationId()),
 					" Start", "");
 			MainResponseDTO<BookingStatus> responseDTO = new MainResponseDTO<>();
 			BookingStatus response = new BookingStatus();
@@ -539,7 +541,8 @@ public class BookingService implements BookingServiceIntf {
 			responseDTO.setResponsetime(serviceUtil.getCurrentResponseTime());
 			response.setBookingStatusResponse(respList);
 			responseDTO.setResponse(response);
-			log.info("Sync block :", bookingRequestDTOs.getRequest().getBookingRequest().get(0).getPreRegistrationId(),
+			log.info("Sync block :", GenericUtil.maskIdentifier(
+					bookingRequestDTOs.getRequest().getBookingRequest().get(0).getPreRegistrationId()),
 					" End", "");
 			return responseDTO;
 		}
@@ -678,7 +681,7 @@ public class BookingService implements BookingServiceIntf {
 							bookingEntity.getCrBy());
 				} catch (Exception migrationEx) {
 					log.error("sessionId", "idType", "id",
-							"Identity migration failed for preRegistrationId " + preRegistrationId
+							"Identity migration failed for preRegistrationId " + GenericUtil.maskIdentifier(preRegistrationId)
 									+ ", booking continues - " + migrationEx.getMessage());
 					log.debug("sessionId", "idType", "id", ExceptionUtils.getStackTrace(migrationEx));
 				}
@@ -756,7 +759,7 @@ public class BookingService implements BookingServiceIntf {
 								effectiveUserId);
 					} catch (Exception migrationEx) {
 						log.error("sessionId", "idType", "id",
-								"Identity migration failed for preRegistrationId " + preRegistrationId
+								"Identity migration failed for preRegistrationId " + GenericUtil.maskIdentifier(preRegistrationId)
 										+ ", cancellation continues - " + migrationEx.getMessage());
 						log.debug("sessionId", "idType", "id", ExceptionUtils.getStackTrace(migrationEx));
 					}
@@ -831,7 +834,7 @@ public class BookingService implements BookingServiceIntf {
 							registrationEntityList.getCrBy());
 				} catch (Exception migrationEx) {
 					log.error("sessionId", "idType", "id", "Identity migration failed for preRegistrationId "
-							+ preregId + ", deletion continues - " + migrationEx.getMessage());
+							+ GenericUtil.maskIdentifier(preregId) + ", deletion continues - " + migrationEx.getMessage());
 					log.debug("sessionId", "idType", "id", ExceptionUtils.getStackTrace(migrationEx));
 				}
 				String str = registrationEntityList.getRegDate() + " " + registrationEntityList.getSlotFromTime();
@@ -864,7 +867,7 @@ public class BookingService implements BookingServiceIntf {
 							.resolveEffectiveUserId(registrationEntityList.getCrBy()));
 				} catch (Exception resolveEx) {
 					log.error("sessionId", "idType", "id", "Could not resolve deletedBy for preRegistrationId "
-							+ preregId + ", field omitted - " + resolveEx.getMessage());
+							+ GenericUtil.maskIdentifier(preregId) + ", field omitted - " + resolveEx.getMessage());
 					log.debug("sessionId", "idType", "id", ExceptionUtils.getStackTrace(resolveEx));
 				}
 
