@@ -191,13 +191,7 @@ public class AnonymousProfileUtil {
 	public void saveAnonymousProfile(DemographicResponseDTO demographicData, DocumentsMetaData documentsData,
 			BookingRegistrationDTO bookingData, BrowserInfoDTO browserData) throws AnonymousProfileException {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"The demographicData in saveAnonymousProfile() method of AnonymousProfileUtil service - "
-						+ demographicData);
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"The documentsData in saveAnonymousProfile() method of AnonymousProfileUtil service - "
-						+ documentsData);
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"The bookingData in saveAnonymousProfile() method of AnonymousProfileUtil service - " + bookingData);
+				"In saveAnonymousProfile() method of AnonymousProfileUtil service");
 		try {
 			DemographicIdentityRequestDTO identityDto = populateIdentityMappingDto();
 			if (!isNull(identityDto) && !isNull(identityDto.getIdentity()) && !isNull(demographicData)) {

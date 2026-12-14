@@ -328,7 +328,10 @@ public class DataSyncServiceUtil {
 	public boolean validateReverseDataSyncRequest(ReverseDataSyncRequestDTO reverseDataSyncRequest,
 			MainResponseDTO<?> mainResponseDTO) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In validateReverseDataSyncRequest sync preregids" + reverseDataSyncRequest.getPreRegistrationIds());
+				"In validateReverseDataSyncRequest sync preregids"
+						+ (reverseDataSyncRequest.getPreRegistrationIds() == null ? "null"
+								: reverseDataSyncRequest.getPreRegistrationIds().stream()
+										.map(GenericUtil::maskIdentifier).toList()));
 		List<String> preRegIdsList = reverseDataSyncRequest.getPreRegistrationIds();
 		if (preRegIdsList == null || isNull(preRegIdsList)) {
 			throw new InvalidRequestParameterException(ErrorCodes.PRG_DATA_SYNC_011.getCode(),

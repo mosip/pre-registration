@@ -148,7 +148,7 @@ public class ProxyMasterdataServiceUtil {
 
 		try {
 			response = restTemplate.exchange(uri, methodType, entity, String.class);
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Proxy MasterData Call response for " + uri + response.getBody());
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Proxy MasterData Call completed for " + uri);
 		} catch (Exception e) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Proxy MasterData Call Exception response for url "+ uri + " Error:" + ExceptionUtils.getStackTrace(e));
 			throw new MasterDataException("PRG_MSD_APP_001", "Failed to fetch masterdata information");

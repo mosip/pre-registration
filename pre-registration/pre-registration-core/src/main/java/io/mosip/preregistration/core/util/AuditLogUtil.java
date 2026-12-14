@@ -164,7 +164,8 @@ public class AuditLogUtil {
 	private String getAuditLogDetails(AuditRequestDto auditRequestDto) {
 		return "eventId: " + auditRequestDto.getEventId() + ", moduleId: " + auditRequestDto.getModuleId()
 				+ ", id: " + GenericUtil.maskIdentifier(auditRequestDto.getId()) + ", sessionUserId: "
-				+ GenericUtil.maskIdentifier(auditRequestDto.getSessionUserId());
+				+ GenericUtil.maskIdentifier(auditRequestDto.getSessionUserId()) + ", sessionUserName: "
+				+ GenericUtil.maskIdentifier(auditRequestDto.getSessionUserName());
 	}
 
 	/**

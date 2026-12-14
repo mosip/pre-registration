@@ -231,7 +231,8 @@ public class DocumentService implements DocumentServiceIntf {
 	public MainResponseDTO<DocumentResponseDTO> uploadDocument(MultipartFile file, String documentJsonString,
 			String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In uploadDocument method of document service with document string " + documentJsonString);
+				"In uploadDocument method of document service with preRegistrationId "
+						+ GenericUtil.maskIdentifier(preRegistrationId));
 		MainResponseDTO<DocumentResponseDTO> responseDto = new MainResponseDTO<>();
 		MainRequestDTO<DocumentRequestDTO> docReqDto = null;
 		boolean isUploadSuccess = false;
@@ -396,7 +397,7 @@ public class DocumentService implements DocumentServiceIntf {
 					} catch (Exception migrationEx) {
 						log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 								"Best-effort identity migration failed after document copy for preId: "
-										+ destinationPreId + ", effectiveCrBy: "
+										+ GenericUtil.maskIdentifier(destinationPreId) + ", effectiveCrBy: "
 										+ GenericUtil.maskIdentifier(copyDocumentEntity.getEffectiveCrBy()));
 						log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 								ExceptionUtils.getStackTrace(migrationEx));

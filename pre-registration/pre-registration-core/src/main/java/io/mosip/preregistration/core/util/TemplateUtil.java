@@ -145,8 +145,10 @@ public class TemplateUtil {
 	 */
 	public Map<String, Object> mapSetting(String bookingType, String langCode, NotificationDTO acknowledgementDTO) {
 		Map<String, Object> responseMap = new HashMap<>();
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In mapSetting method of TemplateUtil service {}",
-				acknowledgementDTO);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
+				"In mapSetting method of TemplateUtil service bookingType " + bookingType + " langCode " + langCode
+						+ " preRegistrationId "
+						+ GenericUtil.maskIdentifier(acknowledgementDTO.getPreRegistrationId()));
 		DateTimeFormatter dateFormate = DateTimeFormatter.ofPattern("dd MMM yyyy");
 		DateTimeFormatter timeFormate = DateTimeFormatter.ofPattern("h:mma");
 

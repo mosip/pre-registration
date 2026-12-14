@@ -151,7 +151,7 @@ public class NotificationServiceUtil {
 			ParseException, com.fasterxml.jackson.core.JsonParseException,
 			com.fasterxml.jackson.databind.JsonMappingException, IOException {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In createUploadDto method of notification service util with body " + jsonString);
+				"In createUploadDto method of notification service util with langCode " + langauageCode);
 		MainRequestDTO<NotificationDTO> notificationReqDto = new MainRequestDTO<>();
 		JSONObject notificationData = new JSONObject(jsonString);
 		JSONObject notificationDtoData = (JSONObject) notificationData.get("request");
@@ -518,15 +518,15 @@ public class NotificationServiceUtil {
 //		String url = "https://dev.mosip.net/v1/masterdata/registrationcenters/10001/eng"
 		String url = centerDetailUri + "/" + registrationCenterId + "/" + langCode;
 		try {
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In Registration method of RegistrationCenterController" + url);
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
+					"In Registration method of RegistrationCenterController registrationCenterId "
+							+ registrationCenterId + " langCode " + langCode);
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);
 			HttpEntity<?> entity = new HttpEntity<>(headers);
-			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, entity.toString());
 			responseEntity = restTemplate.exchange(url, HttpMethod.GET, entity,
 					new ParameterizedTypeReference<ResponseWrapper<RegistrationCenterResponseDto>>() {
 					});
-			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, responseEntity.toString());
 			ResponseWrapper<RegistrationCenterResponseDto> body = responseEntity.getBody();
 			if (body != null) {
 				if (body.getErrors() != null && !body.getErrors().isEmpty()) {
@@ -537,7 +537,9 @@ public class NotificationServiceUtil {
 				}
 				
 			}
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In call to registrationcenter rest service :" + url);
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
+					"In call to registrationcenter rest service registrationCenterId " + registrationCenterId
+							+ " langCode " + langCode);
 		} catch (Exception ex) {
 			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Registration Center Details" + ExceptionUtils.getStackTrace(ex));
 			throw new RestClientException("Rest call failed");

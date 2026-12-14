@@ -314,15 +314,14 @@ public class NotificationUtil {
 		String url = getAppointmentResourseUrl + "/appointment/" + preRegId;
 		try {
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In callBookingService method of DemographicServiceUtil" + url);
+					"In callBookingService method of DemographicServiceUtil"
+							+ getAppointmentResourseUrl + "/appointment/" + GenericUtil.maskIdentifier(preRegId));
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);
 			HttpEntity<?> entity = new HttpEntity<>(headers);
-			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, entity.toString());
 			responseEntity = restTemplate.exchange(url, HttpMethod.GET, entity,
 					new ParameterizedTypeReference<MainResponseDTO<BookingRegistrationDTO>>() {
 					});
-			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, responseEntity.toString());
 			MainResponseDTO<BookingRegistrationDTO> body = responseEntity.getBody();
 			if (body != null) {
 				if (body.getErrors() != null && !body.getErrors().isEmpty()) {

@@ -403,7 +403,7 @@ public class LoginService {
 			byte[] secret = TextCodec.BASE64.decode(jwtSecret);
 			String jwtToken = token.replace("Authorization=", "").split(";")[0];
 
-			log.info("Token to be reset {}", jwtToken);
+			log.info("Token to be reset");
 			Jws<Claims> clamis = Jwts.parser().setSigningKey(secret).parseClaimsJws(jwtToken);
 			userId = clamis.getBody().get("userId").toString();
 			response.setResponse("Loggedout successfully");

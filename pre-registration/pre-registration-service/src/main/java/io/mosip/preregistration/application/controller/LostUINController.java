@@ -95,7 +95,7 @@ public class LostUINController {
 			@Validated @RequestBody(required = true) MainRequestDTO<ApplicationRequestDTO> jsonObject,
 			@ApiParam(hidden = true) Errors errors) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In pre-registration LostUINController for createNewApplication with json object" + jsonObject);
+				"In pre-registration LostUINController for createNewApplication with request id " + jsonObject.getId());
 		requestValidator.validateId(LOST_UIN_CREATE_ID, jsonObject.getId(), errors);
 		DataValidationUtil.validate(errors, LOST_UIN_CREATE_ID);
 		return ResponseEntity.status(HttpStatus.OK).body(applicationService.addLostOrUpdateApplication(jsonObject,

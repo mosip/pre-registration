@@ -934,7 +934,11 @@ public class DemographicService implements DemographicServiceIntf {
 	public MainResponseDTO<Map<String, String>> getUpdatedDateTimeForPreIds(
 			PreRegIdsByRegCenterIdDTO preRegIdsByRegCenterIdDTO) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In getUpdatedDateTimeForPreIds method of pre-registration service " + preRegIdsByRegCenterIdDTO);
+				"In getUpdatedDateTimeForPreIds method of pre-registration service registrationCenterId "
+						+ preRegIdsByRegCenterIdDTO.getRegistrationCenterId() + " preRegistrationIds "
+						+ (preRegIdsByRegCenterIdDTO.getPreRegistrationIds() == null ? "null"
+								: preRegIdsByRegCenterIdDTO.getPreRegistrationIds().stream()
+										.map(GenericUtil::maskIdentifier).toList()));
 		MainResponseDTO<Map<String, String>> mainResponseDTO = new MainResponseDTO<>();
 		mainResponseDTO.setResponsetime(serviceUtil.getCurrentResponseTime());
 		mainResponseDTO.setId(dateId);

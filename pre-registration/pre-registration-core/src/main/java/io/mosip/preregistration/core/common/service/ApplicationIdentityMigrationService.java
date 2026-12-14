@@ -188,7 +188,8 @@ public class ApplicationIdentityMigrationService {
         }
 
         log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-                "Completed aggregate identity migration for preRegistrationId " + trimmedPreRegistrationId
+                "Completed aggregate identity migration for preRegistrationId "
+						+ GenericUtil.maskIdentifier(trimmedPreRegistrationId)
                         + " with migrated record count " + migratedRecords);
     }
 

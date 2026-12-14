@@ -336,7 +336,8 @@ public class DocumentController {
 			@Valid @RequestParam(required = true, value = "refNumber") String refNumebr) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In updateDocRefId method of document controller to update the docRefId for documentId " + GenericUtil.maskIdentifier(documentId)
-						+ "preregistrationId " + GenericUtil.maskIdentifier(preRegistrationId) + "DocRefId " + refNumebr);
+						+ "preregistrationId " + GenericUtil.maskIdentifier(preRegistrationId)
+						+ " DocRefId " + GenericUtil.maskIdentifier(refNumebr));
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(documentUploadService.updateDocRefId(documentId, preRegistrationId, refNumebr));
 	}

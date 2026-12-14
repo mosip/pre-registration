@@ -96,8 +96,8 @@ public class UpdateRegistrationController {
 			@Validated @RequestBody(required = true) MainRequestDTO<ApplicationRequestDTO> jsonObject,
 			@ApiParam(hidden = true) Errors errors) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In pre-registration UpdateRegistrationController for createNewApplication with json object"
-						+ jsonObject);
+				"In pre-registration UpdateRegistrationController for createNewApplication with request id "
+						+ jsonObject.getId());
 		requestValidator.validateId(UPDATE_REGISTRATION_CREATE_ID, jsonObject.getId(), errors);
 		DataValidationUtil.validate(errors, UPDATE_REGISTRATION_CREATE_ID);
 		return ResponseEntity.status(HttpStatus.OK).body(applicationService.addLostOrUpdateApplication(jsonObject,

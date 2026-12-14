@@ -455,7 +455,8 @@ public class DemographicServiceUtil {
 				failed++;
 				log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 						"Best-effort identity migration failed for a linked document. preRegistrationId="
-								+ GenericUtil.maskIdentifier(preRegistrationId) + ", documentId=" + documentEntity.getDocumentId());
+								+ GenericUtil.maskIdentifier(preRegistrationId) + ", documentId="
+								+ GenericUtil.maskIdentifier(documentEntity.getDocumentId()));
 				log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
 			}
 		}

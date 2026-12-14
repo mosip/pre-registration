@@ -180,11 +180,13 @@ public class AuditLogUtilTest {
 	@Test
 	public void getAuditLogDetailsMasksIdentifiersTest() {
 		auditRequestDto.setSessionUserId("resident@example.com");
+		auditRequestDto.setSessionUserName("resident@example.com");
 		auditRequestDto.setId("12345678901234");
 		String auditLogDetails = ReflectionTestUtils.invokeMethod(auditUtil, "getAuditLogDetails", auditRequestDto);
 		assertTrue(auditLogDetails.contains("eventId: 1"));
 		assertTrue(auditLogDetails.contains(GenericUtil.maskIdentifier("resident@example.com")));
 		assertTrue(auditLogDetails.contains(GenericUtil.maskIdentifier("12345678901234")));
+		assertTrue(auditLogDetails.contains("sessionUserName:"));
 		assertFalse(auditLogDetails.contains("resident@example.com"));
 		assertFalse(auditLogDetails.contains("12345678901234"));
 	}

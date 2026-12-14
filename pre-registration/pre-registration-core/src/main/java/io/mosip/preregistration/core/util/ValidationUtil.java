@@ -196,7 +196,7 @@ public class ValidationUtil {
 
 		log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In requestValidator");
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In requestValidator method of pre-registration core with requestMap "
-				+ requestMap + " againt requiredRequestMap " + requiredRequestMap);
+				+ requestMapForLog(requestMap) + " againt requiredRequestMap " + requestMapForLog(requiredRequestMap));
 		for (String key : requestMap.keySet()) {
 			if (key.equals(RequestCodes.ID) && (requestMap.get(RequestCodes.ID) == null
 					|| !requestMap.get(RequestCodes.ID).equals(requiredRequestMap.get(RequestCodes.ID)))) {
@@ -242,7 +242,8 @@ public class ValidationUtil {
 	 */
 	public boolean requstParamValidator(Map<String, String> requestMap) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In requstParamValidator method of pre-registration core with requestMap " + requestMap);
+				"In requstParamValidator method of pre-registration core with requestMap "
+						+ requestMapForLog(requestMap));
 		for (String key : requestMap.keySet()) {
 			if (key.equals(RequestCodes.USER_ID) && (requestMap.get(RequestCodes.USER_ID) == null
 					|| requestMap.get(RequestCodes.USER_ID).equals(""))) {
@@ -479,6 +480,32 @@ public class ValidationUtil {
 			throw new MasterDataNotAvailableException(ErrorCodes.PRG_CORE_REQ_022.toString(),
 					ErrorMessages.MASTERDATA_SERVICE_CALL_FAIL.toString(), e.getCause());
 		}
+	}
+
+	/**
+	 * Copies a request map for logging, masking identifier values and omitting the
+	 * request body.
+	 *
+	 * @param requestMap request map used by request map for log
+	 * @return request map for log result
+	 */
+	private String requestMapForLog(Map<String, String> requestMap) {
+		if (requestMap == null) {
+			return "null";
+		}
+		Map<String, String> sanitized = new LinkedHashMap<>();
+		for (Map.Entry<String, String> entry : requestMap.entrySet()) {
+			String key = entry.getKey();
+			if (RequestCodes.USER_ID.equals(key) || RequestCodes.PRE_REGISTRATION_ID.equals(key)
+					|| RequestCodes.APPLICATION_ID.equals(key)) {
+				sanitized.put(key, GenericUtil.maskIdentifier(entry.getValue()));
+			} else if (RequestCodes.REQUEST.equals(key)) {
+				sanitized.put(key, "<omitted>");
+			} else {
+				sanitized.put(key, entry.getValue());
+			}
+		}
+		return sanitized.toString();
 	}
 
 	/**
