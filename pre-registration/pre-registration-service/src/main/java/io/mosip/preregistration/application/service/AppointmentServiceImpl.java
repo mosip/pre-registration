@@ -632,7 +632,8 @@ public class AppointmentServiceImpl implements AppointmentService {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 					"Failed to update application for the preregistrationId: " + GenericUtil.maskIdentifier(preRegistrationId), ex);
 			throw new AppointmentExecption(AppointmentErrorCodes.FAILED_TO_UPDATE_APPLICATIONS.getCode(),
-					String.format(AppointmentErrorCodes.FAILED_TO_UPDATE_APPLICATIONS.getMessage(), preRegistrationId));
+					String.format(AppointmentErrorCodes.FAILED_TO_UPDATE_APPLICATIONS.getMessage(),
+							GenericUtil.maskIdentifier(preRegistrationId)));
 		}
 	}
 

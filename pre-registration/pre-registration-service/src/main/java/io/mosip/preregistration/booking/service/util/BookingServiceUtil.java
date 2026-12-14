@@ -728,7 +728,8 @@ public class BookingServiceUtil {
 				if (localDate.isBefore(date)) {
 					throw new InvalidDateTimeFormatException(
 							ErrorCodes.PRG_BOOK_RCI_031.getCode(), ErrorMessages.INVALID_BOOKING_DATE_TIME.getMessage()
-									+ " found for - " + requestMap.get(RequestCodes.PRE_REGISTRAION_ID.getCode()),
+									+ " found for - " + GenericUtil.maskIdentifier(
+											requestMap.get(RequestCodes.PRE_REGISTRAION_ID.getCode())),
 							null);
 				} else if (localDate.isEqual(date) && (requestMap.get(RequestCodes.FROM_SLOT_TIME.getCode()) != null
 						&& !requestMap.get(RequestCodes.FROM_SLOT_TIME.getCode()).isEmpty())) {
@@ -737,7 +738,8 @@ public class BookingServiceUtil {
 					if (localTime.isBefore(time)) {
 						throw new InvalidDateTimeFormatException(ErrorCodes.PRG_BOOK_RCI_031.getCode(),
 								ErrorMessages.INVALID_BOOKING_DATE_TIME.getMessage() + " found for - "
-										+ requestMap.get(RequestCodes.PRE_REGISTRAION_ID.getCode()),
+										+ GenericUtil.maskIdentifier(
+												requestMap.get(RequestCodes.PRE_REGISTRAION_ID.getCode())),
 								null);
 					}
 				}
@@ -746,7 +748,8 @@ public class BookingServiceUtil {
 			log.debug("sessionId", "idType", "id", ExceptionUtils.getStackTrace(ex));
 			throw new InvalidDateTimeFormatException(ErrorCodes.PRG_BOOK_RCI_031.getCode(),
 					ErrorMessages.INVALID_BOOKING_DATE_TIME.getMessage() + " found for preregistration id - "
-							+ requestMap.get(RequestCodes.PRE_REGISTRAION_ID.getCode()),
+							+ GenericUtil.maskIdentifier(
+									requestMap.get(RequestCodes.PRE_REGISTRAION_ID.getCode())),
 					null);
 		}
 		return true;
