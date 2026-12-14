@@ -5,6 +5,7 @@ import static io.mosip.preregistration.application.constant.PreRegApplicationCon
 import static io.mosip.preregistration.application.constant.PreRegApplicationConstant.LOGGER_SESSIONID;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -13,8 +14,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-
-import javax.xml.bind.DatatypeConverter;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -154,8 +153,7 @@ public class OTPManager {
 		String otp = generateOTP(requestDTO);
 		logger.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In generateOTP method of otpmanager service OTP generated");
-		String otpHash = digestAsPlainText(
-				(userId + environment.getProperty(PreRegLoginConstant.KEY_SPLITTER) + otp).getBytes());
+		String otpHash = otpHash(userId, otp);
 
 		if (otpRepo.existsByOtpHashAndStatusCode(otpHash, PreRegLoginConstant.ACTIVE_STATUS)) {
 			OtpTransaction otpTxn = otpRepo.findTopByOtpHashAndStatusCode(otpHash, PreRegLoginConstant.ACTIVE_STATUS);
@@ -275,10 +273,8 @@ public class OTPManager {
 	 */
 	public boolean validateOtp(String otp, String userId) throws PreRegLoginException {
 		logger.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In validateOtp method of otpmanager service ");
-		String otpHash;
 		String refId = hash(userId);
-		otpHash = digestAsPlainText(
-				(userId + environment.getProperty(PreRegLoginConstant.KEY_SPLITTER) + otp).getBytes());
+		String otpHash = otpHash(userId, otp);
 		if (!otpRepo.existsByOtpHashAndStatusCode(otpHash, PreRegLoginConstant.ACTIVE_STATUS)) {
 			OtpTransaction otpTn = otpRepo.findByRefIdAndStatusCode(refId, PreRegLoginConstant.ACTIVE_STATUS);
 			if (otpTn.getValidationRetryCount() == null) {
@@ -312,13 +308,32 @@ public class OTPManager {
 	}
 
 	/**
-	 * Performs digest as plain text for MOSIP Pre-Registration.
+	 * SHA-256 hex of {@code userId + splitter + otp}. Must match on generate and
+	 * validate. Kernel OTP manager (MOSIP-29931) uses the same HMACUtils2 digest.
+	 *
+	 * @param userId login identifier
+	 * @param otp generated or submitted OTP
+	 * @return 64-character SHA-256 hex
+	 * @throws PreRegLoginException when SHA-256 is unavailable
+	 */
+	private String otpHash(String userId, String otp) throws PreRegLoginException {
+		String splitter = environment.getProperty(PreRegLoginConstant.KEY_SPLITTER);
+		return digestAsPlainText((userId + splitter + otp).getBytes(StandardCharsets.UTF_8));
+	}
+
+	/**
+	 * SHA-256 hex of the given bytes.
 	 *
 	 * @param data data used by digest as plain text
 	 * @return digest as plain text result
+	 * @throws PreRegLoginException when SHA-256 is unavailable
 	 */
-	private static String digestAsPlainText(byte[] data) {
-		return DatatypeConverter.printHexBinary(data).toUpperCase();
+	private String digestAsPlainText(byte[] data) throws PreRegLoginException {
+		try {
+			return HMACUtils2.digestAsPlainText(data);
+		} catch (NoSuchAlgorithmException e) {
+			throw new PreRegLoginException(PreRegLoginErrorConstants.UNABLE_TO_PROCESS.getErrorCode(), e.getMessage());
+		}
 	}
 
 	/**
@@ -329,13 +344,7 @@ public class OTPManager {
 	 * @throws PreRegLoginException when the operation cannot complete
 	 */
 	private String hash(String id) throws PreRegLoginException {
-		String idHash = null;
-		try {
-			idHash = HMACUtils2.digestAsPlainText(id.getBytes());
-		} catch (NoSuchAlgorithmException e) {
-			throw new PreRegLoginException(PreRegLoginErrorConstants.UNABLE_TO_PROCESS.getErrorCode(), e.getMessage());
-		}
-		return idHash;
+		return digestAsPlainText(id.getBytes(StandardCharsets.UTF_8));
 	}
 
 }

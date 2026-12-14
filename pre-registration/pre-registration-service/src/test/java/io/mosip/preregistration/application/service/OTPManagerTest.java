@@ -1,8 +1,11 @@
 package io.mosip.preregistration.application.service;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -30,6 +33,7 @@ import org.springframework.web.client.RestTemplate;
 
 import io.mosip.kernel.core.http.ResponseWrapper;
 import io.mosip.kernel.core.util.DateUtils2;
+import io.mosip.kernel.core.util.HMACUtils2;
 import io.mosip.preregistration.application.constant.PreRegLoginConstant;
 import io.mosip.preregistration.application.dto.OtpRequestDTO;
 import io.mosip.preregistration.application.entity.OtpTransaction;
@@ -349,5 +353,18 @@ public class OTPManagerTest {
 		Mockito.when(otpRepo.findByRefIdAndStatusCode(Mockito.any(), Mockito.any()))
         .thenReturn(otpTxn);
 		otpManager.validateOtp("111111","42456");
+	}
+
+	@Test
+	public void otpHashIsSha256AndNotReversibleHex() throws Exception {
+		Mockito.when(environment.getProperty(PreRegLoginConstant.KEY_SPLITTER)).thenReturn("#KEY_SPLITTER#");
+		String userId = "user@example.com";
+		String otp = "123456";
+		String hashed = ReflectionTestUtils.invokeMethod(otpManager, "otpHash", userId, otp);
+		String expected = HMACUtils2.digestAsPlainText(
+				(userId + "#KEY_SPLITTER#" + otp).getBytes(StandardCharsets.UTF_8));
+		assertEquals(expected, hashed);
+		assertEquals(64, hashed.length());
+		assertNotEquals((userId + "#KEY_SPLITTER#" + otp).length() * 2, hashed.length());
 	}
 }
