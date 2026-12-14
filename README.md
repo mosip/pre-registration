@@ -52,7 +52,7 @@ bash run-local-stack.sh up
 bash run-prereg-local.sh run
 ```
 
-Windows cmd: `run-prereg-local.bat run`. Details: [LOCAL-DEV-SETUP.md](pre-registration/local-dev-setup/LOCAL-DEV-SETUP.md).
+Windows cmd: `run-prereg-local.bat run`. Details: [Local development setup](pre-registration/local-dev-setup/local-dev-setup.md).
 
 ### Module runners
 

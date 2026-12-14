@@ -11,12 +11,11 @@ Functional API tests (REST Assured + TestNG) for **external** Pre-Registration H
 
 ## Prerequisites
 
-- JDK **21**
-- Maven **3.9.6 or later**
-- Lombok
-- MOSIP Maven `settings.xml` in `~/.m2` ([copy](https://github.com/mosip/mosip-functional-tests/blob/master/settings.xml))
-
-Windows: Git Bash optional. Linux: also put `settings.xml` under Maven `/conf` if you install Maven system-wide.
+- JDK **21** and Maven **3.9.6 or later**. Check both with `java -version` and `mvn -v`.
+- [MOSIP Maven settings](https://github.com/mosip/mosip-functional-tests/blob/master/settings.xml) at `~/.m2/settings.xml` or `%USERPROFILE%\.m2\settings.xml` on Windows.
+- For local runs on Windows, install Git Bash and make it available on `PATH` so the setup script can prepare the Docker dependencies. Use Windows Command Prompt for the `.bat` examples.
+- For local runs on macOS or Linux, use **Bash 4 or later** on `PATH` for the API test launcher. Check with `bash --version`. The Bash shipped with macOS is commonly 3.2, so install a newer Bash if needed.
+- For local runs, start Docker with Compose v2 available. See the [local development setup guide](../pre-registration/local-dev-setup/local-dev-setup.md).
 
 Clone:
 
@@ -44,11 +43,11 @@ Local testing uses the Docker dependencies and the host `pre-registration-servic
 
 There is **no Keycloak**. Tokens come from WireMock.
 
-Full stack notes: [`pre-registration/local-dev-setup/README.md`](../pre-registration/local-dev-setup/README.md) (detail: [`LOCAL-DEV-SETUP.md`](../pre-registration/local-dev-setup/LOCAL-DEV-SETUP.md)).
+See the [local development setup guide](../pre-registration/local-dev-setup/local-dev-setup.md) for the full stack.
 
-### Step A — Start Docker deps and the host app
+### Step A — Start Docker dependencies and the host app
 
-**Windows:**
+**Windows Command Prompt**
 
 ```bat
 cd pre-registration\local-dev-setup
@@ -68,84 +67,75 @@ Wait until the host app is up on `:9090`.
 
 ### Step B — Check the stack
 
+**Windows Command Prompt**
+
 ```bat
-curl.exe -s http://localhost:9090/preregistration/v1/actuator/health
-curl.exe -s http://localhost:8082/__admin/health
+curl.exe -fsS http://localhost:9090/preregistration/v1/actuator/health
+curl.exe -fsS http://localhost:8082/__admin/health
 ```
+
+**macOS / Linux Bash**
+
+```sh
+curl -fsS http://localhost:9090/preregistration/v1/actuator/health
+curl -fsS http://localhost:8082/__admin/health
+```
+
+Both requests should succeed. The Pre-Registration health response should report `"status":"UP"`.
 
 ### Step C — Run api-test
 
+From the clone root, enter `api-test`. If you are still in the directory from Step A, run `cd ../..` in Bash or `cd ..\..` in Windows Command Prompt first.
+
 Secrets default to local-dev values (`mosip123`, `local-dev-testrig-secret`, …). Optional override: copy `api-test/run-local.env.example` to gitignored `api-test/.env.local`.
 
-#### Temporary local overrides
+#### Temporary local override
 
-The runner loads `prereg.properties`, which contains QA addresses. For a local run, make these edits in your working copy only. **Do not commit them.** Leave `prereg.properties` unchanged.
+The runner loads `prereg.properties`, which contains QA addresses. In `src/main/java/io/mosip/testrig/apirig/prereg/utils/PreRegConfigManager.java`, add the following block immediately before `init(moduleSpecificPropertiesMap);`. **Do not commit the override.**
 
-1. `src/main/java/io/mosip/testrig/apirig/prereg/utils/PreRegConfigManager.java`: add this block immediately before `init(moduleSpecificPropertiesMap);`.
-
-   ```java
-   if ("api-internal.local".equals(System.getProperty("env.user"))) {
-       moduleSpecificPropertiesMap.put("keycloak-external-url", System.getProperty("env.keycloak"));
-       moduleSpecificPropertiesMap.put("mockSmtpWebSocketUrl", "ws://localhost:8081");
-       moduleSpecificPropertiesMap.put("mockNotificationChannel", "email,phone");
-       moduleSpecificPropertiesMap.put("usePreConfiguredOtp", "false");
-       moduleSpecificPropertiesMap.put("preconfiguredOtp", "111111");
-       moduleSpecificPropertiesMap.put("db-server", "localhost");
-       moduleSpecificPropertiesMap.put("db-port", "5455");
-       moduleSpecificPropertiesMap.put("audit_url", "jdbc:postgresql://localhost:5455/mosip_audit");
-       moduleSpecificPropertiesMap.put("partner_url", "jdbc:postgresql://localhost:5455/mosip_prereg");
-       moduleSpecificPropertiesMap.put("mosip_components_base_urls",
-               "preregistration=localhost:9090;booking=localhost:9090;authmanager=localhost:8082;"
-               + "masterdata=localhost:8082;auditmanager=localhost:8082;notifier=localhost:8083;"
-               + "pridgenerator=localhost:8082;keymanager=localhost:8088");
-   }
-   ```
-
-2. `src/main/java/io/mosip/testrig/apirig/prereg/testrunner/MosipTestRunner.java` (macOS / Linux only): in `startTestRunner()`, change the suite path. Rancher needs the original path.
-
-   ```java
-   // original
-   homeDir = new File(dir.getParent() + "/mosip/testNgXmlFiles");
-   // local run
-   homeDir = new File(dir.getParent() + "/api-test/testNgXmlFiles");
-   ```
-
-3. `run-local-smoke.sh` or `run-local-smoke.bat` (optional): remove the `-Dprereg.propertiesFile=prereg-local.properties` Java argument. `prereg-local.properties` no longer exists and the config loader ignores the flag.
-
-Run the suite with the commands below and check that TestNG reports executed cases. Then, from `api-test`, discard the edits. This removes **all** uncommitted changes in these files:
-
-```sh
-git restore run-local-smoke.sh run-local-smoke.bat src/main/java/io/mosip/testrig/apirig/prereg/utils/PreRegConfigManager.java src/main/java/io/mosip/testrig/apirig/prereg/testrunner/MosipTestRunner.java
+```java
+if ("api-internal.local".equals(System.getProperty("env.user"))) {
+    moduleSpecificPropertiesMap.put("keycloak-external-url", System.getProperty("env.keycloak"));
+    moduleSpecificPropertiesMap.put("mockSmtpWebSocketUrl", "ws://localhost:8081");
+    moduleSpecificPropertiesMap.put("mockNotificationChannel", "email,phone");
+    moduleSpecificPropertiesMap.put("usePreConfiguredOtp", "false");
+    moduleSpecificPropertiesMap.put("preconfiguredOtp", "111111");
+    moduleSpecificPropertiesMap.put("db-server", "localhost");
+    moduleSpecificPropertiesMap.put("db-port", "5455");
+    moduleSpecificPropertiesMap.put("audit_url", "jdbc:postgresql://localhost:5455/mosip_audit");
+    moduleSpecificPropertiesMap.put("partner_url", "jdbc:postgresql://localhost:5455/mosip_prereg");
+    moduleSpecificPropertiesMap.put("mosip_components_base_urls",
+            "preregistration=localhost:9090;booking=localhost:9090;authmanager=localhost:8082;"
+            + "masterdata=localhost:8082;auditmanager=localhost:8082;notifier=localhost:8083;"
+            + "pridgenerator=localhost:8082;keymanager=localhost:8088");
+}
 ```
 
-**Windows:**
+Run one of the following commands for your platform from `api-test`.
+
+**Windows Command Prompt**
 
 ```bat
-cd api-test
 run-local-smoke.bat smoke
-run-local-smoke.bat
+run-local-smoke.bat smokeAndRegression
 ```
 
-**Linux / macOS / Git Bash:**
+**macOS / Linux Bash**
 
 ```sh
-cd api-test
-./run-local-smoke.sh smoke                 # positives only
-./run-local-smoke.sh                       # smokeAndRegression (default)
+bash run-local-smoke.sh smoke
+bash run-local-smoke.sh smokeAndRegression
 ```
 
-The script:
+Both launchers default to `smokeAndRegression` when called without arguments. They check Pre-Registration and WireMock before running, rebuild the fat JAR when it is missing or Java sources, resources, or `pom.xml` are newer, and write the logs and TestNG report described below.
 
-- Preflights `:9090` and `:8082` (skip with `SKIP_PREFLIGHT=1`)
-- Rebuilds the fat jar if `src/main/resources` is newer than the jar
-- Writes console + `api-test/.local/logs/run-local-<level>-<timestamp>.log`
-- Writes HTML reports to `api-test/testng-report/`
+After local testing, remove the override block you added to `PreRegConfigManager.java` before running against QA.
 
 ---
 
 ## 2. Run against a server / QA environment
 
-Use this for a deployed MOSIP env (not localhost). Edit **server** properties; do **not** use `run-local-smoke.*` or the temporary local overrides.
+Use this for a deployed MOSIP environment. Run the direct JAR commands below with the QA properties.
 
 The rig reads `mosip.prereg.pii.backward.compatibility` from
 `/preregistration/v1/actuator/env` on the internal gateway to select the
@@ -164,35 +154,35 @@ Do not commit real secrets.
 
 ### Step B — Build
 
-```sh
-cd api-test
-mvn clean install -Dgpg.skip=true -Dmaven.gitcommitid.skip=true
+From the clone root, enter `api-test`. Then run this command in Bash or PowerShell.
+
+```text
+mvn clean install "-Dgpg.skip=true" "-Dmaven.gitcommitid.skip=true" "-Dmaven.javadoc.skip=true"
 ```
 
-On Windows PowerShell, quote `-D` flags:
+### Step C — Run the JAR
 
-```bat
-mvn clean install "-Dgpg.skip=true" "-Dmaven.gitcommitid.skip=true"
-```
+Stay in `api-test`. Replace the example environment name `qa-java21` with the environment you intend to test.
 
-### Step C — Run the jar
+**macOS / Linux Bash**
 
 ```sh
-cd api-test/target
+qa_env=qa-java21
 java -Dmodules=prereg \
-  -Denv.user=api-internal.<env> \
-  -Denv.endpoint=https://api-internal.<env>.mosip.net \
+  "-Denv.user=api-internal.${qa_env}" \
+  "-Denv.endpoint=https://api-internal.${qa_env}.mosip.net" \
   -Denv.testLevel=smokeAndRegression \
-  -jar apitest-prereg-*-jar-with-dependencies.jar
+  -jar target/apitest-prereg-*-jar-with-dependencies.jar
 ```
 
-Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
-Set-Location api-test/target
-$jar = Get-ChildItem apitest-prereg-*-jar-with-dependencies.jar |
+$qaEnv = 'qa-java21'
+$jar = Get-ChildItem -Path target -Filter 'apitest-prereg-*-jar-with-dependencies.jar' |
   Sort-Object LastWriteTime -Descending | Select-Object -First 1
-java -Dmodules=prereg -Denv.user=api-internal.<env> -Denv.endpoint=https://api-internal.<env>.mosip.net -Denv.testLevel=smokeAndRegression -jar $jar.FullName
+if (-not $jar) { throw 'API test JAR not found. Complete Step B first.' }
+java '-Dmodules=prereg' "-Denv.user=api-internal.$qaEnv" "-Denv.endpoint=https://api-internal.$qaEnv.mosip.net" '-Denv.testLevel=smokeAndRegression' -jar "$($jar.FullName)"
 ```
 
 | Flag | Server example | Meaning |
@@ -207,10 +197,10 @@ The runner loads `prereg.properties`.
 
 1. Import `api-test` as an existing Maven project.
 2. **Run → Run Configurations → Java Application**, main class `io.mosip.testrig.apirig.prereg.testrunner.MosipTestRunner`.
-3. VM arguments (server):
+3. Set the working directory to the `api-test` module. Enter the VM arguments below and replace `qa-java21` with your environment name.
 
-```
--Dmodules=prereg -Denv.user=api-internal.<env> -Denv.endpoint=https://api-internal.<env>.mosip.net -Denv.testLevel=smokeAndRegression
+```text
+-Dmodules=prereg -Denv.user=api-internal.qa-java21 -Denv.endpoint=https://api-internal.qa-java21.mosip.net -Denv.testLevel=smokeAndRegression
 ```
 
 ---
@@ -225,7 +215,7 @@ The runner loads `prereg.properties`.
 
 Report counts: **T** total, **P** passed, **F** failed, **S** skipped (missing dependency), **I** ignored (schema / feature not supported), **KI** known issues.
 
-On `smoke`, most YAML cases are skipped (not failed). A large skip count with a few passes is expected. Use `smokeAndRegression` for negatives.
+On `smoke`, many cases are skipped. Use `smokeAndRegression` to include negative cases. Check the TestNG report for failures even when the runner exits with status `0`. Setup errors and runs that execute zero tests exit with status `1`.
 
 ---
 
@@ -233,10 +223,11 @@ On `smoke`, most YAML cases are skipped (not failed). A large skip count with a 
 
 | Symptom | Fix |
 |---------|-----|
-| Preflight: `:9090` down | Start `run-prereg-local.bat start` |
-| Preflight: `:8082` down | `run-prereg-local.bat up` (WireMock) |
+| Preflight: `:9090` down | From `pre-registration/local-dev-setup`, run `run-prereg-local.bat run` on Windows or `bash run-prereg-local.sh run` on macOS/Linux. |
+| Preflight: `:8082` down | From `pre-registration/local-dev-setup`, run `run-prereg-local.bat up` on Windows or `bash run-local-stack.sh up` on macOS/Linux. |
 | `Unknown lifecycle phase ".skip=true"` | PowerShell split `-D`; quote `"-Dgpg.skip=true"` or use `run-local-smoke.bat` |
-| `No TestNG master suite XML found` on macOS or Linux | For local testing, temporarily replace `mosip/testNgXmlFiles` with `api-test/testNgXmlFiles` in `MosipTestRunner.java`. Restore the Rancher path after the run and before committing. |
+| `bad substitution` on macOS | Use Bash 4 or later. Check the selected interpreter with `bash --version`. |
+| `No TestNG master suite XML found` | Verify that `api-test/testNgXmlFiles/preregMasterTestSuite.xml` exists and that the JAR was built from the current checkout. |
 | Runner hits QA hosts or the OTP WebSocket fails | Check the temporary local overrides in Step C. |
 | YAML change not picked up | `run-local-smoke.bat` and `.sh` rebuild when `src/main/java`, `src/main/resources`, or the pom is newer than the jar |
 | Auth / token failures | Recreate WireMock; testrig secret is `local-dev-testrig-secret` |
