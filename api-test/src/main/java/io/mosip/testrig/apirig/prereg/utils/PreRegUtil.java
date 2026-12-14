@@ -338,8 +338,10 @@ public class PreRegUtil extends AdminTestUtil {
 		if (loginPhoneRegex == null) {
 			loginPhoneRegex = phoneSchemaRegex;
 			try {
+				String configUrl = GlobalMethods.getUpdatedEndPointURL(
+						ApplnURI + getPropertyOrDefault("preregLoginConfig", "/preregistration/v1/login/config"));
 				Response config = RestAssured.given().relaxedHTTPSValidation()
-						.get(ApplnURI + getPropertyOrDefault("preregLoginConfig", "/preregistration/v1/login/config"));
+						.get(configUrl);
 				String value = new JSONObject(config.asString()).getJSONObject("response")
 						.optString("mosip.id.validation.identity.phone", "");
 				if (!value.isBlank())
