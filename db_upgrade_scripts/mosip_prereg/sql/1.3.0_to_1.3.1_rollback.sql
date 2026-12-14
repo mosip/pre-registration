@@ -23,3 +23,10 @@ DROP INDEX IF EXISTS prereg.idx_user_details_encrypted_dtimes;
 DROP INDEX IF EXISTS prereg.idx_user_details_cr_dtimes;
 
 DROP TABLE IF EXISTS prereg.user_details;
+
+-- ------------------------------------------------------------------------------------------
+-- OTP hash (issue #1176): no rollback of otp_transaction rows.
+-- ------------------------------------------------------------------------------------------
+\echo 'prereg.otp_transaction is not restored from prereg.otp_transaction_bkp_1_3_0.'
+\echo 'Putting those rows back would re-expose login identifiers and OTPs in the live table.'
+\echo 'OTP rows are short-lived login challenges. Users request a new OTP. The archive table is an operator snapshot only.'

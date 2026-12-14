@@ -1,8 +1,11 @@
 package io.mosip.preregistration.application.service;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -51,6 +54,7 @@ public class OTPManagerTest {
 	public void setUp() {
 		MockitoAnnotations.initMocks(this);
 		ReflectionTestUtils.setField(otpManager, "sendOtpResourceUrl", "home");
+		ReflectionTestUtils.setField(otpManager, "secretKey", "test");
 	}
 	
 	@Value("${sendOtp.resource.url}")
@@ -349,5 +353,23 @@ public class OTPManagerTest {
 		Mockito.when(otpRepo.findByRefIdAndStatusCode(Mockito.any(), Mockito.any()))
         .thenReturn(otpTxn);
 		otpManager.validateOtp("111111","42456");
+	}
+
+	@Test
+	public void testotpHashHmacSha512NotReversibleHex() {
+		Mockito.when(environment.getProperty(PreRegLoginConstant.KEY_SPLITTER)).thenReturn("#KEY_SPLITTER#");
+		String userId = "user@example.com";
+		String otp = "123456";
+		String hashed = ReflectionTestUtils.invokeMethod(otpManager, "otpHash", userId, otp);
+		// HMAC-SHA512("test", UTF-8 "user@example.com#KEY_SPLITTER#123456")
+		String expected = "2ad47ba51b235430110db8139f77fd490f31cddf2919378c44c48666e4b7cf8e"
+				+ "63a0da25e49dda08d7279540f19193f3330029d406626c867fe15010b8e2be52";
+		assertTrue(expected.equalsIgnoreCase(hashed));
+		assertEquals(128, hashed.length());
+		StringBuilder userIdHex = new StringBuilder();
+		for (byte b : userId.getBytes(StandardCharsets.UTF_8)) {
+			userIdHex.append(String.format("%02X", b));
+		}
+		assertFalse(hashed.toUpperCase().contains(userIdHex.toString()));
 	}
 }
