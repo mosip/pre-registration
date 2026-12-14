@@ -36,9 +36,6 @@ function installing_prereg() {
   echo Installing pridgenerator
   helm -n $NS install pridgenerator mosip/pridgenerator --version $CHART_VERSION
 
-  echo Installing prereg-ui
-  "$SCRIPT_DIR/../prereg-ui/install.sh"
-
   kubectl -n $NS  get deploy -o name |  xargs -n1 -t  kubectl -n $NS rollout status
 
   echo Installed prereg services
