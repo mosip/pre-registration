@@ -7,9 +7,8 @@ if [ $# -ge 1 ] ; then
   export KUBECONFIG=$1
 fi
 
-ROOT_DIR=`pwd`
-
 function deleting_All() {
+  ROOT_DIR=`pwd`
 
   declare -a module=("prereg-service"
                      "prereg-ui"
@@ -23,7 +22,7 @@ function deleting_All() {
     ./delete.sh
   done
 
-  echo All prereg services deleted successfully.
+  echo Finished processing prereg delete scripts.
   return 0
 }
 
