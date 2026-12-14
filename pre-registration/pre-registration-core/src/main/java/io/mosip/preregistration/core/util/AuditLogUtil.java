@@ -235,8 +235,8 @@ public class AuditLogUtil {
 		} catch (HttpClientErrorException ex) {
 			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In callAuditManager method of AugitLogUtil Util for HttpClientErrorException- "
-							+ ex.getResponseBodyAsString());
+					"In callAuditManager method of AugitLogUtil Util for HttpClientErrorException- HttpStatus "
+							+ ex.getStatusCode());
 		} catch (Exception ex) {
 			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
@@ -450,8 +450,8 @@ public class AuditLogUtil {
 			throw ex;
 		} catch (HttpClientErrorException ex) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In callAuditManager method of AugitLogUtil Util for HttpClientErrorException- "
-							+ ex.getResponseBodyAsString());
+					"In callAuditManager method of AugitLogUtil Util for HttpClientErrorException- HttpStatus "
+							+ ex.getStatusCode());
 		} catch (Exception ex) {
 			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,

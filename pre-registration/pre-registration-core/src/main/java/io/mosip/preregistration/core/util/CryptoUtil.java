@@ -106,7 +106,7 @@ public class CryptoUtil {
 			response = restTemplate.exchange(cryptoResourceUrl + "/encrypt", HttpMethod.POST, request,
 					new ParameterizedTypeReference<ResponseWrapper<CryptoManagerResponseDTO>>() {
 					});
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "encrypt response of " + response);
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "encrypt call completed");
 			ResponseWrapper<CryptoManagerResponseDTO> body = response.getBody();
 			if (body != null) {
 				if (!(body.getErrors() == null || body.getErrors().isEmpty())) {

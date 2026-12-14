@@ -227,7 +227,7 @@ public class LoginService {
 		try {
 			response = (MainResponseDTO<AuthNResponse>) loginCommonUtil.getMainResponseDto(userOtpRequest);
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"Response after loginCommonUtil " + response.toString());
+					"Response after loginCommonUtil with request id " + response.getId());
 
 			userid = userOtpRequest.getRequest().getUserId();
 			otpChannel = loginCommonUtil.validateUserId(userid);
@@ -245,7 +245,7 @@ public class LoginService {
 
 			response.setResponsetime(GenericUtil.getCurrentResponseTime());
 		} catch (HttpServerErrorException | HttpClientErrorException ex) {
-			log.error("In callsendOtp method of login service- ", ex.getResponseBodyAsString());
+			log.error("In callsendOtp method of login service- HttpStatus " + ex.getStatusCode());
 			new LoginExceptionCatcher().handle(ex, "sendOtp", response);
 		} catch (Exception ex) {
 			log.error("In callsendOtp method of login service- ", ex);

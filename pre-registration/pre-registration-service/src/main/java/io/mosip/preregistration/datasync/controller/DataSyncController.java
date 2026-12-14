@@ -89,7 +89,8 @@ public class DataSyncController {
 	public ResponseEntity<MainResponseDTO<PreRegistrationIdsDTO>> retrieveAllPreRegids(
 			@RequestBody(required = true) MainRequestDTO<DataSyncRequestDTO> dataSyncDto) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In Datasync controller for retreiving all the pre-registrations for object  " + dataSyncDto);
+				"In Datasync controller for retreiving all the pre-registrations with request id "
+						+ dataSyncDto.getId());
 		return ResponseEntity.status(HttpStatus.OK).body(dataSyncService.retrieveAllPreRegIds(dataSyncDto));
 	}
 	
@@ -119,7 +120,7 @@ public class DataSyncController {
 	public ResponseEntity<MainResponseDTO<ApplicationsDTO>> retrieveAllAppointmentsSyncV2(
 			@RequestBody(required = true) MainRequestDTO<DataSyncRequestDTO> dataSyncDto) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In Datasync controller for retreiving all the appointments for  " + dataSyncDto);
+				"In Datasync controller for retreiving all the appointments with request id " + dataSyncDto.getId());
 		return ResponseEntity.status(HttpStatus.OK).body(dataSyncService.retrieveAllAppointmentsSyncV2(dataSyncDto));
 	}
 
@@ -208,8 +209,12 @@ public class DataSyncController {
 	 */
 	public ResponseEntity<MainResponseDTO<ReverseDatasyncReponseDTO>> storeConsumedPreRegistrationsIds(
 			@NotNull @RequestBody(required = true) MainRequestDTO<ReverseDataSyncRequestDTO> consumedData) {
+		int consumedCount = consumedData.getRequest() == null || consumedData.getRequest().getPreRegistrationIds() == null
+				? 0
+				: consumedData.getRequest().getPreRegistrationIds().size();
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In Datasync controller for storing the consumed preregistration with object" + consumedData);
+				"In Datasync controller for storing the consumed preregistration with request id "
+						+ consumedData.getId() + " preRegistrationIds count " + consumedCount);
 		return ResponseEntity.status(HttpStatus.OK).body(dataSyncService.storeConsumedPreRegistrations(consumedData));
 	}
 

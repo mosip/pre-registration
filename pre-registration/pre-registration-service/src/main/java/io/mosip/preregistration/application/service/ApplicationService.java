@@ -496,7 +496,7 @@ public class ApplicationService implements ApplicationServiceIntf {
 		} catch (HttpServerErrorException | HttpClientErrorException e) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(e));
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In pre-registration service of addLostOrUpdateApplication - " + e.getResponseBodyAsString());
+					"In pre-registration service of addLostOrUpdateApplication - HttpStatus " + e.getStatusCode());
 			List<ServiceError> errorList = ExceptionUtils.getServiceErrorList(e.getResponseBodyAsString());
 			new DemographicExceptionCatcher().handle(new DemographicServiceException(errorList, null), mainResponseDTO);
 		} catch (Exception ex) {

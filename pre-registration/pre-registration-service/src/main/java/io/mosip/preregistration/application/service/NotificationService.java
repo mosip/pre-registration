@@ -684,7 +684,8 @@ public class NotificationService {
 			String time = LocalTime.parse(bookingDTO.getSlotFromTime(), DateTimeFormatter.ofPattern("HH:mm"))
 					.format(DateTimeFormatter.ofPattern("hh:mm a"));
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In notificationDtoValidationV2 with bookingDTO " + bookingDTO);
+					"In notificationDtoValidationV2 with registrationCenterId " + registrationCenterId
+							+ " appointmentDate " + bookingDTO.getRegDate());
 			if (dto.getAppointmentDate() != null && !dto.getAppointmentDate().trim().equals("")) {
 				if (bookingDTO.getRegDate().equals(dto.getAppointmentDate())) {
 					if (dto.getAppointmentTime() != null && !dto.getAppointmentTime().trim().equals("")) {
@@ -733,7 +734,8 @@ public class NotificationService {
 			String time = LocalTime.parse(bookingDTO.getSlotFromTime(), DateTimeFormatter.ofPattern("HH:mm"))
 					.format(DateTimeFormatter.ofPattern("hh:mm a"));
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In notificationDtoValidation with bookingDTO " + bookingDTO);
+					"In notificationDtoValidation with registrationCenterId " + registrationCenterId
+							+ " appointmentDate " + bookingDTO.getRegDate());
 			if (dto.getAppointmentDate() != null && !dto.getAppointmentDate().trim().equals("")) {
 				if (bookingDTO.getRegDate().equals(dto.getAppointmentDate())) {
 					if (dto.getAppointmentTime() != null && !dto.getAppointmentTime().trim().equals("")) {
