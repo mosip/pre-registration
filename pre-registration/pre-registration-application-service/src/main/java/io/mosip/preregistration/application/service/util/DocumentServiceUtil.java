@@ -189,7 +189,7 @@ public class DocumentServiceUtil {
 		documentEntity.setUpdDtime(LocalDateTime.now(ZoneId.of("UTC")));
 		String effectiveUserId = resolveEffectiveUserId(userId);
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"Resolved effective user id for document write. preRegistrationId=" + preRegistrationId
+				"Resolved effective user id for document write. preRegistrationId=" + GenericUtil.maskIdentifier(preRegistrationId)
 						+ ", maskedUserId=" + GenericUtil.maskIdentifier(userId) + ", canonicalApplied="
 						+ GenericUtil.isCanonicalApplied(userId, effectiveUserId));
 		documentEntity.setCrBy(effectiveUserId);
@@ -398,10 +398,10 @@ public class DocumentServiceUtil {
 		List<String> availableDocuments = demographicEntity.getDocumentEntity().stream().map(doc -> doc.getDocCatCode())
 				.collect(Collectors.toList());
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "uploaded documents for user {"
-				+ demographicEntity.getPreRegistrationId() + "} ----> {" + availableDocuments + "}");
+				+ GenericUtil.maskIdentifier(demographicEntity.getPreRegistrationId()) + "} ----> {" + availableDocuments + "}");
 		List<String> mandatoryDoc = validMandatoryDocuments(demographicEntity);
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "mandatory documents for user {"
-				+ demographicEntity.getPreRegistrationId() + "} ----> {" + mandatoryDoc + "}");
+				+ GenericUtil.maskIdentifier(demographicEntity.getPreRegistrationId()) + "} ----> {" + mandatoryDoc + "}");
 		return compareUploadedDocListAndValidMandatoryDocList(availableDocuments, mandatoryDoc);
 
 	}

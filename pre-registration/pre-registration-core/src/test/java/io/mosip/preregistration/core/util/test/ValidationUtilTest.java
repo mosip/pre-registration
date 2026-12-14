@@ -1,6 +1,9 @@
 package io.mosip.preregistration.core.util.test;
 
 import static org.hamcrest.CoreMatchers.is;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertThat;
 
 import java.util.Date;
@@ -18,6 +21,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.context.WebApplicationContext;
 
 import io.mosip.preregistration.core.code.RequestCodes;
@@ -253,5 +257,24 @@ public class ValidationUtilTest {
 	public void isValidLangCodeFailureTest() {
 		String langCode = "fraaa";
 		validationUtil.langvalidation(langCode);
+	}
+
+	@Test
+	public void requestMapForLogMasksIdentifiersTest() {
+		Map<String, String> requestMap = new HashMap<>();
+		requestMap.put(RequestCodes.USER_ID, "resident@example.com");
+		requestMap.put(RequestCodes.PRE_REGISTRATION_ID, "12345678901234");
+		requestMap.put(RequestCodes.APPLICATION_ID, "98765432109876");
+		requestMap.put(RequestCodes.REQUEST, "{\"name\":\"resident\"}");
+		String requestMapForLog = ReflectionTestUtils.invokeMethod(validationUtil, "requestMapForLog", requestMap);
+		assertTrue(requestMapForLog.contains("r***@example.com"));
+		assertTrue(requestMapForLog.contains("***1234"));
+		assertTrue(requestMapForLog.contains("***9876"));
+		assertTrue(requestMapForLog.contains("<omitted>"));
+		assertFalse(requestMapForLog.contains("resident@example.com"));
+		assertFalse(requestMapForLog.contains("12345678901234"));
+		assertFalse(requestMapForLog.contains("98765432109876"));
+		assertFalse(requestMapForLog.contains("\"name\""));
+		assertEquals("resident@example.com", requestMap.get(RequestCodes.USER_ID));
 	}
 }

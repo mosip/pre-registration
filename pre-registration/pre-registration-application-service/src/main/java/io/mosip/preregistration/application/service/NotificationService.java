@@ -195,8 +195,7 @@ public class NotificationService {
 		response = new MainResponseDTO<>();
 
 		NotificationResponseDTO notificationResponse = new NotificationResponseDTO();
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In notification service of sendNotificationV2 with request  " + jsonString
-				+ " and langCode " + langCode);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In notification service of sendNotificationV2 with langCode " + langCode);
 		requiredRequestMap.put("id", Id);
 		response.setId(Id);
 		response.setVersion(version);
@@ -294,8 +293,7 @@ public class NotificationService {
 		response = new MainResponseDTO<>();
 
 		NotificationResponseDTO notificationResponse = new NotificationResponseDTO();
-		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In notification service of sendNotification with request  "
-				+ jsonString + " and langCode " + langCode);
+		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In notification service of sendNotification with langCode " + langCode);
 		requiredRequestMap.put("id", Id);
 		response.setId(Id);
 		response.setVersion(version);
@@ -556,7 +554,7 @@ public class NotificationService {
 		String recoveredAddress = userDetailsService.recoverIdentifier(contactInfo);
 		if (recoveredAddress == null || recoveredAddress.isBlank()) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"Could not recover a contact address from contact_info for applicationId: " + applicationId);
+					"Could not recover a contact address from contact_info for applicationId: " + GenericUtil.maskIdentifier(applicationId));
 			return null;
 		}
 		return recoveredAddress;
@@ -598,7 +596,8 @@ public class NotificationService {
 			String time = LocalTime.parse(bookingDTO.getSlotFromTime(), DateTimeFormatter.ofPattern("HH:mm"))
 					.format(DateTimeFormatter.ofPattern("hh:mm a"));
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In notificationDtoValidationV2 with bookingDTO " + bookingDTO);
+					"In notificationDtoValidationV2 with registrationCenterId " + registrationCenterId
+							+ " appointmentDate " + bookingDTO.getRegDate());
 			if (dto.getAppointmentDate() != null && !dto.getAppointmentDate().trim().equals("")) {
 				if (bookingDTO.getRegDate().equals(dto.getAppointmentDate())) {
 					if (dto.getAppointmentTime() != null && !dto.getAppointmentTime().trim().equals("")) {
@@ -639,7 +638,8 @@ public class NotificationService {
 			String time = LocalTime.parse(bookingDTO.getSlotFromTime(), DateTimeFormatter.ofPattern("HH:mm"))
 					.format(DateTimeFormatter.ofPattern("hh:mm a"));
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In notificationDtoValidation with bookingDTO " + bookingDTO);
+					"In notificationDtoValidation with registrationCenterId " + registrationCenterId
+							+ " appointmentDate " + bookingDTO.getRegDate());
 			if (dto.getAppointmentDate() != null && !dto.getAppointmentDate().trim().equals("")) {
 				if (bookingDTO.getRegDate().equals(dto.getAppointmentDate())) {
 					if (dto.getAppointmentTime() != null && !dto.getAppointmentTime().trim().equals("")) {

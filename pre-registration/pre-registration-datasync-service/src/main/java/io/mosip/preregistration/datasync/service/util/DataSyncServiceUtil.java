@@ -284,7 +284,10 @@ public class DataSyncServiceUtil {
 	public boolean validateReverseDataSyncRequest(ReverseDataSyncRequestDTO reverseDataSyncRequest,
 			MainResponseDTO<?> mainResponseDTO) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In validateReverseDataSyncRequest sync preregids" + reverseDataSyncRequest.getPreRegistrationIds());
+				"In validateReverseDataSyncRequest sync preregids"
+						+ (reverseDataSyncRequest.getPreRegistrationIds() == null ? "null"
+								: reverseDataSyncRequest.getPreRegistrationIds().stream()
+										.map(GenericUtil::maskIdentifier).toList()));
 		List<String> preRegIdsList = reverseDataSyncRequest.getPreRegistrationIds();
 		if (preRegIdsList == null || isNull(preRegIdsList)) {
 			throw new InvalidRequestParameterException(ErrorCodes.PRG_DATA_SYNC_011.getCode(),
@@ -502,7 +505,7 @@ public class DataSyncServiceUtil {
 			headers.setContentType(MediaType.APPLICATION_JSON);
 			HttpEntity<MainResponseDTO<DocumentDTO>> httpEntity = new HttpEntity<>(headers);
 			String uriBuilder = builder.build().encode().toUriString();
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In callGetBytesDocRestService method URL- " + uriBuilder);
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In callGetBytesDocRestService method URL- " + documentResourceUrl + "/documents/");
 			ResponseEntity<MainResponseDTO<DocumentDTO>> respEntity = selfTokenRestTemplate.exchange(uriBuilder, HttpMethod.GET,
 					httpEntity, new ParameterizedTypeReference<MainResponseDTO<DocumentDTO>>() {
 					}, params);
@@ -691,8 +694,7 @@ public class DataSyncServiceUtil {
 			Map<String, Object> finalMap = prepareIdentityMap(documentEntityList, inputFile, identityMap,
 					preRegistrationDTO.getPreRegistrationId());
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In archivingFiles method of datasync service util, Json file content - "
-							+ new JSONObject(finalMap).toJSONString());
+					"In archivingFiles method of datasync service util, identity map prepared");
 			String encryptionPublickey = getEncryptionKey(machineId);
 			inputFile.put("ID.json", mapper.writeValueAsBytes(finalMap));
 			preRegArchiveDTO.setZipBytes(encryptFile(getCompressed(inputFile), encryptionPublickey));
@@ -868,7 +870,7 @@ public class DataSyncServiceUtil {
 
 	public Map<String, String> getPreregistrationUpdatedTime(PreRegIdsByRegCenterIdDTO preRegIdsDTO) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In callGetPreRegInfoRestService method of datasync service util " + preRegIdsDTO);
+				"In callGetPreRegInfoRestService method of datasync service util ");
 		Map<String, String> response = null;
 		try {
 			MainRequestDTO<PreRegIdsByRegCenterIdDTO> mainRequestDTO = new MainRequestDTO<>();
@@ -1106,7 +1108,7 @@ public class DataSyncServiceUtil {
 			headers.setContentType(MediaType.APPLICATION_JSON);
 			HttpEntity httpEntity = new HttpEntity<>(headers);
 			String uriBuilder = builder.build().encode().toUriString();
-			log.info("In getPreRegistrationInfo method URL- {}", uriBuilder);
+			log.info("In getPreRegistrationInfo method URL- {}", demographicResourceUrl + "/applications/prereg/info/");
 			ResponseEntity<MainResponseDTO<ApplicationInfoMetadataDTO>> respEntity = selfTokenRestTemplate.exchange(uriBuilder,
 					HttpMethod.GET, httpEntity,
 					new ParameterizedTypeReference<MainResponseDTO<ApplicationInfoMetadataDTO>>() {
@@ -1116,11 +1118,11 @@ public class DataSyncServiceUtil {
 				if (body.getErrors() != null) {
 					if (demographicConsumedRepository.findByPrid(prid) != null)
 					{
-						log.info("PRID has been Consumed{}", prid);
+						log.info("PRID has been Consumed{}", GenericUtil.maskIdentifier(prid));
 						throw new PreRegistrationException(ErrorCodes.PRG_DATA_SYNC_022.getCode(),
 								ErrorMessages.PRID_CONSUMED.getMessage());
 					}
-					log.info("unable to get preregistration data for the prid {}", prid);
+					log.info("unable to get preregistration data for the prid {}", GenericUtil.maskIdentifier(prid));
 					throw new DataSyncRecordNotFoundException(ErrorCodes.PRG_DATA_SYNC_019.getCode(),
 							ErrorMessages.FAILED_TO_FETCH_INFO_FOR_PRID.getMessage(), null);
 				}
@@ -1193,14 +1195,14 @@ public class DataSyncServiceUtil {
 			headers.setContentType(MediaType.APPLICATION_JSON);
 			HttpEntity httpEntity = new HttpEntity<>(headers);
 			String uriBuilder = builder.build().encode().toUriString();
-		    log.info("In updateApplicationStatusToPreFectched method URL- {}", uriBuilder);
+		    log.info("In updateApplicationStatusToPreFectched method URL- {}", demographicResourceUrl + "/applications/prereg/status/");
 			respEntity = selfTokenRestTemplate.exchange(uriBuilder, HttpMethod.PUT, httpEntity,
 					new ParameterizedTypeReference<MainResponseDTO<String>>() {
 					});
 			MainResponseDTO<String> body = respEntity.getBody();
 			if (body != null) {
 				if (body.getErrors() != null) {
-					log.info("unable to update preregistration status to prefetched for the prid {}", preId);
+					log.info("unable to update preregistration status to prefetched for the prid {}", GenericUtil.maskIdentifier(preId));
 					throw new DataSyncRecordNotFoundException(ErrorCodes.PRG_DATA_SYNC_021.getCode(),
 							ErrorMessages.PREFETCHED_UPDATE_FAILED.getMessage(), null);
 				}

@@ -1,6 +1,8 @@
 package io.mosip.preregistration.core.util.test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.time.LocalDateTime;
 
@@ -19,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestContext;
 import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -30,6 +33,7 @@ import io.mosip.preregistration.core.common.dto.AuditResponseDto;
 import io.mosip.preregistration.core.common.dto.ResponseWrapper;
 import io.mosip.preregistration.core.config.TestConfig;
 import io.mosip.preregistration.core.util.AuditLogUtil;
+import io.mosip.preregistration.core.util.GenericUtil;
 import io.mosip.preregistration.core.util.RequestValidator;
 
 /**
@@ -109,5 +113,19 @@ public class AuditLogUtilTest {
 		Mockito.verify(auditLogUtilSpy).callAuditManager(sent.capture());
 		assertEquals("r***@example.com", sent.getValue().getSessionUserId());
 		assertEquals("r***@example.com", sent.getValue().getSessionUserName());
+	}
+
+	@Test
+	public void getAuditLogDetailsMasksIdentifiersTest() {
+		auditRequestDto.setSessionUserId("resident@example.com");
+		auditRequestDto.setSessionUserName("resident@example.com");
+		auditRequestDto.setId("12345678901234");
+		String auditLogDetails = ReflectionTestUtils.invokeMethod(auditUtil, "getAuditLogDetails", auditRequestDto);
+		assertTrue(auditLogDetails.contains("eventId: 1"));
+		assertTrue(auditLogDetails.contains(GenericUtil.maskIdentifier("resident@example.com")));
+		assertTrue(auditLogDetails.contains(GenericUtil.maskIdentifier("12345678901234")));
+		assertTrue(auditLogDetails.contains("sessionUserName:"));
+		assertFalse(auditLogDetails.contains("resident@example.com"));
+		assertFalse(auditLogDetails.contains("12345678901234"));
 	}
 }

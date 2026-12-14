@@ -155,7 +155,7 @@ public class LoginService {
 		try {
 			response = (MainResponseDTO<AuthNResponse>) loginCommonUtil.getMainResponseDto(userOtpRequest);
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"Response after loginCommonUtil " + response.toString());
+					"Response after loginCommonUtil with request id " + response.getId());
 
 			userid = userOtpRequest.getRequest().getUserId();
 			otpChannel = loginCommonUtil.validateUserId(userid);
@@ -173,7 +173,7 @@ public class LoginService {
 
 			response.setResponsetime(GenericUtil.getCurrentResponseTime());
 		} catch (HttpServerErrorException | HttpClientErrorException ex) {
-			log.error("In callsendOtp method of login service- ", ex.getResponseBodyAsString());
+			log.error("In callsendOtp method of login service- HttpStatus " + ex.getStatusCode());
 			new LoginExceptionCatcher().handle(ex, "sendOtp", response);
 		} catch (Exception ex) {
 			log.error("In callsendOtp method of login service- ", ex);
@@ -324,8 +324,7 @@ public class LoginService {
 		try {
 			byte[] secret = TextCodec.BASE64.decode(jwtSecret);
 			String jwtToken = token.replace("Authorization=", "").split(";")[0];
-
-			log.info("Token to be reset {}", jwtToken);
+			log.info("Token to be reset");
 			Jws<Claims> clamis = Jwts.parser().setSigningKey(secret).parseClaimsJws(jwtToken);
 			userId = clamis.getBody().get("userId").toString();
 			response.setResponse("Loggedout successfully");

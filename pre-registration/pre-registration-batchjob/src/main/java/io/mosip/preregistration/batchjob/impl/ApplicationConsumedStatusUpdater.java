@@ -75,13 +75,13 @@ public class ApplicationConsumedStatusUpdater {
             String processedPreRegId = processedPreReg.getPreRegistrationId();
             try {
                 LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPLICATION_CONSUMED_JOB, 
-                        "Updating status for pre reg id: " + processedPreRegId);
+                        "Updating status for pre reg id: " + GenericUtil.maskIdentifier(processedPreRegId));
                 
                 DemographicEntity demoEntity = batchJpaRepositoryImpl.getApplicantDemographicObject(processedPreRegId);
                 if (Objects.isNull(demoEntity)) {
                     int deleted = batchJpaRepositoryImpl.deleteInvalidProcessedPreReg(processedPreRegId);
                     LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPLICATION_CONSUMED_JOB, 
-                        "Deleted invalid processed pre reg id: " + processedPreRegId + ", deleted count: " + deleted);
+                        "Deleted invalid processed pre reg id: " + GenericUtil.maskIdentifier(processedPreRegId) + ", deleted count: " + deleted);
                 } else {
                     //adding processed pre reg details in applicant demographic consumed. 
                     addApplicantDemographicConsumed(demoEntity, resolvedAuditUserId);
@@ -107,18 +107,18 @@ public class ApplicationConsumedStatusUpdater {
                     ApplicationEntity applicationObj = batchJpaRepositoryImpl.getApplicantEntityDetails(processedPreRegId);
 					batchJpaRepositoryImpl.deleteApplications(applicationObj);
 					LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPLICATION_CONSUMED_JOB, 
-                                "Purge appointment details for pre reg id: ", processedPreRegId);
+                                "Purge appointment details for pre reg id: ", GenericUtil.maskIdentifier(processedPreRegId));
                     
                     // updating status in processed pre reg table 
                     processedPreReg.setStatusComments(PreRegBatchContants.NEW_STATUS_COMMENTS);
                     batchJpaRepositoryImpl.updateProcessedList(processedPreReg);
                     LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPLICATION_CONSUMED_JOB, 
-                            "Updated comments successfully in Processed PreId List for Pre-RegistrationId: " + processedPreRegId);
+                            "Updated comments successfully in Processed PreId List for Pre-RegistrationId: " + GenericUtil.maskIdentifier(processedPreRegId));
                 }
             } catch(Exception exp) {
                 errorredPreRegIds.add(processedPreRegId);
                 LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPLICATION_CONSUMED_JOB, 
-                        "Errorred in updating status processed pre reg id: " + processedPreRegId, ExceptionUtils.getStackTrace(exp));
+                        "Errorred in updating status processed pre reg id: " + GenericUtil.maskIdentifier(processedPreRegId), ExceptionUtils.getStackTrace(exp));
             }
         });  
 
@@ -153,14 +153,14 @@ public class ApplicationConsumedStatusUpdater {
         demographicEntityConsumed.setStatusCode(StatusCodes.CONSUMED.getCode());
         boolean added = batchJpaRepositoryImpl.updateConsumedDemographic(demographicEntityConsumed);
         LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPLICATION_CONSUMED_JOB, 
-                        "Added demographic consumed in table pre reg id: " + demoEntity.getPreRegistrationId() + ", added status: " + added);
+                        "Added demographic consumed in table pre reg id: " + GenericUtil.maskIdentifier(demoEntity.getPreRegistrationId()) + ", added status: " + added);
     }
 
     private void addApplicantDocumentConsumed(List<DocumentEntity> applicantDocumentList, String preRegId,
             String resolvedAuditUserId) {
         if (Objects.isNull(applicantDocumentList)) {
             LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPLICATION_CONSUMED_JOB, 
-                        "No Documents found to add in consumed table for pre reg id: " + preRegId);
+                        "No Documents found to add in consumed table for pre reg id: " + GenericUtil.maskIdentifier(preRegId));
             return;
         }
 
@@ -185,7 +185,7 @@ public class ApplicationConsumedStatusUpdater {
             batchJpaRepositoryImpl.updateConsumedDocument(documentEntityConsumed);
         });
         LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPLICATION_CONSUMED_JOB, 
-                "Found Documents added in consumed table for pre reg id: " + preRegId + ", documents count: " + applicantDocumentList.size());
+                "Found Documents added in consumed table for pre reg id: " + GenericUtil.maskIdentifier(preRegId) + ", documents count: " + applicantDocumentList.size());
         
         
     }
@@ -207,7 +207,7 @@ public class ApplicationConsumedStatusUpdater {
         regAppointmentConsumed.setUpdDate(DateUtils.parseDateToLocalDateTime(new Date()));
         boolean added = batchJpaRepositoryImpl.updateConsumedBooking(regAppointmentConsumed);
         LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPLICATION_CONSUMED_JOB, 
-                "Added Reg Appointment consumed in table for pre reg id: " + preRegId + ", added status: " + added);
+                "Added Reg Appointment consumed in table for pre reg id: " + GenericUtil.maskIdentifier(preRegId) + ", added status: " + added);
 
         
     }
@@ -215,14 +215,14 @@ public class ApplicationConsumedStatusUpdater {
     private void purgeApplicantDocumentConsumed(List<DocumentEntity> applicantDocumentList, String preRegId) {
         if (Objects.isNull(applicantDocumentList)) {
             LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPLICATION_CONSUMED_JOB, 
-                        "No Documents found to delete from table for pre reg id: " + preRegId);
+                        "No Documents found to delete from table for pre reg id: " + GenericUtil.maskIdentifier(preRegId));
             return;
         }
 
         applicantDocumentList.forEach(applicantDoc -> {
             batchJpaRepositoryImpl.deleteApplicantDocument(applicantDoc);
             LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.APPLICATION_CONSUMED_JOB, 
-                "Deleted Applicant Document for pre reg id: " + preRegId + ", documents id: " + applicantDoc.getDocId());
+                "Deleted Applicant Document for pre reg id: " + GenericUtil.maskIdentifier(preRegId) + ", documents id: " + GenericUtil.maskIdentifier(applicantDoc.getDocId()));
         });
     }
 
