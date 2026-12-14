@@ -102,7 +102,7 @@ public class GenerateQRcodeController {
 	public ResponseEntity<MainResponseDTO<QRCodeResponseDTO>> generateQRCode(
 			@Validated @RequestBody MainRequestDTO<String> data, @ApiParam(hidden = true) Errors errors) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In generateQRCode controller for generateQRCode generation with request " + data);
+				"In generateQRCode controller for generateQRCode generation with request id " + data.getId());
 		requestValidator.validateId(QRCODE, data.getId(), errors);
 		DataValidationUtil.validate(errors, QRCODE);
 		return new ResponseEntity<>(service.generateQRCode(data), HttpStatus.OK);

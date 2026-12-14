@@ -361,7 +361,7 @@ public class DemographicService implements DemographicServiceIntf {
 			JSONObject constructedObject = serviceUtil.constructNewDemographicRequest(identityKeys,
 					demographicRequest.getDemographicDetails());
 
-			log.info("Constructed Object {}", constructedObject);
+			log.info("Constructed Object for identity schema validation");
 
 			jsonValidator.validateIdObject(idSchema.getSchemaJson(), constructedObject, requiredFields);
 
@@ -381,7 +381,7 @@ public class DemographicService implements DemographicServiceIntf {
 						demographicEntity.getEffectiveCreatedBy());
 			} catch (Exception migrationEx) {
 				log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-						"Best-effort identity migration failed after create for preId: " + preId
+						"Best-effort identity migration failed after create for preId: " + GenericUtil.maskIdentifier(preId)
 								+ ", effectiveCreatedBy: " + GenericUtil.maskIdentifier(demographicEntity.getEffectiveCreatedBy()));
 				log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(migrationEx));
 			}
@@ -396,7 +396,7 @@ public class DemographicService implements DemographicServiceIntf {
 		} catch (HttpServerErrorException | HttpClientErrorException e) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(e));
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In pre-registration service of addPreRegistration- " + e.getResponseBodyAsString());
+					"In pre-registration service of addPreRegistration- HttpStatus " + e.getStatusCode());
 			List<ServiceError> errorList = ExceptionUtils.getServiceErrorList(e.getResponseBodyAsString());
 			new DemographicExceptionCatcher().handle(new DemographicServiceException(errorList, null), mainResponseDTO);
 		} catch (Exception ex) {
@@ -470,7 +470,7 @@ public class DemographicService implements DemographicServiceIntf {
 				JSONObject constructedObject = serviceUtil.constructNewDemographicRequest(identityKeys,
 						demographicRequest.getDemographicDetails());
 
-				log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Constructed Object ", constructedObject.toString());
+				log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Constructed Object for identity schema validation");
 
 				jsonValidator.validateIdObject(idSchema.getSchemaJson(), constructedObject, requiredFields);
 				log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
@@ -488,7 +488,7 @@ public class DemographicService implements DemographicServiceIntf {
 						} catch (Exception migrationEx) {
 							log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 									"Best-effort identity migration failed after update for preId: "
-											+ preRegistrationId + ", effectiveUpdatedBy: "
+											+ GenericUtil.maskIdentifier(preRegistrationId) + ", effectiveUpdatedBy: "
 											+ GenericUtil.maskIdentifier(demographicEntity.getEffectiveUpdatedBy()));
 							log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 									ExceptionUtils.getStackTrace(migrationEx));
@@ -510,7 +510,7 @@ public class DemographicService implements DemographicServiceIntf {
 		} catch (HttpServerErrorException | HttpClientErrorException e) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(e));
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In pre-registration service of addPreRegistration- " + e.getResponseBodyAsString());
+					"In pre-registration service of addPreRegistration- HttpStatus " + e.getStatusCode());
 			List<ServiceError> errorList = ExceptionUtils.getServiceErrorList(e.getResponseBodyAsString());
 			new DemographicExceptionCatcher().handle(new DemographicServiceException(errorList, null), mainResponseDTO);
 		} catch (Exception ex) {
@@ -714,7 +714,7 @@ public class DemographicService implements DemographicServiceIntf {
 		if (!serviceUtil.isNull(demographicEntity.getPreRegistrationId())) {
 			ApplicationEntity applicationEntity = serviceUtil
 					.findApplicationById(demographicEntity.getPreRegistrationId());
-			log.info("In applicationEnity fetched {} in getAppointmentData method ", applicationEntity);
+			log.info("In applicationEnity fetched in getAppointmentData method ");
 			if (applicationEntity.getAppointmentDate() != null) {
 				BookingRegistrationDTO bookingRegistrationDTO = new BookingRegistrationDTO();
 				bookingRegistrationDTO.setRegDate(applicationEntity.getAppointmentDate().toString());
@@ -934,7 +934,11 @@ public class DemographicService implements DemographicServiceIntf {
 	public MainResponseDTO<Map<String, String>> getUpdatedDateTimeForPreIds(
 			PreRegIdsByRegCenterIdDTO preRegIdsByRegCenterIdDTO) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In getUpdatedDateTimeForPreIds method of pre-registration service " + preRegIdsByRegCenterIdDTO);
+				"In getUpdatedDateTimeForPreIds method of pre-registration service registrationCenterId "
+						+ preRegIdsByRegCenterIdDTO.getRegistrationCenterId() + " preRegistrationIds "
+						+ (preRegIdsByRegCenterIdDTO.getPreRegistrationIds() == null ? "null"
+								: preRegIdsByRegCenterIdDTO.getPreRegistrationIds().stream()
+										.map(GenericUtil::maskIdentifier).toList()));
 		MainResponseDTO<Map<String, String>> mainResponseDTO = new MainResponseDTO<>();
 		mainResponseDTO.setResponsetime(serviceUtil.getCurrentResponseTime());
 		mainResponseDTO.setId(dateId);
@@ -1089,7 +1093,7 @@ public class DemographicService implements DemographicServiceIntf {
 	 * @return get pregistration info result
 	 */
 	public MainResponseDTO<ApplicationInfoMetadataDTO> getPregistrationInfo(String prid) {
-		log.info("In getPregistrationInfo method of DemographicService for prid {}", prid);
+		log.info("In getPregistrationInfo method of DemographicService for prid {}", GenericUtil.maskIdentifier(prid));
 		MainResponseDTO<ApplicationInfoMetadataDTO> response = new MainResponseDTO<>();
 		response.setVersion(version);
 		response.setResponsetime(DateTimeFormatter.ofPattern(mosipDateTimeFormat).format(LocalDateTime.now()));
@@ -1101,21 +1105,21 @@ public class DemographicService implements DemographicServiceIntf {
 				throw new InvalidRequestParameterException(DemographicErrorCodes.PRG_PAM_APP_013.getCode(),
 						ApplicationErrorMessages.INVALID_REQUEST_APPLICATION_ID.getMessage(), response);
 			}
-			log.info("In getPregistrationInfo method of DemographicService fetching demographic for prid {}", prid);
+			log.info("In getPregistrationInfo method of DemographicService fetching demographic for prid {}", GenericUtil.maskIdentifier(prid));
 			demographicResponse = getDemographicData(prid.trim()).getResponse();
 			applicationInfo.setDemographicResponse(demographicResponse);
 			response.setResponse(applicationInfo);
 			try {
-				log.info("In getPregistrationInfo method of DemographicService fetching documents for prid {}", prid);
+				log.info("In getPregistrationInfo method of DemographicService fetching documents for prid {}", GenericUtil.maskIdentifier(prid));
 				documentsMetaData = documentServiceImpl.getAllDocumentForPreId(prid.trim()).getResponse();
 				applicationInfo.setDocumentsMetaData(documentsMetaData);
 			} catch (PreRegistrationException | DocumentNotFoundException ex) {
-				log.error("Exception occured while fetching documents for prid {}", prid);
+				log.error("Exception occured while fetching documents for prid {}", GenericUtil.maskIdentifier(prid));
 				log.error("{}", ex);
 				applicationInfo.setDocumentsMetaData(documentsMetaData);
 			}
 		} catch (Exception ex) {
-			log.error("Exception occured while fetching demographic for prid {}", prid);
+			log.error("Exception occured while fetching demographic for prid {}", GenericUtil.maskIdentifier(prid));
 			log.error("{}", ex);
 			new DemographicExceptionCatcher().handle(ex, response);
 		}

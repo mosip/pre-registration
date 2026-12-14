@@ -25,6 +25,7 @@ import io.mosip.preregistration.core.common.entity.ApplicationEntity;
 import io.mosip.preregistration.core.common.entity.DemographicEntity;
 import io.mosip.preregistration.core.common.entity.RegistrationBookingEntity;
 import io.mosip.preregistration.core.config.LoggerConfiguration;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * @author Mahammed Taheer
@@ -116,7 +117,7 @@ public class ApplicationExpiredStatusUpdater {
             } catch(Exception exp){
                 errorredPreRegIds.add(preRegId);
                 LOGGER.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EXPIRED_STATUS_JOB, 
-                        "Errorred in updating expired status for pre reg id: " + preRegId, ExceptionUtils.getStackTrace(exp));
+                        "Errorred in updating expired status for pre reg id: " + GenericUtil.maskIdentifier(preRegId), ExceptionUtils.getStackTrace(exp));
             }
         });
 
@@ -145,12 +146,12 @@ public class ApplicationExpiredStatusUpdater {
      */
     private void updateApplicationStatus(String preRegId, String resolvedAuditUserId) {
         LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EXPIRED_STATUS_JOB, 
-		 			"Updating Expired status in Application for Pre Reg Id: " + preRegId);
+		 			"Updating Expired status in Application for Pre Reg Id: " + GenericUtil.maskIdentifier(preRegId));
         
         ApplicationEntity applicationEntity = batchServiceDAO.getBookedApplicantEntityDetails(preRegId);
         if (Objects.isNull(applicationEntity)) {
             LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EXPIRED_STATUS_JOB, 
-		 			"No Application found to update expire status for Pre Reg Id: " + preRegId);
+		 			"No Application found to update expire status for Pre Reg Id: " + GenericUtil.maskIdentifier(preRegId));
             return;
         }
 
@@ -159,7 +160,7 @@ public class ApplicationExpiredStatusUpdater {
         applicationEntity.setUpdDtime(DateUtils2.parseDateToLocalDateTime(new Date()));
         batchServiceDAO.updateApplicantEntity(applicationEntity);
         LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EXPIRED_STATUS_JOB, 
-            "Application updated as expire status for Pre Reg Id: " + preRegId);
+            "Application updated as expire status for Pre Reg Id: " + GenericUtil.maskIdentifier(preRegId));
     }
 
     /**
@@ -170,12 +171,12 @@ public class ApplicationExpiredStatusUpdater {
      */
     private void updateApplicantDemographicStatus(String preRegId, String resolvedAuditUserId) {
         LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EXPIRED_STATUS_JOB, 
-		 			"Updating Expired status in Application Demograhpic for Pre Reg Id: " + preRegId);
+		 			"Updating Expired status in Application Demograhpic for Pre Reg Id: " + GenericUtil.maskIdentifier(preRegId));
         
         DemographicEntity demographicEntity = batchServiceDAO.getApplicantDemographicDetails(preRegId);
         if (Objects.isNull(demographicEntity)) {
             LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EXPIRED_STATUS_JOB, 
-		 			"No Applicant Demographic found to update expire status for Pre Reg Id: " + preRegId);
+		 			"No Applicant Demographic found to update expire status for Pre Reg Id: " + GenericUtil.maskIdentifier(preRegId));
             return;
         }
 
@@ -185,10 +186,10 @@ public class ApplicationExpiredStatusUpdater {
             demographicEntity.setUpdateDateTime(DateUtils2.parseDateToLocalDateTime(new Date()));
             batchServiceDAO.updateApplicantDemographic(demographicEntity);
             LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EXPIRED_STATUS_JOB, 
-                "Applicant Demographic updated as expire status for Pre Reg Id: " + preRegId);
+                "Applicant Demographic updated as expire status for Pre Reg Id: " + GenericUtil.maskIdentifier(preRegId));
             return;
         }
         LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, PreRegBatchContants.EXPIRED_STATUS_JOB, 
-            "Applicant demographic status is not Booked status for Pre Reg Id: " + preRegId);
+            "Applicant demographic status is not Booked status for Pre Reg Id: " + GenericUtil.maskIdentifier(preRegId));
     }
 }

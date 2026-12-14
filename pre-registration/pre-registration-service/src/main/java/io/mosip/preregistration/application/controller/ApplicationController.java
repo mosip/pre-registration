@@ -84,7 +84,7 @@ public class ApplicationController {
 	 */
 	public ResponseEntity<MainResponseDTO<String>> logAugit(
 			@Valid @RequestBody(required = true) MainRequestDTO<UIAuditRequest> auditRequest) {
-		log.info("In application controller to log UI audit capture {}", auditRequest);
+		log.info("In application controller to log UI audit capture with request id {}", auditRequest.getId());
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(applicationService.saveUIEventAudit(auditRequest.getRequest()));
 	}

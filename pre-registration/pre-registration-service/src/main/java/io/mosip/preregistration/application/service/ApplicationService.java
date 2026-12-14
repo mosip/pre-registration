@@ -193,7 +193,7 @@ public class ApplicationService implements ApplicationServiceIntf {
 				}
 			}
 			AuditRequestDto auditRequestDto = setAuditValues(auditRequest);
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In saveUIEventAudit method saving audit  details "+ auditRequestDto);
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In saveUIEventAudit method saving audit  details for eventName " + auditRequestDto.getEventName());
 			auditUtil.saveAuditDetails(auditRequestDto);
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Request audit logged successfully");
 			response.setResponse("Audit Logged Successfully");
@@ -285,10 +285,10 @@ public class ApplicationService implements ApplicationServiceIntf {
 						ApplicationErrorMessages.NO_RECORD_FOUND.getMessage());
 			}
 			userValidation(applicationEntity);
-			log.info("Fetched application info for the Application Id: {}", applicationId);
+			log.info("Fetched application info for the Application Id: {}", GenericUtil.maskIdentifier(applicationId));
 			response.setResponse(sanitiseForResponse ? responseSafeCopy(applicationEntity) : applicationEntity);
 		} catch (Exception ex) {
-			log.error("Error while Getting the Application Info for applicationId ", applicationId);
+			log.error("Error while Getting the Application Info for applicationId ", GenericUtil.maskIdentifier(applicationId));
 			log.error("Exception trace", ex);
 			new DemographicExceptionCatcher().handle(ex, response);
 		}
@@ -474,7 +474,7 @@ public class ApplicationService implements ApplicationServiceIntf {
 			ApplicationRequestDTO applicationRequest = request.getRequest();
 			validationUtil.langvalidation(applicationRequest.getLangCode());
 			String applicationId = serviceUtil.generateId();
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "applicationId : " + applicationId);
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "applicationId : " + GenericUtil.maskIdentifier(applicationId));
 			ApplicationEntity applicationEntity = serviceUtil.saveAndUpdateApplicationEntity(applicationId, bookingType,
 					ApplicationStatusCode.SUBMITTED.getApplicationStatusCode(),
 					StatusCodes.PENDING_APPOINTMENT.getCode(), authUserDetails().getUserId());
@@ -496,7 +496,7 @@ public class ApplicationService implements ApplicationServiceIntf {
 		} catch (HttpServerErrorException | HttpClientErrorException e) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(e));
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In pre-registration service of addLostOrUpdateApplication - " + e.getResponseBodyAsString());
+					"In pre-registration service of addLostOrUpdateApplication - HttpStatus " + e.getStatusCode());
 			List<ServiceError> errorList = ExceptionUtils.getServiceErrorList(e.getResponseBodyAsString());
 			new DemographicExceptionCatcher().handle(new DemographicServiceException(errorList, null), mainResponseDTO);
 		} catch (Exception ex) {
@@ -685,10 +685,10 @@ public class ApplicationService implements ApplicationServiceIntf {
 			}
 			userValidation(applicationEntity);
 			applicationBookingStatus= applicationEntity.getBookingStatusCode();
-			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Application STATUS : {" + applicationBookingStatus + "} for the Application Id: {"+ applicationId +"}");
+			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Application STATUS : {" + applicationBookingStatus + "} for the Application Id: {"+ GenericUtil.maskIdentifier(applicationId) +"}");
 			response.setResponse(applicationBookingStatus);
 		} catch (Exception ex) {
-			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while Getting the Application Info for applicationId: " + applicationId);
+			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "Error while Getting the Application Info for applicationId: " + GenericUtil.maskIdentifier(applicationId));
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 					"Error while Getting the Application Info for applicationId- " + ExceptionUtils.getStackTrace(ex));
 			new DemographicExceptionCatcher().handle(ex, response);
@@ -706,7 +706,7 @@ public class ApplicationService implements ApplicationServiceIntf {
 		List<String> list = listAuth(authUserDetails().getAuthorities());
 		if (list.contains("ROLE_INDIVIDUAL")) {
 			log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, "In userValidation method of ApplicationService with applicationId "
-					+ applicationEntity.getApplicationId() + " and userID " + GenericUtil.maskIdentifier(authUserId));
+					+ GenericUtil.maskIdentifier(applicationEntity.getApplicationId()) + " and userID " + GenericUtil.maskIdentifier(authUserId));
 			String effectiveCrBy = applicationEntity.getEffectiveCrBy() == null ? "" : applicationEntity.getEffectiveCrBy().trim();
 			if (!userDetailsService.matchesUser(authUserId, effectiveCrBy, piiBackwardCompatibility)) {
 				throw new PreIdInvalidForUserIdException(ApplicationErrorCodes.PRG_APP_015.getCode(),

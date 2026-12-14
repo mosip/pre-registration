@@ -131,7 +131,7 @@ public class ApplicationIdentityMigrationService {
 
         if (effectiveUserId == null || effectiveUserId.isBlank()) {
             log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-                    "migrateRawUserToEffectiveUser skipped: effectiveUserId is blank for preRegistrationId=" + preRegistrationId);
+                    "migrateRawUserToEffectiveUser skipped: effectiveUserId is blank for preRegistrationId=" + GenericUtil.maskIdentifier(preRegistrationId));
             return;
         }
         String trimmedPreRegistrationId = preRegistrationId.trim();
@@ -188,7 +188,8 @@ public class ApplicationIdentityMigrationService {
         }
 
         log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-                "Completed aggregate identity migration for preRegistrationId " + trimmedPreRegistrationId
+                "Completed aggregate identity migration for preRegistrationId "
+						+ GenericUtil.maskIdentifier(trimmedPreRegistrationId)
                         + " with migrated record count " + migratedRecords);
     }
 

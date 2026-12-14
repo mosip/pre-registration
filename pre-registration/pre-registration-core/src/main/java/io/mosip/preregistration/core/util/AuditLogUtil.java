@@ -155,13 +155,27 @@ public class AuditLogUtil {
 	}
 
 	/**
+	 * Builds the audit details to be written to the service log. Resident
+	 * identifiers are masked with {@link GenericUtil#maskIdentifier(String)}.
+	 *
+	 * @param auditRequestDto audit request dto used by get audit log details
+	 * @return the audit details for the log
+	 */
+	private String getAuditLogDetails(AuditRequestDto auditRequestDto) {
+		return "eventId: " + auditRequestDto.getEventId() + ", moduleId: " + auditRequestDto.getModuleId()
+				+ ", id: " + GenericUtil.maskIdentifier(auditRequestDto.getId()) + ", sessionUserId: "
+				+ GenericUtil.maskIdentifier(auditRequestDto.getSessionUserId()) + ", sessionUserName: "
+				+ GenericUtil.maskIdentifier(auditRequestDto.getSessionUserName());
+	}
+
+	/**
 	 * Performs save audit details for MOSIP Pre-Registration.
 	 *
 	 * @param auditRequestDto audit request dto used by save audit details
 	 */
 	public void saveAuditDetails(AuditRequestDto auditRequestDto) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In saveAuditDetails method of AugitLogUtil service - " + auditRequestDto);
+				"In saveAuditDetails method of AugitLogUtil service - " + getAuditLogDetails(auditRequestDto));
 
 		if (auditRequestDto.getActionTimeStamp() == null) {
 			auditRequestDto.setActionTimeStamp(DateUtils2.getUTCCurrentDateTime());
@@ -195,7 +209,7 @@ public class AuditLogUtil {
 	 */
 	public boolean callAuditManager(AuditRequestDto auditRequestDto) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In callAuditManager method of AugitLogUtil service - " + auditRequestDto);
+				"In callAuditManager method of AugitLogUtil service - " + getAuditLogDetails(auditRequestDto));
 
 		boolean auditFlag = false;
 		try {
@@ -221,8 +235,8 @@ public class AuditLogUtil {
 		} catch (HttpClientErrorException ex) {
 			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In callAuditManager method of AugitLogUtil Util for HttpClientErrorException- "
-							+ ex.getResponseBodyAsString());
+					"In callAuditManager method of AugitLogUtil Util for HttpClientErrorException- HttpStatus "
+							+ ex.getStatusCode());
 		} catch (Exception ex) {
 			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
@@ -294,7 +308,7 @@ public class AuditLogUtil {
 	 */
 	public void saveAuditDetails(AuditRequestDto auditRequestDto, HttpHeaders header) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In saveAuditDetails method of AugitLogUtil service - " + auditRequestDto);
+				"In saveAuditDetails method of AugitLogUtil service - " + getAuditLogDetails(auditRequestDto));
 
 		if (auditRequestDto.getActionTimeStamp() == null) {
 			auditRequestDto.setActionTimeStamp(DateUtils2.getUTCCurrentDateTime());
@@ -344,7 +358,7 @@ public class AuditLogUtil {
 			}
 		} catch (UserLookupException ex) {
 			log.warn(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"Failed to resolve UUID for audit user " + GenericUtil.maskIdentifier(sessionUser));
+						"Failed to resolve UUID for audit user");
 		}
 		return GenericUtil.maskIdentifier(sessionUser);
 	}
@@ -412,7 +426,7 @@ public class AuditLogUtil {
 	 */
 	public boolean callAuditManager(AuditRequestDto auditRequestDto, HttpHeaders headers) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In callAuditManager method of AugitLogUtil service - " + auditRequestDto);
+				"In callAuditManager method of AugitLogUtil service - " + getAuditLogDetails(auditRequestDto));
 
 		boolean auditFlag = false;
 		try {
@@ -436,8 +450,8 @@ public class AuditLogUtil {
 			throw ex;
 		} catch (HttpClientErrorException ex) {
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-					"In callAuditManager method of AugitLogUtil Util for HttpClientErrorException- "
-							+ ex.getResponseBodyAsString());
+					"In callAuditManager method of AugitLogUtil Util for HttpClientErrorException- HttpStatus "
+							+ ex.getStatusCode());
 		} catch (Exception ex) {
 			log.debug(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID, ExceptionUtils.getStackTrace(ex));
 			log.error(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,

@@ -46,6 +46,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * This class provides different API's to perform operations on Booking
@@ -132,7 +133,8 @@ public class BookingController {
 			@PathVariable("preRegistrationId") String preRegistrationId,
 			@Validated @RequestBody(required = true) MainRequestDTO<BookingRequestDTO> bookingDTO,  @Parameter(hidden = true) Errors errors ) {
 		log.info("sessionId", "idType", "id",
-				"In bookAppoinment method of Booking controller to book an appointment for object: " + bookingDTO);
+				"In bookAppoinment method of Booking controller to book an appointment for preRegId: "
+						+ GenericUtil.maskIdentifier(preRegistrationId));
 		requestValidator.validateId(BOOKING, bookingDTO.getId(), errors);
 		DataValidationUtil.validate(errors,BOOKING);
 		return ResponseEntity.status(HttpStatus.OK).body(bookingService.bookAppointment(bookingDTO, preRegistrationId));
@@ -158,7 +160,7 @@ public class BookingController {
 	public ResponseEntity<MainResponseDTO<BookingStatus>> bookMultiAppoinment(
 			@Validated @RequestBody(required = true) MainRequestDTO<MultiBookingRequest> bookingRequest, @Parameter(hidden = true) Errors errors) {
 		log.info("sessionId", "idType", "id",
-				"In bookAppoinment method of Booking controller to book an appointment for object: " + bookingRequest);
+				"In bookAppoinment method of Booking controller to book an appointment");
 		requestValidator.validateId(BOOKING, bookingRequest.getId(), errors);
 		DataValidationUtil.validate(errors,BOOKING);
 		return ResponseEntity.status(HttpStatus.OK).body(bookingService.bookMultiAppointment(bookingRequest));
@@ -185,7 +187,7 @@ public class BookingController {
 			@PathVariable("preRegistrationId") String preRegistrationId) {
 		log.info("sessionId", "idType", "id",
 				"In appointmentDetails method of Booking controller to fetch appointment details for preRegID: "
-						+ preRegistrationId);
+						+ GenericUtil.maskIdentifier(preRegistrationId));
 		return ResponseEntity.status(HttpStatus.OK).body(bookingService.getAppointmentDetails(preRegistrationId));
 
 	}
@@ -210,7 +212,7 @@ public class BookingController {
 	public ResponseEntity<MainResponseDTO<CancelBookingResponseDTO>> cancelBook(
 			@PathVariable("preRegistrationId") String preRegistrationId) {
 		log.info("sessionId", "idType", "id",
-				"In cancelBook method of Booking controller to cancel the appointment for object: " + preRegistrationId);
+				"In cancelBook method of Booking controller to cancel the appointment for object: " + GenericUtil.maskIdentifier(preRegistrationId));
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(bookingService.cancelAppointment(preRegistrationId));
 	}
@@ -235,7 +237,7 @@ public class BookingController {
 	public ResponseEntity<MainResponseDTO<CancelBookingResponseDTO>> cancelAppointmentBatch(
 			@PathVariable("preRegistrationId") String preRegistrationId) {
 		log.info("sessionId", "idType", "id",
-				"In cancelAppointmentBatch method of Booking controller to cancel the appointment for object: " + preRegistrationId+" triggered by batch job");
+				"In cancelAppointmentBatch method of Booking controller to cancel the appointment for object: " + GenericUtil.maskIdentifier(preRegistrationId)+" triggered by batch job");
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(bookingService.cancelAppointmentBatch(preRegistrationId));
 	}
@@ -259,7 +261,7 @@ public class BookingController {
 	})
 	public ResponseEntity<MainResponseDTO<DeleteBookingDTO>> discardIndividual(
 			@RequestParam(value = "preRegistrationId") String preId) {
-		log.info("sessionId", "idType", "id", "In Booking controller for deletion of booking with preId " + preId);
+		log.info("sessionId", "idType", "id", "In Booking controller for deletion of booking with preId " + GenericUtil.maskIdentifier(preId));
 
 		return ResponseEntity.status(HttpStatus.OK).body(bookingService.deleteBooking(preId));
 	}

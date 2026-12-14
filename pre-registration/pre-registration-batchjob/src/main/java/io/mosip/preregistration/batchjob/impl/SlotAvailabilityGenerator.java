@@ -33,6 +33,7 @@ import io.mosip.preregistration.core.code.EventName;
 import io.mosip.preregistration.core.code.EventType;
 import io.mosip.preregistration.core.common.entity.RegistrationBookingEntity;
 import io.mosip.preregistration.core.config.LoggerConfiguration;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * @author Mahammed Taheer
@@ -538,7 +539,7 @@ public class SlotAvailabilityGenerator {
 				final AtomicInteger counter = new AtomicInteger();
 				regBookingEntityList.stream().forEach(bookedSlot -> {
 					LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-									"Cancelling Application for PreReg Id(lunch hours): " + bookedSlot.getPreregistrationId());
+									"Cancelling Application for PreReg Id(lunch hours): " + GenericUtil.maskIdentifier(bookedSlot.getPreregistrationId()));
 					counter.incrementAndGet();
 					cancelAndNotifyHelper.cancelAndNotifyApplicant(bookedSlot, logIdentifier, cancelledTracker, notifierTracker);
 				});
@@ -642,7 +643,7 @@ public class SlotAvailabilityGenerator {
 			final AtomicInteger counter = new AtomicInteger();
 			regBookingEntityList.stream().forEach(bookedSlot -> {
 				LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
-								"Cancelling Application for PreReg Id: " + bookedSlot.getPreregistrationId());
+								"Cancelling Application for PreReg Id: " + GenericUtil.maskIdentifier(bookedSlot.getPreregistrationId()));
 				counter.incrementAndGet();
 				cancelAndNotifyHelper.cancelAndNotifyApplicant(bookedSlot, logIdentifier, cancelledTracker, notifierTracker);
 			});
@@ -692,7 +693,7 @@ public class SlotAvailabilityGenerator {
 		tracker.entrySet().stream().forEach(trackerKey -> {
 			String mesg = trackerKey.getValue() == Boolean.TRUE ? "Success" : "Failed";
 			LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, trackerLog, 
-						"For Pre Reg Id: " + trackerKey.getKey() + ", Status: " + mesg);
+						"For Pre Reg Id: " + GenericUtil.maskIdentifier(trackerKey.getKey()) + ", Status: " + mesg);
 		});
 	}
 

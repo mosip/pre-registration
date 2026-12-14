@@ -48,6 +48,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import static io.mosip.preregistration.application.constant.PreRegApplicationConstant.LOGGER_SESSIONID;
 import static io.mosip.preregistration.application.constant.PreRegApplicationConstant.LOGGER_IDTYPE;
 import static io.mosip.preregistration.application.constant.PreRegApplicationConstant.LOGGER_ID;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * This class provides different API's to perform operations on
@@ -133,7 +134,7 @@ public class DemographicController {
 			@Validated @RequestBody(required = true) MainRequestDTO<DemographicRequestDTO> jsonObject,
 			@ApiParam(hidden = true) Errors errors) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In pre-registration controller for add preregistration with json object" + jsonObject);
+				"In pre-registration controller for add preregistration with request id " + jsonObject.getId());
 		requestValidator.validateId(CREATE, jsonObject.getId(), errors);
 		DataValidationUtil.validate(errors, CREATE);
 		return ResponseEntity.status(HttpStatus.OK).body(preRegistrationService.addPreRegistration(jsonObject));
@@ -171,7 +172,8 @@ public class DemographicController {
 			@ApiParam(hidden = true) Errors errors) {
 		String userId = preRegistrationService.authUserDetails().getUserId();
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In pre-registration controller for Update preregistration with json object" + jsonObject);
+				"In pre-registration controller for Update preregistration with request id " + jsonObject.getId()
+						+ " preRegistrationId " + GenericUtil.maskIdentifier(preRegistrationId));
 		requestValidator.validateId(UPDATE, jsonObject.getId(), errors);
 		DataValidationUtil.validate(errors, UPDATE);
 		return ResponseEntity.status(HttpStatus.OK)
@@ -202,8 +204,8 @@ public class DemographicController {
 	public ResponseEntity<MainResponseDTO<DemographicResponseDTO>> getPreRegDemographicData(
 			@PathVariable("preRegistrationId") String preRegistraionId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In pre-registration controller for fetching all demographic data with preregistrationId"
-						+ preRegistraionId);
+				"In pre-registration controller for fetching all demographic data with preregistrationId "
+						+ GenericUtil.maskIdentifier(preRegistraionId));
 		return ResponseEntity.status(HttpStatus.OK).body(preRegistrationService.getDemographicData(preRegistraionId));
 	}
 
@@ -238,7 +240,7 @@ public class DemographicController {
 			@RequestParam(value = "statusCode", required = true) String status) {
 		String userId = preRegistrationService.authUserDetails().getUserId();
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In pre-registration controller for fetching all demographic data with preRegId " + preRegId
+				"In pre-registration controller for fetching all demographic data with preRegId " + GenericUtil.maskIdentifier(preRegId)
 						+ " and status " + status);
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(preRegistrationService.updatePreRegistrationStatus(preRegId, status, userId));
@@ -304,7 +306,7 @@ public class DemographicController {
 			@PathVariable("preRegistrationId") String preId) {
 		String userId = preRegistrationService.authUserDetails().getUserId();
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In pre-registration controller for fetching all applicationStatus with preId " + preId);
+				"In pre-registration controller for fetching all applicationStatus with preId " + GenericUtil.maskIdentifier(preId));
 		return ResponseEntity.status(HttpStatus.OK).body(preRegistrationService.getApplicationStatus(preId, userId));
 	}
 
@@ -334,7 +336,7 @@ public class DemographicController {
 			@PathVariable("preRegistrationId") String preId) {
 		String userId = preRegistrationService.authUserDetails().getUserId();
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In pre-registration controller for deletion of individual with preId " + preId);
+				"In pre-registration controller for deletion of individual with preId " + GenericUtil.maskIdentifier(preId));
 
 		return ResponseEntity.status(HttpStatus.OK).body(preRegistrationService.deleteIndividual(preId, userId));
 	}
@@ -382,7 +384,7 @@ public class DemographicController {
 	public ResponseEntity<MainResponseDTO<?>> getPreRegDemographicAndDocumentData(
 			@PathVariable("preregistrationId") String preregistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In demographic controller to getFullPreRegApplication " + preregistrationId);
+				"In demographic controller to getFullPreRegApplication " + GenericUtil.maskIdentifier(preregistrationId));
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(preRegistrationService.getPregistrationInfo(preregistrationId));
 	}

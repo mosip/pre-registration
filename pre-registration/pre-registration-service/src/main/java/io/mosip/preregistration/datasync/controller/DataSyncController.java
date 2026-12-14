@@ -36,6 +36,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * This class provides different api to perform operation for datasync
@@ -88,7 +89,8 @@ public class DataSyncController {
 	public ResponseEntity<MainResponseDTO<PreRegistrationIdsDTO>> retrieveAllPreRegids(
 			@RequestBody(required = true) MainRequestDTO<DataSyncRequestDTO> dataSyncDto) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In Datasync controller for retreiving all the pre-registrations for object  " + dataSyncDto);
+				"In Datasync controller for retreiving all the pre-registrations with request id "
+						+ dataSyncDto.getId());
 		return ResponseEntity.status(HttpStatus.OK).body(dataSyncService.retrieveAllPreRegIds(dataSyncDto));
 	}
 	
@@ -118,7 +120,7 @@ public class DataSyncController {
 	public ResponseEntity<MainResponseDTO<ApplicationsDTO>> retrieveAllAppointmentsSyncV2(
 			@RequestBody(required = true) MainRequestDTO<DataSyncRequestDTO> dataSyncDto) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In Datasync controller for retreiving all the appointments for  " + dataSyncDto);
+				"In Datasync controller for retreiving all the appointments with request id " + dataSyncDto.getId());
 		return ResponseEntity.status(HttpStatus.OK).body(dataSyncService.retrieveAllAppointmentsSyncV2(dataSyncDto));
 	}
 
@@ -148,7 +150,7 @@ public class DataSyncController {
 	public ResponseEntity<MainResponseDTO<PreRegArchiveDTO>> retrievePreRegistrations(
 			@PathVariable(required = true, value = "preRegistrationId") String preRegistrationId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In Datasync controller for retreiving pre-registration data with preRegId " + preRegistrationId);
+				"In Datasync controller for retreiving pre-registration data with preRegId " + GenericUtil.maskIdentifier(preRegistrationId));
 		return ResponseEntity.status(HttpStatus.OK).body(dataSyncService.getPreRegistrationData(preRegistrationId));
 	}
 
@@ -177,7 +179,7 @@ public class DataSyncController {
 			@PathVariable(required = true, value = "machineId") String machineId) {
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
 				"In Datasync controller for retreiving pre-registration data with preRegId and machineId "
-						+ preRegistrationId + " " + machineId);
+						+ GenericUtil.maskIdentifier(preRegistrationId) + " " + machineId);
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(dataSyncService.fetchPreRegistrationData(preRegistrationId, machineId));
 	}
@@ -207,8 +209,12 @@ public class DataSyncController {
 	 */
 	public ResponseEntity<MainResponseDTO<ReverseDatasyncReponseDTO>> storeConsumedPreRegistrationsIds(
 			@NotNull @RequestBody(required = true) MainRequestDTO<ReverseDataSyncRequestDTO> consumedData) {
+		int consumedCount = consumedData.getRequest() == null || consumedData.getRequest().getPreRegistrationIds() == null
+				? 0
+				: consumedData.getRequest().getPreRegistrationIds().size();
 		log.info(LOGGER_SESSIONID, LOGGER_IDTYPE, LOGGER_ID,
-				"In Datasync controller for storing the consumed preregistration with object" + consumedData);
+				"In Datasync controller for storing the consumed preregistration with request id "
+						+ consumedData.getId() + " preRegistrationIds count " + consumedCount);
 		return ResponseEntity.status(HttpStatus.OK).body(dataSyncService.storeConsumedPreRegistrations(consumedData));
 	}
 

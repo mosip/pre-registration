@@ -13,6 +13,7 @@ import io.mosip.kernel.core.logger.spi.Logger;
 import io.mosip.preregistration.batchjob.code.PreRegBatchContants;
 import io.mosip.preregistration.batchjob.repository.utils.BatchJpaRepositoryImpl;
 import io.mosip.preregistration.core.config.LoggerConfiguration;
+import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * Reconciliation safety-net for the PII identity migration.
@@ -93,7 +94,7 @@ public class ApplicationIdentityReconciliationUpdater {
 					failed++;
 					log.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH,
 							PreRegBatchContants.IDENTITY_RECONCILIATION_JOB,
-							"Identity reconciliation failed for preRegistrationId: " + preRegistrationId);
+							"Identity reconciliation failed for preRegistrationId: " + GenericUtil.maskIdentifier(preRegistrationId));
 					if (tracedFailureCauses.add(ex.getClass().getName())) {
 						log.error(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH,
 								PreRegBatchContants.IDENTITY_RECONCILIATION_JOB, ExceptionUtils.getStackTrace(ex));
