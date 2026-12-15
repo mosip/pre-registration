@@ -1,9 +1,6 @@
-\c mosip_prereg
--- Rollback script from 1.4.1 to 1.4.0
--- ------------------------------------------------------------------------------------------
--- otp_hash is SHA-256 on 1.4.1 and reversible hex on 1.4.0. Rows written by either
--- build cannot be validated by the other. Upgrade and rollback both delete
--- prereg.otp_transaction so in-flight OTPs cannot block login after the version
--- change. Users request a new OTP.
--- ------------------------------------------------------------------------------------------
-DELETE FROM prereg.otp_transaction;
+\echo 'Rollback Queries not required for transition from $CURRENT_VERSION to $UPGRADE_VERSION'
+\echo 'prereg.otp_transaction is not restored from prereg.otp_transaction_bkp_1.4.0.'
+\echo 'Upgrade archived live rows then deleted them because 1.4.0 otp_hash is reversible hex of userId + splitter + otp.'
+\echo 'Putting those rows back would re-expose login identifiers and OTPs in the live table.'
+\echo '1.4.1 otp_hash is HMAC-SHA512; old hex rows cannot be validated after the hop, and new HMAC rows cannot be validated on 1.4.0.'
+\echo 'OTP rows are short-lived login challenges. Users request a new OTP. The archive table is an operator snapshot only.'

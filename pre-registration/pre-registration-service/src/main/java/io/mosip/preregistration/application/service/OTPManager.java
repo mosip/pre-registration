@@ -6,6 +6,7 @@ import static io.mosip.preregistration.application.constant.PreRegApplicationCon
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -308,17 +309,27 @@ public class OTPManager {
 	}
 
 	/**
-	 * SHA-256 hex of {@code userId + splitter + otp}. Must match on generate and
-	 * validate. Kernel OTP manager (MOSIP-29931) uses the same HMACUtils2 digest.
+	 * HMAC-SHA512 hex of {@code userId + splitter + otp}, keyed with this module's
+	 * {@code secretKey} (commons HMACUtils2.hmacSha512AsPlainText). Must match on
+	 * generate and validate.
 	 *
 	 * @param userId login identifier
 	 * @param otp generated or submitted OTP
-	 * @return 64-character SHA-256 hex
-	 * @throws PreRegLoginException when SHA-256 is unavailable
+	 * @return 128-character HMAC-SHA512 hex
+	 * @throws PreRegLoginException when the HMAC key is missing
 	 */
 	private String otpHash(String userId, String otp) throws PreRegLoginException {
+		if (secretKey == null) {
+			throw new PreRegLoginException(PreRegLoginErrorConstants.UNABLE_TO_PROCESS.getErrorCode(),
+					PreRegLoginErrorConstants.UNABLE_TO_PROCESS.getErrorMessage());
+		}
 		String splitter = environment.getProperty(PreRegLoginConstant.KEY_SPLITTER);
-		return digestAsPlainText((userId + splitter + otp).getBytes(StandardCharsets.UTF_8));
+		try {
+			return HMACUtils2.hmacSha512AsPlainText(secretKey.getBytes(StandardCharsets.UTF_8),
+					(userId + splitter + otp).getBytes(StandardCharsets.UTF_8));
+		} catch (InvalidKeyException | IllegalArgumentException e) {
+			throw new PreRegLoginException(PreRegLoginErrorConstants.UNABLE_TO_PROCESS.getErrorCode(), e.getMessage());
+		}
 	}
 
 	/**
