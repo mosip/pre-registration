@@ -5,7 +5,6 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -33,7 +32,6 @@ import org.springframework.web.client.RestTemplate;
 
 import io.mosip.kernel.core.http.ResponseWrapper;
 import io.mosip.kernel.core.util.DateUtils2;
-import io.mosip.kernel.core.util.HMACUtils2;
 import io.mosip.preregistration.application.constant.PreRegLoginConstant;
 import io.mosip.preregistration.application.dto.OtpRequestDTO;
 import io.mosip.preregistration.application.entity.OtpTransaction;
@@ -55,6 +53,7 @@ public class OTPManagerTest {
 	public void setUp() {
 		MockitoAnnotations.initMocks(this);
 		ReflectionTestUtils.setField(otpManager, "sendOtpResourceUrl", "home");
+		ReflectionTestUtils.setField(otpManager, "secretKey", "test");
 	}
 	
 	@Value("${sendOtp.resource.url}")
@@ -356,15 +355,16 @@ public class OTPManagerTest {
 	}
 
 	@Test
-	public void otpHashIsSha256AndNotReversibleHex() throws Exception {
+	public void otpHashIsHmacSha512AndNotReversibleHex() throws Exception {
 		Mockito.when(environment.getProperty(PreRegLoginConstant.KEY_SPLITTER)).thenReturn("#KEY_SPLITTER#");
 		String userId = "user@example.com";
 		String otp = "123456";
 		String hashed = ReflectionTestUtils.invokeMethod(otpManager, "otpHash", userId, otp);
-		String expected = HMACUtils2.digestAsPlainText(
-				(userId + "#KEY_SPLITTER#" + otp).getBytes(StandardCharsets.UTF_8));
-		assertEquals(expected, hashed);
-		assertEquals(64, hashed.length());
+		// HMAC-SHA512("test", UTF-8 "user@example.com#KEY_SPLITTER#123456")
+		String expected = "2ad47ba51b235430110db8139f77fd490f31cddf2919378c44c48666e4b7cf8e"
+				+ "63a0da25e49dda08d7279540f19193f3330029d406626c867fe15010b8e2be52";
+		assertTrue(expected.equalsIgnoreCase(hashed));
+		assertEquals(128, hashed.length());
 		assertNotEquals((userId + "#KEY_SPLITTER#" + otp).length() * 2, hashed.length());
 	}
 }
