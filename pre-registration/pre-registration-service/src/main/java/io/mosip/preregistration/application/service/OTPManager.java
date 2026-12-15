@@ -6,7 +6,6 @@ import static io.mosip.preregistration.application.constant.PreRegApplicationCon
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -62,12 +61,6 @@ public class OTPManager {
 
 	/** The Constant OTP_ATTEMPT_EXCEEDED. */
 	private static final String OTP_ATTEMPT_EXCEEDED = "OTP_ATTEMPT_EXCEEDED";
-
-	@Value("${secretKey}")
-	/**
-	 * secret key used by this Pre-Registration type.
-	 */
-	private String secretKey;
 
 	@Value("${clientId}")
 	/**
@@ -309,25 +302,20 @@ public class OTPManager {
 	}
 
 	/**
-	 * HMAC-SHA512 hex of {@code userId + splitter + otp}, keyed with this module's
-	 * {@code secretKey} (commons HMACUtils2.hmacSha512AsPlainText). Must match on
-	 * generate and validate.
+	 * SHA-512 hex of {@code userId + splitter + otp} (commons
+	 * HMACUtils2.sha512DigestAsPlainText). Must match on generate and validate.
 	 *
 	 * @param userId login identifier
 	 * @param otp generated or submitted OTP
-	 * @return 128-character HMAC-SHA512 hex
-	 * @throws PreRegLoginException when the HMAC key is missing
+	 * @return 128-character SHA-512 hex
+	 * @throws PreRegLoginException when SHA-512 is unavailable
 	 */
 	private String otpHash(String userId, String otp) throws PreRegLoginException {
-		if (secretKey == null) {
-			throw new PreRegLoginException(PreRegLoginErrorConstants.UNABLE_TO_PROCESS.getErrorCode(),
-					PreRegLoginErrorConstants.UNABLE_TO_PROCESS.getErrorMessage());
-		}
 		String splitter = environment.getProperty(PreRegLoginConstant.KEY_SPLITTER);
 		try {
-			return HMACUtils2.hmacSha512AsPlainText(secretKey.getBytes(StandardCharsets.UTF_8),
+			return HMACUtils2.sha512DigestAsPlainText(
 					(userId + splitter + otp).getBytes(StandardCharsets.UTF_8));
-		} catch (InvalidKeyException | IllegalArgumentException e) {
+		} catch (NoSuchAlgorithmException e) {
 			throw new PreRegLoginException(PreRegLoginErrorConstants.UNABLE_TO_PROCESS.getErrorCode(), e.getMessage());
 		}
 	}

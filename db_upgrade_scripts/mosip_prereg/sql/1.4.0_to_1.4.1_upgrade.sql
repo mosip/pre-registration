@@ -2,8 +2,8 @@
 -- Upgrade script from 1.4.0 to 1.4.1
 -- ------------------------------------------------------------------------------------------
 -- otp_hash previously stored hex(userId + splitter + otp), which decodes back to the
--- login identifier and OTP. 1.4.1 stores HMAC-SHA512 of the same input (128 hex chars),
--- keyed with the Pre-Registration client secret. Existing rows cannot be rehashed
+-- login identifier and OTP. 1.4.1 stores SHA-512 of the same input (128 hex chars)
+-- via HMACUtils2.sha512DigestAsPlainText. Existing rows cannot be rehashed
 -- without the plaintext OTP.
 --
 -- NOTE: Copy live rows to prereg.otp_transaction_bkp_1_4_0 first, then delete from
