@@ -35,7 +35,7 @@ PRID generation stays a **separate** deployable (`pridgenerator-service`). Calle
 
 Booking (`io.mosip.preregistration.booking`) was imported from [mosip-ref-impl `pre-registration-booking-service`](https://github.com/mosip/mosip-ref-impl/tree/develop/pre-registration-booking-service) into `pre-registration-service`. Git history of that subdirectory is the `booking-hist` remote (`issue-1633`, git-filter-repo). Callers keep `/preregistration/v1/appointment/**`.
 
-Version **1.4.1-SNAPSHOT**. Parent: `org.springframework.boot:spring-boot-starter-parent:4.1.1`. Java 21. No `kernel-bom`. Detailed Boot 4 steps: [docs/design/spring-boot-4.md](docs/design/spring-boot-4.md).
+Java 21. Spring Boot 4. No `kernel-bom`. Detailed Boot 4 steps: [docs/design/spring-boot-4.md](docs/design/spring-boot-4.md).
 
 ## Database
 
@@ -81,7 +81,7 @@ From `pre-registration/` (the Maven parent), not the repo root:
 
 ```text
 mvn clean install -Dmaven.javadoc.skip=true -Dgpg.skip=true
-java -jar pre-registration-service/target/pre-registration-service-1.4.1-SNAPSHOT.jar
+java -jar pre-registration-service/target/pre-registration-service-*.jar
 ```
 
 Swagger: http://localhost:9090/preregistration/v1/application-service/swagger-ui.html — four catalog UIs (`/application-service`, `/sync/datasync-service`, `/captcha-service`, `/appointment/booking-service`). Authorize header `Authorization`.
@@ -89,10 +89,10 @@ Swagger: http://localhost:9090/preregistration/v1/application-service/swagger-ui
 ### Docker Hub
 
 ```text
-docker pull mosipid/pre-registration-service:1.4.1-SNAPSHOT
-docker pull mosipid/pre-registration-batchjob:1.4.1-SNAPSHOT
-docker pull mosipid/pridgenerator-service:1.4.1-SNAPSHOT
-docker pull mosipid/pre-registration-ui:1.4.1-SNAPSHOT
+docker pull mosipid/pre-registration-service
+docker pull mosipid/pre-registration-batchjob
+docker pull mosipid/pridgenerator-service
+docker pull mosipid/pre-registration-ui
 ```
 
 Booking is part of `pre-registration-service`; there is no separate booking image.
