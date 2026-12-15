@@ -2,5 +2,5 @@
 \echo 'prereg.otp_transaction is not restored from prereg.otp_transaction_bkp_1_4_0.'
 \echo 'Upgrade archived live rows then deleted them because 1.4.0 otp_hash is reversible hex of userId + splitter + otp.'
 \echo 'Putting those rows back would re-expose login identifiers and OTPs in the live table.'
-\echo '1.4.1 otp_hash is HMAC-SHA512; old hex rows cannot be validated after the hop, and new HMAC rows cannot be validated on 1.4.0.'
+\echo '1.4.1 otp_hash is SHA-512; old hex rows cannot be validated after the hop, and new SHA-512 rows cannot be validated on 1.4.0.'
 \echo 'OTP rows are short-lived login challenges. Users request a new OTP. The archive table is an operator snapshot only.'
