@@ -95,7 +95,7 @@ docker pull mosipid/pridgenerator-service
 docker pull mosipid/pre-registration-ui
 ```
 
-Booking is part of `pre-registration-service`; there is no separate booking image.
+Use the latest published tag for each image. Booking is part of `pre-registration-service`; there is no separate booking image.
 
 ## Configuration
 
