@@ -38,6 +38,8 @@ All image tags used by this stack have a Linux AMD64 variant for Intel and AMD x
 | `mosipid/mock-smtp:1.0.0` | Native | AMD64 emulation |
 | `node:20-alpine` | Native | Native |
 
+The Keymanager release image will be `mosipid/kernel-keymanager-service:1.5.0`.
+
 If Docker reports `exec format error` on an ARM64 host, check that AMD64 emulation is available. See [Docker's multi-platform documentation](https://docs.docker.com/build/building/multi-platform/).
 
 ## Repository and service access
