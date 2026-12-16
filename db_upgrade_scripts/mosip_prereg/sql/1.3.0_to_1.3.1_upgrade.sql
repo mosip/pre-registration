@@ -28,9 +28,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES ON prereg.user_details TO prere
 
 -- ------------------------------------------------------------------------------------------
 -- OTP hash (issue #1176): otp_hash previously stored hex(userId + splitter + otp), which
--- decodes back to the login identifier and OTP. 1.3.1 stores HMAC-SHA512 of the same input
--- (128 hex chars), keyed with the Pre-Registration client secret. Existing rows cannot be
--- rehashed without the plaintext OTP.
+-- decodes back to the login identifier and OTP. 1.3.1 stores SHA-512 of the same input
+-- (128 hex chars). Existing rows cannot be rehashed without the plaintext OTP.
 --
 -- NOTE: Copy live rows to prereg.otp_transaction_bkp_1_3_0 first, then delete from
 -- prereg.otp_transaction. The backup is an operator snapshot only; the application
