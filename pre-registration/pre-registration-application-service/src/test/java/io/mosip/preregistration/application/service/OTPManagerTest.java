@@ -54,7 +54,6 @@ public class OTPManagerTest {
 	public void setUp() {
 		MockitoAnnotations.initMocks(this);
 		ReflectionTestUtils.setField(otpManager, "sendOtpResourceUrl", "home");
-		ReflectionTestUtils.setField(otpManager, "secretKey", "test");
 	}
 	
 	@Value("${sendOtp.resource.url}")
@@ -356,14 +355,14 @@ public class OTPManagerTest {
 	}
 
 	@Test
-	public void testotpHashHmacSha512NotReversibleHex() {
+	public void testotpHashSha512NotReversibleHex() {
 		Mockito.when(environment.getProperty(PreRegLoginConstant.KEY_SPLITTER)).thenReturn("#KEY_SPLITTER#");
 		String userId = "user@example.com";
 		String otp = "123456";
 		String hashed = ReflectionTestUtils.invokeMethod(otpManager, "otpHash", userId, otp);
-		// HMAC-SHA512("test", UTF-8 "user@example.com#KEY_SPLITTER#123456")
-		String expected = "2ad47ba51b235430110db8139f77fd490f31cddf2919378c44c48666e4b7cf8e"
-				+ "63a0da25e49dda08d7279540f19193f3330029d406626c867fe15010b8e2be52";
+		// SHA-512 of UTF-8 "user@example.com#KEY_SPLITTER#123456"
+		String expected = "F5AB94804660968C1B1ED342300C2633B4B860B455D87AFD1BD1A7F0F386457B"
+				+ "96DE774E36CCC2E8B0782B961099CC7221D50CE3A293B0D0F425913235B38606";
 		assertTrue(expected.equalsIgnoreCase(hashed));
 		assertEquals(128, hashed.length());
 		StringBuilder userIdHex = new StringBuilder();

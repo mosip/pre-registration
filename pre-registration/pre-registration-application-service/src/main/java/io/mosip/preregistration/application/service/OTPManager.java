@@ -7,7 +7,7 @@ import static io.mosip.preregistration.application.constant.PreRegApplicationCon
 import java.io.IOException;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
-import java.security.InvalidKeyException;
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -16,9 +16,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -67,10 +64,7 @@ public class OTPManager {
 	/** The Constant OTP_ATTEMPT_EXCEEDED. */
 	private static final String OTP_ATTEMPT_EXCEEDED = "OTP_ATTEMPT_EXCEEDED";
 
-	private static final String HMAC_SHA512 = "HmacSHA512";
-
-	@Value("${secretKey}")
-	private String secretKey;
+	private static final String SHA_512 = "SHA-512";
 
 	@Value("${clientId}")
 	private String clientId;
@@ -281,43 +275,34 @@ public class OTPManager {
 	}
 
 	/**
-	 * HMAC-SHA512 hex of {@code userId + splitter + otp}, keyed with this module's
-	 * {@code secretKey}. Must match on generate and validate.
+	 * SHA-512 hex of {@code userId + splitter + otp}. Must match on generate and
+	 * validate.
 	 *
 	 * @param userId login identifier
 	 * @param otp generated or submitted OTP
-	 * @return 128-character HMAC-SHA512 hex
-	 * @throws PreRegLoginException when the HMAC key is missing or HMAC-SHA512 is
-	 *                              unavailable
+	 * @return 128-character SHA-512 hex
+	 * @throws PreRegLoginException when SHA-512 is unavailable
 	 */
 	private String otpHash(String userId, String otp) throws PreRegLoginException {
-		if (secretKey == null) {
-			throw new PreRegLoginException(PreRegLoginErrorConstants.UNABLE_TO_PROCESS.getErrorCode(),
-					PreRegLoginErrorConstants.UNABLE_TO_PROCESS.getErrorMessage());
-		}
 		String splitter = environment.getProperty(PreRegLoginConstant.KEY_SPLITTER);
 		try {
-			return hmacSha512AsPlainText(secretKey.getBytes(StandardCharsets.UTF_8),
-					(userId + splitter + otp).getBytes(StandardCharsets.UTF_8));
-		} catch (InvalidKeyException | NoSuchAlgorithmException | IllegalArgumentException e) {
+			return sha512DigestAsPlainText((userId + splitter + otp).getBytes(StandardCharsets.UTF_8));
+		} catch (NoSuchAlgorithmException e) {
 			throw new PreRegLoginException(PreRegLoginErrorConstants.UNABLE_TO_PROCESS.getErrorCode(), e.getMessage());
 		}
 	}
 
 	/**
-	 * HMAC-SHA512 of {@code data} as 128 uppercase hex characters. Same output as
-	 * HMACUtils2.hmacSha512AsPlainText in newer kernel-core, which is not available
-	 * in the kernel-core version used by this release line.
+	 * SHA-512 of {@code data} as 128 uppercase hex characters. Same output as
+	 * HMACUtils2.sha512DigestAsPlainText in newer kernel-core, which is not
+	 * available in the kernel-core version used by this release line.
 	 *
-	 * @param key  HMAC key
-	 * @param data data to authenticate
-	 * @return HMAC-SHA512 as 128 uppercase hex characters
+	 * @param data data to digest
+	 * @return SHA-512 as 128 uppercase hex characters
 	 */
-	private static String hmacSha512AsPlainText(byte[] key, byte[] data)
-			throws InvalidKeyException, NoSuchAlgorithmException {
-		Mac mac = Mac.getInstance(HMAC_SHA512);
-		mac.init(new SecretKeySpec(key, HMAC_SHA512));
-		return HMACUtils2.encodeBytesToHex(mac.doFinal(data), true, ByteOrder.BIG_ENDIAN);
+	private static String sha512DigestAsPlainText(byte[] data) throws NoSuchAlgorithmException {
+		MessageDigest digest = MessageDigest.getInstance(SHA_512);
+		return HMACUtils2.encodeBytesToHex(digest.digest(data), true, ByteOrder.BIG_ENDIAN);
 	}
 
 	/**
