@@ -8,7 +8,7 @@
 	<name>apitest-prereg</name>
 	<description>MOSIP Pre-Registration API test rig (apitest-prereg). REST Assured and TestNG coverage of the public /preregistration/v1 HTTP APIs (application, datasync, captcha). Smoke runs positive cases; smokeAndRegression adds negatives. Local runs target the host service on port 9090 with WireMock IAM.</description>
 	<url>https://github.com/mosip/pre-registration</url>
-	<version>1.4.1-SNAPSHOT</version>
+	<version>1.4.0-SNAPSHOT</version>
 
 	<licenses>
 		<license>
