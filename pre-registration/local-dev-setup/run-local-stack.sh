@@ -38,18 +38,32 @@ m2_repo() {
   echo "${HOME}/.m2/repository"
 }
 
+pick_artifact_jar() {
+  local dir="$1" artifact="$2" f
+  [[ -d "$dir" ]] || return 1
+  for f in "$dir"/${artifact}-*.jar; do
+    [[ -f "$f" ]] || continue
+    case "$f" in
+      *sources*|*javadoc*|*.original) continue ;;
+    esac
+    printf '%s\n' "$f"
+    return 0
+  done
+  return 1
+}
+
 copy_ref_jar() {
   local artifact="$1" dest="$2" work="$3"
-  local built="$work/kernel/${artifact}/target/${artifact}-${REF_IMPL_VERSION}.jar"
-  if [[ -f "$built" ]]; then
+  local built src
+  built="$(pick_artifact_jar "$work/kernel/${artifact}/target" "$artifact" || true)"
+  if [[ -n "$built" ]]; then
     cp "$built" "$dest"
     info "Wrote $dest"
     return 0
   fi
-  local src
-  src="$(m2_repo)/io/mosip/kernel/${artifact}/${REF_IMPL_VERSION}/${artifact}-${REF_IMPL_VERSION}.jar"
-  if [[ -f "$src" ]]; then
-    warn "Git build did not produce $built — using Maven cache $src"
+  src="$(pick_artifact_jar "$(m2_repo)/io/mosip/kernel/${artifact}/${REF_IMPL_VERSION}" "$artifact" || true)"
+  if [[ -n "$src" ]]; then
+    warn "Git build did not produce ${artifact}-*.jar under ${work} — using Maven cache $src"
     cp "$src" "$dest"
     info "Copied ${artifact}.jar → $dest"
     return 0
