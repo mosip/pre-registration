@@ -7,12 +7,12 @@
 	<parent>
 		<groupId>io.mosip.preregistration</groupId>
 		<artifactId>pre-registration-parent</artifactId>
-		<version>1.4.1-SNAPSHOT</version>
+		<version>1.4.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 
 	<artifactId>pre-registration-service</artifactId>
-	<version>1.4.1-SNAPSHOT</version>
+	<version>1.4.0-SNAPSHOT</version>
 	<packaging>jar</packaging>
 	<name>pre-registration-service</name>
 	<description>
@@ -216,8 +216,8 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
-		<!-- TransliterationImpl + ICU4J are folded into kernel-core 1.4.1-SNAPSHOT
-		     (commons issue-1842). Do not depend on kernel-transliteration-icu4j.
+		<!-- TransliterationImpl + ICU4J are folded into kernel-core
+		     (commons). Do not depend on kernel-transliteration-icu4j.
 		     kernel-ref-idobjectvalidator and kernel-virusscanner-clamav are not Maven
 		     dependencies: Docker wget into loader.path (configure_start.sh); laptop uses
 		     local-dev-setup/deps/additional_jars/. The thin idobjectvalidator jar needs

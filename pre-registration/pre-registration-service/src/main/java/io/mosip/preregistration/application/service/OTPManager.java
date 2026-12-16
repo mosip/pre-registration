@@ -62,12 +62,6 @@ public class OTPManager {
 	/** The Constant OTP_ATTEMPT_EXCEEDED. */
 	private static final String OTP_ATTEMPT_EXCEEDED = "OTP_ATTEMPT_EXCEEDED";
 
-	@Value("${secretKey}")
-	/**
-	 * secret key used by this Pre-Registration type.
-	 */
-	private String secretKey;
-
 	@Value("${clientId}")
 	/**
 	 * client id used by this Pre-Registration type.
@@ -308,17 +302,22 @@ public class OTPManager {
 	}
 
 	/**
-	 * SHA-256 hex of {@code userId + splitter + otp}. Must match on generate and
-	 * validate. Kernel OTP manager (MOSIP-29931) uses the same HMACUtils2 digest.
+	 * SHA-512 hex of {@code userId + splitter + otp} (commons
+	 * HMACUtils2.sha512DigestAsPlainText). Must match on generate and validate.
 	 *
 	 * @param userId login identifier
 	 * @param otp generated or submitted OTP
-	 * @return 64-character SHA-256 hex
-	 * @throws PreRegLoginException when SHA-256 is unavailable
+	 * @return 128-character SHA-512 hex
+	 * @throws PreRegLoginException when SHA-512 is unavailable
 	 */
 	private String otpHash(String userId, String otp) throws PreRegLoginException {
 		String splitter = environment.getProperty(PreRegLoginConstant.KEY_SPLITTER);
-		return digestAsPlainText((userId + splitter + otp).getBytes(StandardCharsets.UTF_8));
+		try {
+			return HMACUtils2.sha512DigestAsPlainText(
+					(userId + splitter + otp).getBytes(StandardCharsets.UTF_8));
+		} catch (NoSuchAlgorithmException e) {
+			throw new PreRegLoginException(PreRegLoginErrorConstants.UNABLE_TO_PROCESS.getErrorCode(), e.getMessage());
+		}
 	}
 
 	/**

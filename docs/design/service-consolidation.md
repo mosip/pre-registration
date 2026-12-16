@@ -38,7 +38,7 @@ pridgenerator (commons) :8100        pridgenerator-service :8100
 pre-registration-ui (separate repo)  ui/ (this repo)
 ```
 
-Maven reactor modules are `pre-registration-core`, `pre-registration-service`, `pre-registration-batchjob`, and `pridgenerator-service`. The Angular SPA is `ui/` (not a Maven module). Helm charts that remain are `helm/prereg-service` (the HTTP service), `helm/prereg-batchjob`, `helm/pridgenerator`, and `helm/prereg-ui`. `deploy/prereg-service/install.sh` installs application + batchjob + pridgenerator + UI.
+Maven reactor modules are `pre-registration-core`, `pre-registration-service`, `pre-registration-batchjob`, and `pridgenerator-service`. The Angular SPA is `ui/` (not a Maven module). Helm charts that remain are `helm/prereg-service` (the HTTP service), `helm/prereg-batchjob`, `helm/pridgenerator`, and `helm/prereg-ui`. `deploy/prereg-service/install.sh` installs application + batchjob + pridgenerator. `deploy/install-all.sh` then installs the UI via [`deploy/prereg-ui/install.sh`](../../deploy/prereg-ui/install.sh).
 
 ---
 
@@ -91,7 +91,7 @@ A key that appears in more than one of those documents has a single value in thi
 4. `helm/pridgenerator` (Service `kernel-pridgenerator-service`, probes `/v1/pridgenerator/actuator/health`).
 5. `helm/prereg-ui`.
 
-`deploy/prereg-service/install.sh` runs those four charts. Probes use `/preregistration/v1/actuator/health`. The old health URLs on 9089, 9094, and 9095 are gone.
+`deploy/prereg-service/install.sh` runs the first three charts. `deploy/install-all.sh` also runs `deploy/prereg-ui/install.sh` (prereg-gateway, prereg-ui, rate-control EnvoyFilter). Probes use `/preregistration/v1/actuator/health`. The old health URLs on 9089, 9094, and 9095 are gone.
 
 ---
 

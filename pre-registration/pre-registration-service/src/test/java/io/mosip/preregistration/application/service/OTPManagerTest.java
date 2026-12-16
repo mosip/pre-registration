@@ -5,7 +5,6 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -33,7 +32,6 @@ import org.springframework.web.client.RestTemplate;
 
 import io.mosip.kernel.core.http.ResponseWrapper;
 import io.mosip.kernel.core.util.DateUtils2;
-import io.mosip.kernel.core.util.HMACUtils2;
 import io.mosip.preregistration.application.constant.PreRegLoginConstant;
 import io.mosip.preregistration.application.dto.OtpRequestDTO;
 import io.mosip.preregistration.application.entity.OtpTransaction;
@@ -356,15 +354,16 @@ public class OTPManagerTest {
 	}
 
 	@Test
-	public void otpHashIsSha256AndNotReversibleHex() throws Exception {
+	public void otpHashIsSha512AndNotReversibleHex() throws Exception {
 		Mockito.when(environment.getProperty(PreRegLoginConstant.KEY_SPLITTER)).thenReturn("#KEY_SPLITTER#");
 		String userId = "user@example.com";
 		String otp = "123456";
 		String hashed = ReflectionTestUtils.invokeMethod(otpManager, "otpHash", userId, otp);
-		String expected = HMACUtils2.digestAsPlainText(
-				(userId + "#KEY_SPLITTER#" + otp).getBytes(StandardCharsets.UTF_8));
-		assertEquals(expected, hashed);
-		assertEquals(64, hashed.length());
+		// SHA-512 of UTF-8 "user@example.com#KEY_SPLITTER#123456"
+		String expected = "F5AB94804660968C1B1ED342300C2633B4B860B455D87AFD1BD1A7F0F386457B"
+				+ "96DE774E36CCC2E8B0782B961099CC7221D50CE3A293B0D0F425913235B38606";
+		assertTrue(expected.equalsIgnoreCase(hashed));
+		assertEquals(128, hashed.length());
 		assertNotEquals((userId + "#KEY_SPLITTER#" + otp).length() * 2, hashed.length());
 	}
 }
