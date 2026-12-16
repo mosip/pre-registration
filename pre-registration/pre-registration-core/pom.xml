@@ -7,12 +7,12 @@
 	<parent>
 		<groupId>io.mosip.preregistration</groupId>
 		<artifactId>pre-registration-parent</artifactId>
-		<version>1.4.1-SNAPSHOT</version>
+		<version>1.4.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 
 	<artifactId>pre-registration-core</artifactId>
-	<version>1.4.1-SNAPSHOT</version>
+	<version>1.4.0-SNAPSHOT</version>
 	<packaging>jar</packaging>
 	<name>pre-registration-core</name>
 	<description>
@@ -22,7 +22,7 @@
 		Other MOSIP services may depend on this JAR. It is NOT a deployable — do not bind
 		spring-boot:repackage, do not scan io.mosip.kernel as a whole from a consumer Boot app,
 		and do not reintroduce kernel-bom. Versions are inherited from pre-registration-parent
-		(Boot 4.1.1, kernel-core 1.4.1-SNAPSHOT).
+		(Boot 4.1.1, kernel-core).
 	</description>
 	<url>https://github.com/mosip/pre-registration</url>
 
@@ -72,7 +72,7 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
-		<!-- Logger, Hibernate helpers, and Velocity templates are folded into kernel-core 1.4.1-SNAPSHOT. -->
+		<!-- Logger, Hibernate helpers, and Velocity templates are folded into kernel-core. -->
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
