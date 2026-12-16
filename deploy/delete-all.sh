@@ -4,7 +4,8 @@
 ## Usage: ./delete-all.sh [kubeconfig]
 
 if [ $# -ge 1 ] ; then
-  export KUBECONFIG=$1
+  KUBECONFIG=$(realpath -- "$1") || exit 1
+  export KUBECONFIG
 fi
 
 function deleting_All() {
