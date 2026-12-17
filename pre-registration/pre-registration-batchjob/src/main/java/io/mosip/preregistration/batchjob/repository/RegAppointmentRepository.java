@@ -28,7 +28,7 @@ public interface RegAppointmentRepository extends BaseRepository<RegistrationBoo
 	 * @param currentdate
 	 * @return List of RegistrationBookingEntity before current date.
 	 */
-	@Query(value = "SELECT * FROM reg_appointment u JOIN applications e ON u.prereg_id = e.application_id WHERE e.booking_status_code = :statusCode AND e.appointment_date < :currentDate", nativeQuery = true)
+	@Query(value = "SELECT u.* FROM reg_appointment u JOIN applications e ON u.prereg_id = e.application_id WHERE e.booking_status_code = :statusCode AND e.appointment_date < :currentDate", nativeQuery = true)
 	List<RegistrationBookingEntity> findByRegDateBetween(@Param("statusCode") String statusCode,
 			@Param("currentDate") LocalDate currentDate);
 
