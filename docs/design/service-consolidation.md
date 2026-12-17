@@ -103,7 +103,7 @@ A key that appears in more than one of those documents has a single value in thi
 * Booking public prefixes: `/preregistration/v1/appointment/**` (native) and `/preregistration/v1/applications/appointment/**` (application proxy).
 * Database `mosip_prereg`.
 * PRID as a separate process and public prefix `/v1/pridgenerator`.
-* Database `mosip_kernel`, table `kernel.prid` (not merged into `mosip_prereg`).
+* Database `mosip_prereg`, table `prereg.prid`.
 
 ---
 
@@ -138,5 +138,5 @@ flowchart LR
   SVC --> PRID
   SVC --> PG[(mosip_prereg)]
   BATCH --> PG
-  PRID --> KPG[(mosip_kernel.kernel.prid)]
+  PRID --> PG
 ```

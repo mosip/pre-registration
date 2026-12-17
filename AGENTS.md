@@ -15,7 +15,7 @@ No recap, no tree dumps, no artifact versions in AGENTS.md. No `.cursor/` rules.
 │  ├─ pridgenerator-service/         PRID :8100 /v1/pridgenerator
 │  └─ local-dev-setup/               Docker deps; app on host
 ├─ ui/                  Angular 7 SPA :4200
-├─ db_scripts/          mosip_prereg + mosip_kernel.prid (do not merge)
+├─ db_scripts/          mosip_prereg (includes prereg.prid)
 ├─ helm/ deploy/ api-test/
 ```
 

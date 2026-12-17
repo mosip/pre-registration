@@ -1,11 +1,10 @@
 -- Pre-Registration local-dev-setup init (single init.sql).
--- Creates mosip_prereg, mosip_keymgr, mosip_audit, and mosip_kernel (PRID only).
+-- Creates mosip_prereg (includes prereg.prid), mosip_keymgr, and mosip_audit.
 -- Each is its own database. They are not merged.
 
 CREATE ROLE prereguser WITH LOGIN PASSWORD 'mosip123';
 CREATE ROLE keymgruser WITH LOGIN PASSWORD 'mosip123';
 CREATE ROLE audituser WITH LOGIN PASSWORD 'mosip123';
-CREATE ROLE kerneluser WITH LOGIN PASSWORD 'mosip123';
 
 CREATE DATABASE mosip_prereg
 	ENCODING = 'UTF8'
@@ -49,6 +48,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA prereg GRANT SELECT,INSERT,UPDATE,DELETE,REFE
 \i /db_scripts/mosip_prereg/ddl/fk.sql
 \i /db_scripts/mosip_prereg/ddl/batch-fk.sql
 \i /db_scripts/mosip_prereg/ddl/anonymous_profile.sql
+\i /db_scripts/mosip_prereg/ddl/prid.sql
 
 -- Local slots so getAvailability works without batchjob. Centre 10003 matches api-test.
 -- Ten-year window: existing volumes stay bookable without a wipe.
@@ -11348,29 +11348,4 @@ ghiOsLjt6jIxHK7y1wSPZnWHbXNPiymlIn7pW4OEHGjNfI1zEUSQL9eMnvuEeKrt
 v3mFWv8ssNuJEw==
 -----END CERTIFICATE-----
 ', 'SYSTEM', '2026-10-16 14:43:20.110272', NULL, NULL, false, NULL);
-
--- ===================== mosip_kernel (PRID) =====================
-\c postgres
-
-CREATE DATABASE mosip_kernel
-	ENCODING = 'UTF8'
-	TABLESPACE = pg_default
-	OWNER = postgres
-	TEMPLATE  = template0;
-COMMENT ON DATABASE mosip_kernel IS 'PRID pool (kernel.prid). Other kernel tables stay out of this database.';
-
-\c mosip_kernel
-
-CREATE SCHEMA kernel;
-ALTER SCHEMA kernel OWNER TO postgres;
-ALTER DATABASE mosip_kernel SET search_path TO kernel,pg_catalog,public;
-SET search_path TO kernel,pg_catalog,public;
-GRANT CONNECT ON DATABASE mosip_kernel TO kerneluser;
-GRANT USAGE ON SCHEMA kernel TO kerneluser;
-ALTER DEFAULT PRIVILEGES IN SCHEMA kernel GRANT SELECT,INSERT,UPDATE,DELETE,REFERENCES ON TABLES TO kerneluser;
-
-\i /db_scripts/mosip_kernel/ddl/kernel-prid.sql
-ALTER TABLE kernel.prid OWNER TO kerneluser;
-
-GRANT SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES ON ALL TABLES IN SCHEMA kernel TO kerneluser;
 
