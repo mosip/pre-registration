@@ -20,9 +20,9 @@ COMMENT ON TABLE prereg.otp_transaction_bkp_1_4_0 IS
 DELETE FROM prereg.otp_transaction;
 
 -- ------------------------------------------------------------------------------------------
--- Move PRID pool from mosip_kernel.kernel.prid to prereg.prid.
--- Copies rows via dblink (same cluster, current session host/user), then drops the source
--- table only. Does not drop mosip_kernel or other kernel tables (commons).
+-- Copy PRID pool from mosip_kernel.kernel.prid to prereg.prid.
+-- Rows via dblink (same cluster, current session host/user). kernel.prid is left in place
+-- (commons still owns that table). Stop pridgenerator until this script finishes.
 -- If mosip_kernel / kernel.prid is missing (fresh 1.4.0), creates an empty prereg.prid.
 -- ------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS prereg.prid(
@@ -73,5 +73,4 @@ BEGIN
 		is_deleted boolean,
 		del_dtimes timestamp)
 	ON CONFLICT (prid) DO NOTHING;
-	PERFORM dblink_exec('dbname=mosip_kernel', 'DROP TABLE IF EXISTS kernel.prid CASCADE');
 END $$;

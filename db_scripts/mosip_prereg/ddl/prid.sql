@@ -1,6 +1,6 @@
 -- PRID pool for pridgenerator-service. Moved from mosip_kernel.kernel.prid in 1.4.0.
 
-CREATE TABLE prereg.prid(
+CREATE TABLE IF NOT EXISTS prereg.prid(
 	prid character varying(36) NOT NULL,
 	prid_status character varying(16) NOT NULL,
 	cr_by character varying(256) NOT NULL,

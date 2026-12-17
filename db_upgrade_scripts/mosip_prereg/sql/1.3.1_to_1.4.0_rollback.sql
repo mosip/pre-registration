@@ -1,5 +1,5 @@
 \c mosip_prereg
--- OTP hash hop is one-way. PRID pool is copied back to mosip_kernel.kernel.prid.
+-- OTP hash hop is one-way. PRID statuses are copied back onto the kept kernel.prid table.
 \echo 'prereg.otp_transaction is not restored from prereg.otp_transaction_bkp_1_4_0.'
 \echo 'Upgrade archived live rows then deleted them because otp_hash format changed; existing rows cannot be reused after the hop.'
 \echo 'Putting those rows back would re-expose login identifiers and OTPs in the live table.'
@@ -7,8 +7,10 @@
 \echo 'OTP rows are short-lived login challenges. Users request a new OTP. The archive table is an operator snapshot only.'
 
 -- ------------------------------------------------------------------------------------------
--- Restore PRID pool to mosip_kernel.kernel.prid (1.3.1 layout), then drop prereg.prid.
--- Requires mosip_kernel from commons. Same-cluster dblink as the upgrade.
+-- Copy current PRID statuses onto mosip_kernel.kernel.prid (table was not dropped on
+-- upgrade), then drop prereg.prid. Requires mosip_kernel from commons.
+-- ACCESS EXCLUSIVE on prereg.prid blocks pridgenerator for this statement (including retries).
+-- ON CONFLICT DO UPDATE overwrites a stale remote row left by a failed earlier attempt.
 -- ------------------------------------------------------------------------------------------
 CREATE EXTENSION IF NOT EXISTS dblink;
 
@@ -24,6 +26,7 @@ BEGIN
 	IF NOT src_db THEN
 		RAISE EXCEPTION 'mosip_kernel does not exist; cannot restore kernel.prid';
 	END IF;
+	LOCK TABLE prereg.prid IN ACCESS EXCLUSIVE MODE;
 	PERFORM dblink_exec('dbname=mosip_kernel',
 		'CREATE TABLE IF NOT EXISTS kernel.prid(
 			prid character varying(36) NOT NULL,
@@ -41,7 +44,7 @@ BEGIN
 	FOR r IN SELECT prid, prid_status, cr_by, cr_dtimes, upd_by, upd_dtimes, is_deleted, del_dtimes FROM prereg.prid
 	LOOP
 		PERFORM dblink_exec('dbname=mosip_kernel',
-			format('INSERT INTO kernel.prid (prid, prid_status, cr_by, cr_dtimes, upd_by, upd_dtimes, is_deleted, del_dtimes) VALUES (%L, %L, %L, %L, %L, %L, %L, %L) ON CONFLICT (prid) DO NOTHING',
+			format('INSERT INTO kernel.prid (prid, prid_status, cr_by, cr_dtimes, upd_by, upd_dtimes, is_deleted, del_dtimes) VALUES (%L, %L, %L, %L, %L, %L, %L, %L) ON CONFLICT (prid) DO UPDATE SET prid_status = EXCLUDED.prid_status, cr_by = EXCLUDED.cr_by, cr_dtimes = EXCLUDED.cr_dtimes, upd_by = EXCLUDED.upd_by, upd_dtimes = EXCLUDED.upd_dtimes, is_deleted = EXCLUDED.is_deleted, del_dtimes = EXCLUDED.del_dtimes',
 				r.prid, r.prid_status, r.cr_by, r.cr_dtimes, r.upd_by, r.upd_dtimes, r.is_deleted, r.del_dtimes));
 	END LOOP;
 	PERFORM dblink_exec('dbname=mosip_kernel',

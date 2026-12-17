@@ -97,7 +97,29 @@ GRANT CONNECT ON DATABASE mosip_audit TO audituser;
 GRANT USAGE ON SCHEMA audit TO audituser;
 ALTER DEFAULT PRIVILEGES IN SCHEMA audit GRANT SELECT,INSERT,UPDATE,DELETE,REFERENCES ON TABLES TO audituser;
 
-\i /audit/ddl/audit-app_audit_log.sql
+CREATE TABLE audit.app_audit_log(
+	log_id character varying(64) NOT NULL,
+	log_dtimes timestamp NOT NULL,
+	log_desc character varying(2048),
+	event_id character varying(64) NOT NULL,
+	event_type character varying(64) NOT NULL,
+	event_name character varying(128) NOT NULL,
+	action_dtimes timestamp NOT NULL,
+	host_name character varying(128) NOT NULL,
+	host_ip character varying(256) NOT NULL,
+	session_user_id character varying(256) NOT NULL,
+	session_user_name character varying(128),
+	app_id character varying(64) NOT NULL,
+	app_name character varying(128) NOT NULL,
+	module_id character varying(64),
+	module_name character varying(128),
+	ref_id character varying(64),
+	ref_id_type character varying(64),
+	cr_by character varying(256) NOT NULL,
+	CONSTRAINT pk_audlog_log_id PRIMARY KEY (log_id)
+);
+
+COMMENT ON TABLE audit.app_audit_log IS 'Application Audit Log : To track application related audit details for analysing, auditing and reporting purposes';
 
 GRANT SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES ON ALL TABLES IN SCHEMA audit TO audituser;
 
