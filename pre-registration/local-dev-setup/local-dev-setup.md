@@ -303,6 +303,8 @@ Use the `Authorization` header in grouped OpenAPI.
 
 For Postman, import [`postman/Pre-Registration-Local.postman_collection.json`](postman/Pre-Registration-Local.postman_collection.json) and [`postman/Pre-Registration-Local.postman_environment.json`](postman/Pre-Registration-Local.postman_environment.json). Follow the [Postman guide](postman/README.md) to run Auth → Login (OTP `111111`) → Create → Upload `postman/sample/IDProof.pdf` → Update status → Availability → Book.
 
+Load against `:9090`: [`perf/README.md`](perf/README.md) (`run-perf.bat mix` or `k6`).
+
 See the [repository overview](../../README.md) for service architecture and deployment links. Report problems in [GitHub Issues](https://github.com/mosip/pre-registration/issues).
 
 ## Verification and limitations
