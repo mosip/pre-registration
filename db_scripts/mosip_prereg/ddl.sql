@@ -21,3 +21,4 @@
 \ir ddl/fk.sql
 \ir ddl/batch-fk.sql
 \ir ddl/anonymous_profile.sql
+\ir ddl/prid.sql

@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
  */
 
 @Entity
-@Table(name = "prid", schema = "kernel")
+@Table(name = "prid", schema = "prereg")
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
