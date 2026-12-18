@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run api-test against local pre-registration-service without touching prereg.properties.
+# Run api-test against local pre-registration-service using config/prereg.properties.
 # Usage: ./run-local-smoke.sh [smokeAndRegression|smoke|help] [testCaseIds]
 # Output: console + .local/logs/run-local-<testLevel>-<timestamp>.log
 # Prereqs:
@@ -175,7 +175,7 @@ if [[ "${SKIP_PREFLIGHT:-0}" != "1" ]]; then
   fi
 fi
 
-PROPS_FILE="$API_TEST_DIR/src/main/resources/config/prereg-local.properties"
+PROPS_FILE="$API_TEST_DIR/src/main/resources/config/prereg.properties"
 LOG4J_FILE="$API_TEST_DIR/src/main/resources/log4j.properties"
 POM_FILE="$API_TEST_DIR/pom.xml"
 shopt -s nullglob
@@ -184,7 +184,7 @@ need_build=0
 if [[ ${#jars[@]} -eq 0 ]]; then
   need_build=1
 elif [[ -f "$PROPS_FILE" && "$PROPS_FILE" -nt "${jars[0]}" ]]; then
-  echo "prereg-local.properties is newer than the jar; rebuilding so tests hit :9090..."
+  echo "prereg.properties is newer than the jar; rebuilding so tests hit :9090..."
   need_build=1
 elif [[ -f "$LOG4J_FILE" && "$LOG4J_FILE" -nt "${jars[0]}" ]]; then
   echo "log4j.properties is newer than the jar; rebuilding so logs go to api-test/.local/logs..."
@@ -223,7 +223,7 @@ mkdir -p "$AUTH_CERTS_DIR" "$REPORT_DIR"
   echo "Using JAR: $JAR"
   echo "Pre-registration service: http://localhost:9090/preregistration/v1"
   echo "WireMock IAM / stubs: http://localhost:8082"
-  echo "Properties: prereg-local.properties"
+  echo "Properties: prereg.properties"
   echo "testLevel: $TEST_LEVEL"
   echo "authCertsPath: $AUTH_CERTS_DIR"
   echo "Log file: $LOG_FILE"
@@ -236,7 +236,6 @@ env \
   "authCertsPath=$AUTH_CERTS_DIR" \
   java \
     -Dapi.test.log.dir="$LOG_DIR" \
-    -Dprereg.propertiesFile=prereg-local.properties \
     -Dprereg.skipPartnerSetup=true \
     -Dmodules=prereg \
     -Denv.user=api-internal.local \
