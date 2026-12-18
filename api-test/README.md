@@ -89,27 +89,7 @@ From the clone root, enter `api-test`. If you are still in the directory from St
 
 Secrets default to local-dev values (`mosip123`, `local-dev-testrig-secret`, …). Optional override: copy `api-test/run-local.env.example` to gitignored `api-test/.env.local`.
 
-#### Temporary local override
-
-The runner loads `prereg.properties`, which contains QA addresses. In `src/main/java/io/mosip/testrig/apirig/prereg/utils/PreRegConfigManager.java`, add the following block immediately before `init(moduleSpecificPropertiesMap);`. **Do not commit the override.**
-
-```java
-if ("api-internal.local".equals(System.getProperty("env.user"))) {
-    moduleSpecificPropertiesMap.put("keycloak-external-url", System.getProperty("env.keycloak"));
-    moduleSpecificPropertiesMap.put("mockSmtpWebSocketUrl", "ws://localhost:8081");
-    moduleSpecificPropertiesMap.put("mockNotificationChannel", "email,phone");
-    moduleSpecificPropertiesMap.put("usePreConfiguredOtp", "false");
-    moduleSpecificPropertiesMap.put("preconfiguredOtp", "111111");
-    moduleSpecificPropertiesMap.put("db-server", "localhost");
-    moduleSpecificPropertiesMap.put("db-port", "5455");
-    moduleSpecificPropertiesMap.put("audit_url", "jdbc:postgresql://localhost:5455/mosip_audit");
-    moduleSpecificPropertiesMap.put("partner_url", "jdbc:postgresql://localhost:5455/mosip_prereg");
-    moduleSpecificPropertiesMap.put("mosip_components_base_urls",
-            "preregistration=localhost:9090;booking=localhost:9090;authmanager=localhost:8082;"
-            + "masterdata=localhost:8082;auditmanager=localhost:8082;notifier=localhost:8083;"
-            + "pridgenerator=localhost:8082;keymanager=localhost:8088");
-}
-```
+The runner loads `config/prereg.properties` (localhost `:9090`, mock-smtp WS `:8081`, notifier `:8083`). Edit that file for a QA host; do not commit secrets.
 
 Run one of the following commands for your platform from `api-test`.
 
@@ -128,8 +108,6 @@ bash run-local-smoke.sh smokeAndRegression
 ```
 
 Both launchers default to `smokeAndRegression` when called without arguments. They check Pre-Registration and WireMock before running, rebuild the fat JAR when it is missing or Java sources, resources, or `pom.xml` are newer, and write the logs and TestNG report described below.
-
-After local testing, remove the override block you added to `PreRegConfigManager.java` before running against QA.
 
 ---
 
