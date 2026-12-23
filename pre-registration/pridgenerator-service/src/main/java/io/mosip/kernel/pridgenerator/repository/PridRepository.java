@@ -14,7 +14,7 @@ import io.mosip.kernel.pridgenerator.entity.PridEntity;
 @Repository
 public interface PridRepository extends JpaRepository<PridEntity, String> {
 
-	@Query(value = "select v.prid,v.prid_status,v.cr_by, v.cr_dtimes, v.del_dtimes, v.is_deleted, v.upd_by, v.upd_dtimes from kernel.prid v where v.prid_status=? limit 1 FOR UPDATE", nativeQuery = true)
+	@Query(value = "select v.prid,v.prid_status,v.cr_by, v.cr_dtimes, v.del_dtimes, v.is_deleted, v.upd_by, v.upd_dtimes from prereg.prid v where v.prid_status=? limit 1 FOR UPDATE", nativeQuery = true)
 	PridEntity findFirstByStatus(String status);
 
 	long countByStatusAndIsDeletedFalse(String status);
@@ -22,7 +22,7 @@ public interface PridRepository extends JpaRepository<PridEntity, String> {
 	List<PridEntity> findByStatusAndIsDeletedFalse(String status);
 
 	@Modifying
-	@Query(value = "UPDATE kernel.prid SET prid_status=:status, upd_by=:contextUser, upd_dtimes=:uptimes where prid=:prid", nativeQuery = true)
+	@Query(value = "UPDATE prereg.prid SET prid_status=:status, upd_by=:contextUser, upd_dtimes=:uptimes where prid=:prid", nativeQuery = true)
 	void updatePrid(@Param("status") String status, @Param("contextUser") String contextUser,
 			@Param("uptimes") LocalDateTime uptimes, @Param("prid") String prid);
 }

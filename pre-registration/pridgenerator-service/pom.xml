@@ -17,7 +17,7 @@
 	<name>pridgenerator-service</name>
 	<description>
 		PRID generator: Vert.x + Spring pool that issues Pre-Registration IDs from
-		kernel.prid. Separate JVM from pre-registration-service. Public prefix
+		prereg.prid. Separate JVM from pre-registration-service. Public prefix
 		/v1/pridgenerator on port 8100. Do not fold into the HTTP service. Do not
 		reintroduce kernel-bom. Callers keep GET /v1/pridgenerator/prid.
 	</description>

@@ -1,11 +1,11 @@
 # PRID generator service
 
-Issues Pre-Registration IDs from the `kernel.prid` pool. Vert.x HTTP on port **8100**. Public prefix **`/v1/pridgenerator`** (not `/preregistration/v1`). Separate JVM from `pre-registration-service`.
+Issues Pre-Registration IDs from the `prereg.prid` pool. Vert.x HTTP on port **8100**. Public prefix **`/v1/pridgenerator`** (not `/preregistration/v1`). Separate JVM from `pre-registration-service`.
 
 - Fetch: `GET /v1/pridgenerator/prid`
 - Health: `/v1/pridgenerator/actuator/health`
 
-`pre-registration-service` still HTTP-calls `mosip.io.prid.url`. Database: `mosip_kernel.kernel.prid` (see `db_scripts/mosip_kernel`). Helm: `helm/pridgenerator`.
+`pre-registration-service` still HTTP-calls `mosip.io.prid.url`. Database: `mosip_prereg.prereg.prid` (see `db_scripts/mosip_prereg`). Helm: `helm/pridgenerator`.
 
 Local:
 
