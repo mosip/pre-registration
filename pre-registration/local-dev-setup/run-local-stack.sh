@@ -11,7 +11,7 @@ IDOBJECTVALIDATOR_JAR="$ADDITIONAL_JARS_DIR/kernel-ref-idobjectvalidator.jar"
 VIRUSSCANNER_JAR="$ADDITIONAL_JARS_DIR/kernel-virusscanner-clamav.jar"
 REF_IMPL_VERSION="${REF_IMPL_VERSION:-1.4.0-SNAPSHOT}"
 REF_IMPL_GIT_URL="${REF_IMPL_GIT_URL:-https://github.com/mosip/mosip-ref-impl.git}"
-REF_IMPL_GIT_REF="${REF_IMPL_GIT_REF:-issue-1633}"
+REF_IMPL_GIT_REF="${REF_IMPL_GIT_REF:-develop}"
 
 log() { printf '%s\n' "$*"; }
 info() { printf '[INFO] %s\n' "$*"; }
@@ -55,8 +55,8 @@ pick_artifact_jar() {
 copy_ref_jar() {
   local artifact="$1" dest="$2" work="$3"
   local built src
-  built="$(pick_artifact_jar "$work/kernel/${artifact}/target" "$artifact" || true)"
-  if [[ -n "$built" ]]; then
+  built="$work/kernel/${artifact}/target/${artifact}-${REF_IMPL_VERSION}.jar"
+  if [[ -f "$built" ]]; then
     cp "$built" "$dest"
     info "Wrote $dest"
     return 0
