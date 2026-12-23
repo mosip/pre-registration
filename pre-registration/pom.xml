@@ -95,9 +95,9 @@
 		     kernel-ref-idobjectvalidator and kernel-virusscanner-clamav are loader.path
 		     SPIs, not Maven dependencies. -->
 		<pre.registration.core.version>${project.version}</pre.registration.core.version>
-		<kernel.core.version>1.4.1-SNAPSHOT</kernel.core.version>
-		<kernel.auth.adapter.version>1.4.1-SNAPSHOT</kernel.auth.adapter.version>
-		<kernel.khazana.version>1.4.1-SNAPSHOT</kernel.khazana.version>
+		<kernel.core.version>1.4.0-SNAPSHOT</kernel.core.version>
+		<kernel.auth.adapter.version>1.4.0-SNAPSHOT</kernel.auth.adapter.version>
+		<kernel.khazana.version>1.4.0-SNAPSHOT</kernel.khazana.version>
 
 		<!-- Decision 2A: keep dto/entity/config/exception/repository/util exclusions -->
 		<sonar.coverage.exclusions>
