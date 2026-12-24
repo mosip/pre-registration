@@ -1,0 +1,208 @@
+package io.mosip.preregistration.batchjob.impl;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.JUnit4;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import io.mosip.preregistration.batchjob.entity.AvailibityEntity;
+import io.mosip.preregistration.batchjob.helper.CancelAndNotifyHelper;
+import io.mosip.preregistration.batchjob.helper.PreRegBatchDBHelper;
+import io.mosip.preregistration.batchjob.helper.RestHelper;
+import io.mosip.preregistration.batchjob.model.RegistrationCenterDto;
+import io.mosip.preregistration.batchjob.repository.utils.BatchJpaRepositoryImpl;
+import io.mosip.preregistration.core.common.entity.RegistrationBookingEntity;
+
+/**
+ * The lunch entry and a fully booked slot are both stored with zero available kiosks. The job must
+ * not treat a fully booked slot as the lunch entry, otherwise it cancels valid bookings and
+ * regenerates slots although nothing has changed for the registration center.
+ */
+@RunWith(JUnit4.class)
+public class SlotAvailabilityGeneratorTest {
+
+	@InjectMocks
+	private SlotAvailabilityGenerator slotAvailabilityGenerator;
+
+	@Mock
+	private RestHelper restHelper;
+
+	@Mock
+	private BatchJpaRepositoryImpl batchServiceDAO;
+
+	@Mock
+	private PreRegBatchDBHelper batchDBHelper;
+
+	@Mock
+	private CancelAndNotifyHelper cancelAndNotifyHelper;
+
+	private static final String CENTER_ID = "10001";
+
+	private static final short KIOSKS = 2;
+
+	private static final int SLOT_MINUTES = 30;
+
+	private static final LocalTime OPEN = LocalTime.of(9, 0);
+
+	private static final LocalTime CLOSE = LocalTime.of(17, 0);
+
+	private static final LocalTime LUNCH_START = LocalTime.of(13, 0);
+
+	private static final LocalTime LUNCH_END = LocalTime.of(14, 0);
+
+	private static final LocalTime FULL_SLOT = LocalTime.of(10, 0);
+
+	private static final LocalTime LATER_SLOT = LocalTime.of(11, 0);
+
+	private RegistrationBookingEntity laterBooking;
+
+	@Before
+	public void setUp() {
+		MockitoAnnotations.openMocks(this);
+		ReflectionTestUtils.setField(slotAvailabilityGenerator, "noOfDaysToSync", 1);
+		when(restHelper.getRegistrationHolidayList(anyString(), anyString(), anyInt()))
+				.thenReturn(Collections.emptyList());
+
+		laterBooking = booking("33333333333333", LATER_SLOT);
+		List<RegistrationBookingEntity> bookings = List.of(booking("11111111111111", FULL_SLOT),
+				booking("22222222222222", FULL_SLOT), laterBooking);
+		when(batchServiceDAO.findAllPreIds(eq(CENTER_ID), any(LocalDate.class))).thenReturn(bookings);
+		when(batchServiceDAO.findAllPreIdsBydateAndBetweenHours(eq(CENTER_ID), any(LocalDate.class),
+				any(LocalTime.class), any(LocalTime.class))).thenAnswer(invocation -> {
+					LocalTime from = invocation.getArgument(2);
+					LocalTime to = invocation.getArgument(3);
+					return bookings.stream().filter(booking -> !booking.getSlotFromTime().isBefore(from)
+							&& !booking.getSlotFromTime().isAfter(to)).toList();
+				});
+	}
+
+	private RegistrationBookingEntity booking(String preRegId, LocalTime slotFromTime) {
+		RegistrationBookingEntity booking = new RegistrationBookingEntity();
+		booking.setPreregistrationId(preRegId);
+		booking.setSlotFromTime(slotFromTime);
+		return booking;
+	}
+
+	private AvailibityEntity slot(LocalTime fromTime, LocalTime toTime, int availableKiosks) {
+		AvailibityEntity slot = new AvailibityEntity();
+		slot.setRegcntrId(CENTER_ID);
+		slot.setFromTime(fromTime);
+		slot.setToTime(toTime);
+		slot.setAvailableKiosks(availableKiosks);
+		return slot;
+	}
+
+	private List<AvailibityEntity> slots(LocalTime fromTime, LocalTime toTime) {
+		List<AvailibityEntity> slots = new ArrayList<>();
+		for (LocalTime time = fromTime; time.isBefore(toTime); time = time.plusMinutes(SLOT_MINUTES)) {
+			int availableKiosks = time.equals(FULL_SLOT) ? 0 : KIOSKS;
+			slots.add(slot(time, time.plusMinutes(SLOT_MINUTES), availableKiosks));
+		}
+		return slots;
+	}
+
+	private List<AvailibityEntity> slotsWithLunch(LocalTime lunchStart, LocalTime lunchEnd) {
+		List<AvailibityEntity> slots = slots(OPEN, lunchStart);
+		slots.add(slot(lunchStart, lunchEnd, 0));
+		slots.addAll(slots(lunchEnd, CLOSE));
+		return slots;
+	}
+
+	private void generateSlots(List<AvailibityEntity> existingSlots, LocalTime lunchStart, LocalTime lunchEnd) {
+		RegistrationCenterDto center = new RegistrationCenterDto();
+		center.setId(CENTER_ID);
+		center.setLangCode("eng");
+		center.setNumberOfKiosks(KIOSKS);
+		center.setPerKioskProcessTime(LocalTime.of(0, SLOT_MINUTES));
+		center.setCenterStartTime(OPEN);
+		center.setCenterEndTime(CLOSE);
+		center.setLunchStartTime(lunchStart);
+		center.setLunchEndTime(lunchEnd);
+		when(restHelper.getRegistrationCenterDetails(any(), any())).thenReturn(List.of(center));
+		when(batchServiceDAO.findSlots(any(LocalDate.class), eq(CENTER_ID))).thenReturn(existingSlots);
+
+		slotAvailabilityGenerator.generateRegistrationAvailabilitySlots("partition", List.of("0"));
+	}
+
+	private void verifyNoBookingCancelled() {
+		verify(cancelAndNotifyHelper, never()).cancelAndNotifyApplicant(any(), any(), any(), any());
+	}
+
+	private void verifySlotsUntouched() {
+		verify(batchServiceDAO, never()).deleteSlotsBetweenHours(any(), any(), any(), any());
+		verify(batchServiceDAO, never()).deleteSlotForStartTimeEndTime(any(), any(), any(), any());
+		verify(batchDBHelper, never()).saveAvailability(any(), any(), any(), any(), any(), any());
+	}
+
+	@Test
+	public void fullyBookedSlotBeforeLunchIsNotTreatedAsLunch() {
+		generateSlots(slotsWithLunch(LUNCH_START, LUNCH_END), LUNCH_START, LUNCH_END);
+
+		verifyNoBookingCancelled();
+		verifySlotsUntouched();
+	}
+
+	@Test
+	public void fullyBookedSlotIsNotTreatedAsLunchWhenCenterHasNoLunch() {
+		generateSlots(slots(OPEN, CLOSE), LocalTime.MIDNIGHT, LocalTime.MIDNIGHT);
+
+		verifyNoBookingCancelled();
+		verifySlotsUntouched();
+	}
+
+	/**
+	 * The configured lunch no longer matches the stored entry, so the entry has to be told apart from
+	 * the fully booked slot by its bookings.
+	 */
+	@Test
+	public void movedLunchIsRecalculatedFromStoredLunchEntry() {
+		LocalTime newLunchStart = LocalTime.of(12, 0);
+
+		generateSlots(slotsWithLunch(LUNCH_START, LUNCH_END), newLunchStart, LUNCH_START);
+
+		verifyNoBookingCancelled();
+		verify(batchServiceDAO).deleteSlotsBetweenHours(eq(CENTER_ID), any(LocalDate.class), eq(newLunchStart),
+				eq(LUNCH_START));
+	}
+
+	@Test
+	public void bookingInsideMovedLunchIsCancelled() {
+		LocalTime newLunchEnd = LocalTime.of(12, 0);
+
+		generateSlots(slotsWithLunch(LUNCH_START, LUNCH_END), LATER_SLOT, newLunchEnd);
+
+		verify(cancelAndNotifyHelper).cancelAndNotifyApplicant(eq(laterBooking), any(), any(), any());
+	}
+
+	/**
+	 * Lunch is moved onto the fully booked slot. That slot matches the configured lunch, but it still
+	 * has bookings to cancel, so it must not be taken as the stored lunch entry.
+	 */
+	@Test
+	public void lunchMovedOntoFullyBookedSlotCancelsItsBookings() {
+		List<AvailibityEntity> slots = slotsWithLunch(LUNCH_START, LUNCH_START.plusMinutes(SLOT_MINUTES));
+
+		generateSlots(slots, FULL_SLOT, FULL_SLOT.plusMinutes(SLOT_MINUTES));
+
+		verify(batchServiceDAO).deleteSlotsBetweenHours(eq(CENTER_ID), any(LocalDate.class), eq(FULL_SLOT),
+				eq(LUNCH_START));
+	}
+}

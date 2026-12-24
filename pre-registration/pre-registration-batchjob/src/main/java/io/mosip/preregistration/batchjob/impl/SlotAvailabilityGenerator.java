@@ -12,7 +12,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -463,7 +465,7 @@ public class SlotAvailabilityGenerator {
 		LocalTime midnightTime = LocalTime.MIDNIGHT;
 
 		boolean foundLunchSlots = false;
-		Optional<AvailibityEntity> lunchSlotTiming = slotsAvailableList.stream().filter(slot -> slot.getAvailableKiosks() == 0).findFirst();
+		Optional<AvailibityEntity> lunchSlotTiming = findLunchSlot(regCenterDetails, slotGenCurrentDay, slotsAvailableList);
 		if (lunchSlotTiming.isPresent()) {
 			lunchSlotStartTime = lunchSlotTiming.get().getFromTime();
 			lunchSlotEndTime = lunchSlotTiming.get().getToTime();
@@ -656,6 +658,43 @@ public class SlotAvailabilityGenerator {
 											regCenterDetails, slotGenCurrentDay, logIdentifier);
 		LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
 											"Total Number of new bookings slots added between hours: " + totalSlotAdded);
+	}
+
+	/**
+	 * Performs find lunch slot for MOSIP Pre-Registration.
+	 * Lunch slot and fully booked slots are both saved with zero available kiosks, so slots having bookings are ignored.
+	 *
+	 * @param regCenterDetails reg center details used by find lunch slot
+	 * @param slotGenCurrentDay slot gen current day used by find lunch slot
+	 * @param slotsAvailableList slots available list used by find lunch slot
+	 * @return find lunch slot result
+	 */
+	private Optional<AvailibityEntity> findLunchSlot(RegistrationCenterDto regCenterDetails, LocalDate slotGenCurrentDay,
+					List<AvailibityEntity> slotsAvailableList) {
+
+		List<AvailibityEntity> zeroKioskSlots = slotsAvailableList.stream().filter(slot -> slot.getAvailableKiosks() == 0)
+										.collect(Collectors.toList());
+		if (zeroKioskSlots.isEmpty() || (zeroKioskSlots.size() == 1 && isConfiguredLunchSlot(regCenterDetails, zeroKioskSlots.get(0)))) {
+			return zeroKioskSlots.stream().findFirst();
+		}
+
+		Set<LocalTime> bookedSlotTimes = batchServiceDAO.findAllPreIds(regCenterDetails.getId(), slotGenCurrentDay).stream()
+										.map(RegistrationBookingEntity::getSlotFromTime).collect(Collectors.toSet());
+		zeroKioskSlots.removeIf(slot -> bookedSlotTimes.contains(slot.getFromTime()));
+		return zeroKioskSlots.stream().filter(slot -> isConfiguredLunchSlot(regCenterDetails, slot)).findFirst()
+										.or(() -> zeroKioskSlots.stream().findFirst());
+	}
+
+	/**
+	 * Performs is configured lunch slot for MOSIP Pre-Registration.
+	 *
+	 * @param regCenterDetails reg center details used by is configured lunch slot
+	 * @param slot slot used by is configured lunch slot
+	 * @return is configured lunch slot result
+	 */
+	private boolean isConfiguredLunchSlot(RegistrationCenterDto regCenterDetails, AvailibityEntity slot) {
+		return slot.getFromTime().equals(regCenterDetails.getLunchStartTime()) &&
+					slot.getToTime().equals(regCenterDetails.getLunchEndTime());
 	}
 
 	/**
