@@ -250,7 +250,7 @@ bash run-prereg-local.sh wipe
 
 ### Database and audit
 
-Init SQL is one file, `deps/init.sql`: create `mosip_prereg` (includes `prereg.prid`), `mosip_audit` (`app_audit_log`), and `mosip_keymgr`, `\i` this branch's [`db_scripts`](../../db_scripts) DDL (`reg_appointment`, `reg_available_slot`, `prid`, …) plus `deps/keymanager/ddl`, then inline the local slot rows (centre `10003`) and the key seed. Users `prereguser`, `audituser`, and `keymgruser`, password `mosip123`. Wipe volumes to re-apply it. Host `pridgenerator-service` (`local` profile) uses in-memory H2.
+Init SQL is one file, `deps/init.sql`: create `mosip_prereg` (includes `prereg.prid` with 10000 `AVAILABLE` pool rows), `mosip_audit` (`app_audit_log`), and `mosip_keymgr`, `\i` this branch's [`db_scripts`](../../db_scripts) DDL (`reg_appointment`, `reg_available_slot`, `prid`, …) plus `deps/keymanager/ddl`, then inline the local slot rows (centre `10003`) and the key seed. Users `prereguser`, `audituser`, and `keymgruser`, password `mosip123`. Wipe volumes to re-apply it. Host `pridgenerator-service` (`local` profile) uses in-memory H2.
 
 Audit HTTP is WireMock on `:8082` (`POST /v1/auditmanager/audits` in `deps/wiremock/mappings/prereg.json`). Host `audit.url` is `http://localhost:8082/v1/auditmanager/audits`. WireMock does not write Postgres; the host `local` profile inserts into `mosip_audit.audit.app_audit_log` from `application-local.properties` (`preregistration.audit.jdbc.url`). api-test `db:mosip_audit` uses `postgres` / `mosip123` against `localhost:5455/mosip_audit`. Recreate `mock-service` after editing that stub.
 
@@ -273,7 +273,7 @@ Mailbox UI: http://localhost:8080/. `GET /sendsms` is on the same port. Compose 
 
 ### Runtime JARs
 
-`prep` clones [mosip-ref-impl `issue-1633`](https://github.com/mosip/mosip-ref-impl/tree/issue-1633) and copies `kernel-ref-idobjectvalidator.jar` plus `kernel-virusscanner-clamav.jar` into `deps/additional_jars/` (`-Dloader.path`). Booking is in the host HTTP JVM (`io.mosip.preregistration.booking`). `kernel-auth-adapter` is a Maven dependency. Transliteration lives in `kernel-core`. Cluster images wget the two SPIs in `configure_start.sh`.
+`prep` clones [mosip-ref-impl `develop`](https://github.com/mosip/mosip-ref-impl/tree/develop) and copies `kernel-ref-idobjectvalidator.jar` plus `kernel-virusscanner-clamav.jar` into `deps/additional_jars/` (`-Dloader.path`). Booking is in the host HTTP JVM (`io.mosip.preregistration.booking`). `kernel-auth-adapter` is a Maven dependency. Transliteration lives in `kernel-core`. Cluster images wget the two SPIs in `configure_start.sh`.
 
 The virus-scanner jar is required so Spring can create `VirusScannerImpl`. It does not scan files by itself; it calls a ClamAV daemon. Local compose has no ClamAV, so `deps/mosip-config/pre-registration-default.properties` sets `mosip.preregistration.document.scan=false`. With scan true, upload fails `PRG_PAM_DOC_010` (`Document virus scan failed`) because `clamav.clamav:3310` is unreachable.
 

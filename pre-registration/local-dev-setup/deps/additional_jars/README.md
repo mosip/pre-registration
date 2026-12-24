@@ -11,8 +11,8 @@ Only jars that are **not** Maven dependencies belong here. The host JVM
 
 | Jar | Required locally | Source |
 |-----|------------------|--------|
-| `kernel-ref-idobjectvalidator.jar` | **Yes** | [mosip-ref-impl `issue-1633`](https://github.com/mosip/mosip-ref-impl/tree/issue-1633/kernel/kernel-ref-idobjectvalidator) |
-| `kernel-virusscanner-clamav.jar` | **Yes** | [mosip-ref-impl `issue-1633`](https://github.com/mosip/mosip-ref-impl/tree/issue-1633/kernel/kernel-virusscanner-clamav) |
+| `kernel-ref-idobjectvalidator.jar` | **Yes** | [mosip-ref-impl `develop`](https://github.com/mosip/mosip-ref-impl/tree/develop/kernel/kernel-ref-idobjectvalidator) |
+| `kernel-virusscanner-clamav.jar` | **Yes** | [mosip-ref-impl `develop`](https://github.com/mosip/mosip-ref-impl/tree/develop/kernel/kernel-virusscanner-clamav) |
 
 `kernel-virusscanner-clamav.jar` is the ClamAV client, not a scanner. Local compose has no ClamAV daemon, so laptop config sets `mosip.preregistration.document.scan=false`. See the [local development setup guide](../../local-dev-setup.md).
 

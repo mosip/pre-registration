@@ -4,7 +4,7 @@ REST Assured/TestNG for frozen `/preregistration/v1`. How-to: README.md.
 
 ```text
 run-local-smoke.bat|sh
-config/prereg.properties          (QA values; local overrides: README Step C, never commit)
+config/prereg.properties          (local-dev URLs; edit for QA, never commit secrets)
 preReg/<Api>/<Api>.yml+.hbs
 ```
 

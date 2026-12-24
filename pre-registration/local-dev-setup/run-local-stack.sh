@@ -99,18 +99,25 @@ ensure_ref_impl_jars() {
 strip_pdfbox_from_virusscanner() {
   [[ -f "$VIRUSSCANNER_JAR" ]] || return 0
   if command -v zip >/dev/null 2>&1; then
-    if zip -d "$VIRUSSCANNER_JAR" 'org/apache/pdfbox/*' 'org/apache/fontbox/*' >/dev/null 2>&1; then
-      info "Stripped bundled PDFBox from $VIRUSSCANNER_JAR"
+    if zip -d "$VIRUSSCANNER_JAR" \
+        'org/apache/pdfbox/*' 'org/apache/fontbox/*' \
+        'io/mosip/kernel/core/util/HMACUtils2.class' >/dev/null 2>&1; then
+      info "Stripped bundled PDFBox and HMACUtils2 from $VIRUSSCANNER_JAR"
     fi
     return 0
   fi
   if command -v python >/dev/null 2>&1 || command -v python3 >/dev/null 2>&1; then
     local py
     py="$(command -v python3 || command -v python)"
-    "$py" - "$VIRUSSCANNER_JAR" <<'PY' && info "Stripped bundled PDFBox from $VIRUSSCANNER_JAR" || true
+    "$py" - "$VIRUSSCANNER_JAR" <<'PY' && info "Stripped bundled PDFBox and HMACUtils2 from $VIRUSSCANNER_JAR" || true
 import os, sys, zipfile
 src = sys.argv[1]
-skip = lambda n: n.startswith("org/apache/pdfbox/") or n.startswith("org/apache/fontbox/")
+skip = lambda n: (
+    n.startswith("org/apache/pdfbox/")
+    or n.startswith("org/apache/fontbox/")
+    or n == "io/mosip/kernel/core/util/HMACUtils2.class"
+    or n.startswith("io/mosip/kernel/core/util/HMACUtils2")
+)
 with zipfile.ZipFile(src, "r") as zin:
     names = zin.namelist()
     if not any(skip(n) for n in names):

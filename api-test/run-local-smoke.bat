@@ -1,5 +1,5 @@
 @echo off
-REM Run api-test against local pre-registration-service without touching prereg.properties.
+REM Run api-test against local pre-registration-service using config/prereg.properties.
 REM Usage: run-local-smoke.bat [smokeAndRegression^|smoke^|help] [testCaseIds]
 REM Output: console + .local\logs\run-local-<testLevel>-<timestamp>.log
 REM Prereqs: Docker deps up; host pre-registration-service on :9090; WireMock IAM on :8082.
@@ -88,7 +88,7 @@ set "LOG_FILE=%LOG_DIR%\run-local-%TEST_LEVEL%-%STAMP%.log"
 set "JAR="
 set "NEED_BUILD="
 for %%F in ("%API_TEST_DIR%target\apitest-prereg-*-jar-with-dependencies.jar") do set "JAR=%%~fF"
-set "PROPS_FILE=%API_TEST_DIR%src\main\resources\config\prereg-local.properties"
+set "PROPS_FILE=%API_TEST_DIR%src\main\resources\config\prereg.properties"
 set "LOG4J_FILE=%API_TEST_DIR%src\main\resources\log4j.properties"
 set "POM_FILE=%API_TEST_DIR%pom.xml"
 if not defined JAR set "NEED_BUILD=1"
@@ -123,7 +123,7 @@ REM After mvn clean, so the report mount and auth cert dirs survive the rebuild.
 if not exist "%authCertsPath%" mkdir "%authCertsPath%"
 if not exist "%REPORT_DIR%" mkdir "%REPORT_DIR%"
 
-set "EXTRACTED_PROPS=%API_TEST_DIR%target\MosipTestResource\MosipTemporaryTestResource\config\prereg-local.properties"
+set "EXTRACTED_PROPS=%API_TEST_DIR%target\MosipTestResource\MosipTemporaryTestResource\config\prereg.properties"
 if exist "%EXTRACTED_PROPS%" (
   powershell -NoProfile -Command "(Get-Content -Raw '%EXTRACTED_PROPS%') -replace '(?m)^authCertsPath\s*=.*$','authCertsPath = target/local-authcerts' | Set-Content -NoNewline '%EXTRACTED_PROPS%'"
 )
@@ -133,7 +133,7 @@ if exist "%EXTRACTED_PROPS%" (
   echo Using JAR: %JAR%
   echo Pre-registration service: http://localhost:9090/preregistration/v1
   echo WireMock IAM / stubs: http://localhost:8082
-  echo Properties: prereg-local.properties
+  echo Properties: prereg.properties
   echo testLevel: %TEST_LEVEL%
   echo authCertsPath: %authCertsPath%
   echo Log file: %LOG_FILE%
@@ -147,7 +147,7 @@ set "LOG_DIR=%LOG_DIR%"
 set "JAR=%JAR%"
 set "TEST_LEVEL=%TEST_LEVEL%"
 
-powershell -NoProfile -ExecutionPolicy Bypass -Command "& { $ErrorActionPreference = 'Continue'; $log = $env:LOG_FILE; $javaArgs = @(('-Dapi.test.log.dir=' + $env:LOG_DIR), '-Dprereg.propertiesFile=prereg-local.properties', '-Dprereg.skipPartnerSetup=true', '-Dmodules=prereg', '-Denv.user=api-internal.local', '-Denv.endpoint=http://localhost:8082', '-Denv.keycloak=http://localhost:8082', ('-Denv.testLevel=' + $env:TEST_LEVEL), '-jar', $env:JAR); $utf8 = New-Object System.Text.UTF8Encoding $false; $fs = [System.IO.File]::Open($log, 'Append', 'Write', 'ReadWrite'); $sw = New-Object System.IO.StreamWriter($fs, $utf8); $sw.AutoFlush = $true; try { & java @javaArgs 2>&1 | ForEach-Object { $line = $_.ToString(); Write-Host $line; $sw.WriteLine($line) }; $code = $LASTEXITCODE; if ($null -eq $code) { $code = 0 }; $sw.WriteLine('===== run-local-smoke end exit=' + $code + ' ====='); Write-Host ('Log written: ' + $log); exit $code } finally { $sw.Dispose() } }"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "& { $ErrorActionPreference = 'Continue'; $log = $env:LOG_FILE; $javaArgs = @(('-Dapi.test.log.dir=' + $env:LOG_DIR), '-Dprereg.skipPartnerSetup=true', '-Dmodules=prereg', '-Denv.user=api-internal.local', '-Denv.endpoint=http://localhost:8082', '-Denv.keycloak=http://localhost:8082', ('-Denv.testLevel=' + $env:TEST_LEVEL), '-jar', $env:JAR); $utf8 = New-Object System.Text.UTF8Encoding $false; $fs = [System.IO.File]::Open($log, 'Append', 'Write', 'ReadWrite'); $sw = New-Object System.IO.StreamWriter($fs, $utf8); $sw.AutoFlush = $true; try { & java @javaArgs 2>&1 | ForEach-Object { $line = $_.ToString(); Write-Host $line; $sw.WriteLine($line) }; $code = $LASTEXITCODE; if ($null -eq $code) { $code = 0 }; $sw.WriteLine('===== run-local-smoke end exit=' + $code + ' ====='); Write-Host ('Log written: ' + $log); exit $code } finally { $sw.Dispose() } }"
 
 set "RC=!ERRORLEVEL!"
 endlocal & exit /b %RC%
