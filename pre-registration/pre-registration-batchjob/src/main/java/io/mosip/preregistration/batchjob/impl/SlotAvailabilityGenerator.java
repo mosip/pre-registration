@@ -12,7 +12,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -463,7 +465,7 @@ public class SlotAvailabilityGenerator {
 		LocalTime midnightTime = LocalTime.MIDNIGHT;
 
 		boolean foundLunchSlots = false;
-		Optional<AvailibityEntity> lunchSlotTiming = slotsAvailableList.stream().filter(slot -> slot.getAvailableKiosks() == 0).findFirst();
+		Optional<AvailibityEntity> lunchSlotTiming = findLunchSlot(regCenterDetails, slotGenCurrentDay, slotsAvailableList);
 		if (lunchSlotTiming.isPresent()) {
 			lunchSlotStartTime = lunchSlotTiming.get().getFromTime();
 			lunchSlotEndTime = lunchSlotTiming.get().getToTime();
@@ -526,14 +528,32 @@ public class SlotAvailabilityGenerator {
 							cancelledTracker, notifierTracker);
 		}
 
+		// Scenario - Lunch hours moved and not overlapping with the existing lunch hours.
+		// Add slots for the existing lunch hours, only the bookings in the new lunch hours need to be cancelled below.
+		if (foundLunchSlots && centerLunchStartTime.isBefore(centerLunchEndTime) &&
+					(!centerLunchEndTime.isAfter(lunchSlotStartTime) || !centerLunchStartTime.isBefore(lunchSlotEndTime))) {
+			batchServiceDAO.deleteSlotForStartTimeEndTime(regCenterDetails.getId(), slotGenCurrentDay, lunchSlotStartTime, lunchSlotEndTime);
+			// Slots should not be added outside the center hours.
+			LocalTime slotsStartTime = lunchSlotStartTime.isBefore(centerStartTime) ? centerStartTime : lunchSlotStartTime;
+			LocalTime slotsEndTime = lunchSlotEndTime.isAfter(centerEndTime) ? centerEndTime : lunchSlotEndTime;
+			int totalSlotAdded = calculateAndSaveSlot(slotsStartTime, slotsEndTime, regCenterDetails.getPerKioskProcessTime(),
+										regCenterDetails, slotGenCurrentDay, logIdentifier);
+			LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier,
+										"Total Number of new bookings slots added between hours(moved lunch hours): " + totalSlotAdded);
+			lunchSlotStartTime = midnightTime;
+			lunchSlotEndTime = midnightTime;
+			foundLunchSlots = false;
+		}
+
 		// Scenario - Previously no lunch hours configured, now configured lunch hours.
 		// Need to cancel all the appointment and send notification to residents. 
 		// Added lunch hour entry in the DB with Zero Kiosk.
 		if (!foundLunchSlots && lunchSlotStartTime.equals(midnightTime) && lunchSlotStartTime.equals(lunchSlotEndTime)) {
 			long diffMins = MINUTES.between(centerLunchStartTime, centerLunchEndTime);
 			if (diffMins > 0) {
+				LocalTime newCenterLunchEndTime = centerLunchEndTime.minusSeconds(1);
 				List<RegistrationBookingEntity> regBookingEntityList = batchServiceDAO.findAllPreIdsBydateAndBetweenHours(regCenterDetails.getId(), 
-													slotGenCurrentDay, centerLunchStartTime, centerLunchEndTime);
+													slotGenCurrentDay, centerLunchStartTime, newCenterLunchEndTime);
 				LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
 									"Total Number of bookings available between hours(lunch hours): " + regBookingEntityList.size());
 				final AtomicInteger counter = new AtomicInteger();
@@ -543,7 +563,6 @@ public class SlotAvailabilityGenerator {
 					counter.incrementAndGet();
 					cancelAndNotifyHelper.cancelAndNotifyApplicant(bookedSlot, logIdentifier, cancelledTracker, notifierTracker);
 				});
-				LocalTime newCenterLunchEndTime = centerLunchEndTime.minusMinutes(1);
 				int deleted = batchServiceDAO.deleteSlotsBetweenHours(regCenterDetails.getId(), slotGenCurrentDay, 
 										centerLunchStartTime, newCenterLunchEndTime);
 				LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
@@ -656,6 +675,43 @@ public class SlotAvailabilityGenerator {
 											regCenterDetails, slotGenCurrentDay, logIdentifier);
 		LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
 											"Total Number of new bookings slots added between hours: " + totalSlotAdded);
+	}
+
+	/**
+	 * Performs find lunch slot for MOSIP Pre-Registration.
+	 * Lunch slot and fully booked slots are both saved with zero available kiosks, so slots having bookings are ignored.
+	 *
+	 * @param regCenterDetails reg center details used by find lunch slot
+	 * @param slotGenCurrentDay slot gen current day used by find lunch slot
+	 * @param slotsAvailableList slots available list used by find lunch slot
+	 * @return find lunch slot result
+	 */
+	private Optional<AvailibityEntity> findLunchSlot(RegistrationCenterDto regCenterDetails, LocalDate slotGenCurrentDay,
+					List<AvailibityEntity> slotsAvailableList) {
+
+		List<AvailibityEntity> zeroKioskSlots = slotsAvailableList.stream().filter(slot -> slot.getAvailableKiosks() == 0)
+										.collect(Collectors.toList());
+		if (zeroKioskSlots.isEmpty()) {
+			return Optional.empty();
+		}
+
+		Set<LocalTime> bookedSlotTimes = batchServiceDAO.findAllPreIds(regCenterDetails.getId(), slotGenCurrentDay).stream()
+										.map(RegistrationBookingEntity::getSlotFromTime).collect(Collectors.toSet());
+		zeroKioskSlots.removeIf(slot -> bookedSlotTimes.contains(slot.getFromTime()));
+		return zeroKioskSlots.stream().filter(slot -> isConfiguredLunchSlot(regCenterDetails, slot)).findFirst()
+										.or(() -> zeroKioskSlots.stream().findFirst());
+	}
+
+	/**
+	 * Performs is configured lunch slot for MOSIP Pre-Registration.
+	 *
+	 * @param regCenterDetails reg center details used by is configured lunch slot
+	 * @param slot slot used by is configured lunch slot
+	 * @return is configured lunch slot result
+	 */
+	private boolean isConfiguredLunchSlot(RegistrationCenterDto regCenterDetails, AvailibityEntity slot) {
+		return slot.getFromTime().equals(regCenterDetails.getLunchStartTime()) &&
+					slot.getToTime().equals(regCenterDetails.getLunchEndTime());
 	}
 
 	/**
