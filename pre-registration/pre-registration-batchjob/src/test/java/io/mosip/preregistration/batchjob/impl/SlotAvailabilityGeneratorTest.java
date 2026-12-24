@@ -131,13 +131,18 @@ public class SlotAvailabilityGeneratorTest {
 	}
 
 	private void generateSlots(List<AvailibityEntity> existingSlots, LocalTime lunchStart, LocalTime lunchEnd) {
+		generateSlots(existingSlots, lunchStart, lunchEnd, CLOSE);
+	}
+
+	private void generateSlots(List<AvailibityEntity> existingSlots, LocalTime lunchStart, LocalTime lunchEnd,
+			LocalTime centerClose) {
 		RegistrationCenterDto center = new RegistrationCenterDto();
 		center.setId(CENTER_ID);
 		center.setLangCode("eng");
 		center.setNumberOfKiosks(KIOSKS);
 		center.setPerKioskProcessTime(LocalTime.of(0, SLOT_MINUTES));
 		center.setCenterStartTime(OPEN);
-		center.setCenterEndTime(CLOSE);
+		center.setCenterEndTime(centerClose);
 		center.setLunchStartTime(lunchStart);
 		center.setLunchEndTime(lunchEnd);
 		when(restHelper.getRegistrationCenterDetails(any(), any())).thenReturn(List.of(center));
@@ -161,7 +166,7 @@ public class SlotAvailabilityGeneratorTest {
 
 	private void verifyLunchSaved(LocalTime lunchStart, LocalTime lunchEnd) {
 		verify(batchServiceDAO).deleteSlotsBetweenHours(eq(CENTER_ID), any(LocalDate.class), eq(lunchStart),
-				eq(lunchEnd.minusMinutes(1)));
+				eq(lunchEnd.minusSeconds(1)));
 		verify(batchDBHelper).saveAvailability(eq(CENTER_ID), any(), eq(PreRegBatchContants.ZERO_KIOSK),
 				any(LocalDate.class), eq(lunchStart), eq(lunchEnd));
 	}
@@ -241,5 +246,23 @@ public class SlotAvailabilityGeneratorTest {
 
 		verifyNoBookingCancelled();
 		verifyLunchSaved(LUNCH_START, LUNCH_END);
+	}
+
+	@Test
+	public void should_notAddSlotsOutsideCenterHours_when_centerClosesBeforeOldLunch() {
+		LocalTime newLunchStart = LocalTime.of(12, 0);
+
+		generateSlots(slotsWithLunch(LUNCH_START, LUNCH_END), newLunchStart, newLunchStart.plusMinutes(SLOT_MINUTES),
+				LUNCH_START);
+
+		verify(batchDBHelper, never()).saveAvailability(any(), any(), any(), any(), any(),
+				argThat(toTime -> toTime.isAfter(LUNCH_START)));
+	}
+
+	@Test
+	public void should_cancelBooking_when_bookingStartsSecondsBeforeLunchEnd() {
+		generateSlots(slotsWithLunch(LUNCH_START, LUNCH_END), LocalTime.of(10, 30), LATER_SLOT.plusSeconds(30));
+
+		verify(cancelAndNotifyHelper).cancelAndNotifyApplicant(eq(laterBooking), any(), any(), any());
 	}
 }

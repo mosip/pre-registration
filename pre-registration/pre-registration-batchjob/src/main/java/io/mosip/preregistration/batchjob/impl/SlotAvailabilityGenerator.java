@@ -533,7 +533,10 @@ public class SlotAvailabilityGenerator {
 		if (foundLunchSlots && centerLunchStartTime.isBefore(centerLunchEndTime) &&
 					(!centerLunchEndTime.isAfter(lunchSlotStartTime) || !centerLunchStartTime.isBefore(lunchSlotEndTime))) {
 			batchServiceDAO.deleteSlotForStartTimeEndTime(regCenterDetails.getId(), slotGenCurrentDay, lunchSlotStartTime, lunchSlotEndTime);
-			int totalSlotAdded = calculateAndSaveSlot(lunchSlotStartTime, lunchSlotEndTime, regCenterDetails.getPerKioskProcessTime(),
+			// Slots should not be added outside the center hours.
+			LocalTime slotsStartTime = lunchSlotStartTime.isBefore(centerStartTime) ? centerStartTime : lunchSlotStartTime;
+			LocalTime slotsEndTime = lunchSlotEndTime.isAfter(centerEndTime) ? centerEndTime : lunchSlotEndTime;
+			int totalSlotAdded = calculateAndSaveSlot(slotsStartTime, slotsEndTime, regCenterDetails.getPerKioskProcessTime(),
 										regCenterDetails, slotGenCurrentDay, logIdentifier);
 			LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier,
 										"Total Number of new bookings slots added between hours(moved lunch hours): " + totalSlotAdded);
@@ -548,7 +551,7 @@ public class SlotAvailabilityGenerator {
 		if (!foundLunchSlots && lunchSlotStartTime.equals(midnightTime) && lunchSlotStartTime.equals(lunchSlotEndTime)) {
 			long diffMins = MINUTES.between(centerLunchStartTime, centerLunchEndTime);
 			if (diffMins > 0) {
-				LocalTime newCenterLunchEndTime = centerLunchEndTime.minusMinutes(1);
+				LocalTime newCenterLunchEndTime = centerLunchEndTime.minusSeconds(1);
 				List<RegistrationBookingEntity> regBookingEntityList = batchServiceDAO.findAllPreIdsBydateAndBetweenHours(regCenterDetails.getId(), 
 													slotGenCurrentDay, centerLunchStartTime, newCenterLunchEndTime);
 				LOGGER.info(PreRegBatchContants.SESSIONID, PreRegBatchContants.PRE_REG_BATCH, logIdentifier, 
