@@ -1,6 +1,6 @@
 package io.mosip.preregistration.batchjob.impl;
 
-import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -21,15 +21,13 @@ import io.mosip.preregistration.batchjob.code.PreRegBatchContants;
 import io.mosip.preregistration.batchjob.helper.BatchIdentityResolver;
 import io.mosip.preregistration.batchjob.helper.RestHelper;
 import io.mosip.preregistration.batchjob.repository.utils.BatchJpaRepositoryImpl;
-import io.mosip.preregistration.core.code.StatusCodes;
-import io.mosip.preregistration.core.common.entity.ApplicationEntity;
-import io.mosip.preregistration.core.common.entity.DemographicEntity;
 import io.mosip.preregistration.core.common.entity.RegistrationBookingEntity;
 
 /**
  * The job stamps a fixed actor onto ownership columns. It must write that actor's canonical UUID,
  * not the raw configured value, so the rows it touches do not become identity-reconciliation
- * candidates.
+ * candidates. Each record is expired in its own transaction so one failure cannot roll back the
+ * rest.
  */
 @RunWith(JUnit4.class)
 public class ApplicationExpiredStatusUpdaterTest {
@@ -46,7 +44,12 @@ public class ApplicationExpiredStatusUpdaterTest {
 	@Mock
 	private BatchIdentityResolver batchIdentityResolver;
 
+	@Mock
+	private ExpiredStatusTxHelper expiredStatusTxHelper;
+
 	private static final String PRID = "12345678901234";
+
+	private static final String OTHER_PRID = "99999999999999";
 
 	private static final String RAW_ACTOR = "mosip-prereg-client";
 
@@ -68,22 +71,12 @@ public class ApplicationExpiredStatusUpdaterTest {
 	}
 
 	@Test
-	public void writesResolvedActorToApplicationAndDemographic() {
+	public void expiresEachRecordWithResolvedActor() {
 		when(batchServiceDAO.getAllOldDateBooking()).thenReturn(List.of(booking(PRID)));
-
-		ApplicationEntity application = new ApplicationEntity();
-		when(batchServiceDAO.getBookedApplicantEntityDetails(PRID)).thenReturn(application);
-
-		DemographicEntity demographic = new DemographicEntity();
-		demographic.setStatusCode(StatusCodes.BOOKED.getCode());
-		when(batchServiceDAO.getApplicantDemographicDetails(PRID)).thenReturn(demographic);
 
 		applicationExpiredStatusUpdater.updateExpiredStatus();
 
-		assertEquals(RESOLVED_ACTOR, application.getUpdBy());
-		assertEquals(RESOLVED_ACTOR, demographic.getUpdatedBy());
-		assertEquals(StatusCodes.EXPIRED.getCode(), application.getBookingStatusCode());
-		assertEquals(StatusCodes.EXPIRED.getCode(), demographic.getStatusCode());
+		verify(expiredStatusTxHelper).expireOne(PRID, RESOLVED_ACTOR);
 	}
 
 	/**
@@ -93,15 +86,26 @@ public class ApplicationExpiredStatusUpdaterTest {
 	@Test
 	public void resolvesActorOncePerRunNotPerRecord() {
 		when(batchServiceDAO.getAllOldDateBooking())
-				.thenReturn(Arrays.asList(booking(PRID), booking("99999999999999")));
-		when(batchServiceDAO.getBookedApplicantEntityDetails(org.mockito.ArgumentMatchers.anyString()))
-				.thenReturn(new ApplicationEntity());
-		when(batchServiceDAO.getApplicantDemographicDetails(org.mockito.ArgumentMatchers.anyString()))
-				.thenReturn(null);
+				.thenReturn(Arrays.asList(booking(PRID), booking(OTHER_PRID)));
 
 		applicationExpiredStatusUpdater.updateExpiredStatus();
 
 		verify(batchIdentityResolver, times(1)).resolveUserUuid(RAW_ACTOR,
 				PreRegBatchContants.EXPIRED_STATUS_JOB);
+		verify(expiredStatusTxHelper).expireOne(PRID, RESOLVED_ACTOR);
+		verify(expiredStatusTxHelper).expireOne(OTHER_PRID, RESOLVED_ACTOR);
+	}
+
+	@Test
+	public void continuesAfterOneRecordFails() {
+		when(batchServiceDAO.getAllOldDateBooking())
+				.thenReturn(Arrays.asList(booking(PRID), booking(OTHER_PRID)));
+		doThrow(new RuntimeException("row failed")).when(expiredStatusTxHelper).expireOne(PRID,
+				RESOLVED_ACTOR);
+
+		applicationExpiredStatusUpdater.updateExpiredStatus();
+
+		verify(expiredStatusTxHelper).expireOne(PRID, RESOLVED_ACTOR);
+		verify(expiredStatusTxHelper).expireOne(OTHER_PRID, RESOLVED_ACTOR);
 	}
 }

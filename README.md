@@ -39,7 +39,7 @@ Version **1.4.0**. Parent: `org.springframework.boot:spring-boot-starter-parent:
 
 ## Database
 
-PostgreSQL 10.2+. Application tables: [db_scripts/mosip_prereg](db_scripts/mosip_prereg). PRID pool (`kernel.prid` in `mosip_kernel`): [db_scripts/mosip_kernel](db_scripts/mosip_kernel) — that folder is PRID-only; other kernel tables stay in [mosip/commons](https://github.com/mosip/commons). Upgrades: [db_upgrade_scripts](db_upgrade_scripts).
+PostgreSQL 10.2+. Application tables and the PRID pool (`prereg.prid`): [db_scripts/mosip_prereg](db_scripts/mosip_prereg). Other kernel tables stay in [mosip/commons](https://github.com/mosip/commons). Upgrades: [db_upgrade_scripts](db_upgrade_scripts).
 
 ## Local setup
 
