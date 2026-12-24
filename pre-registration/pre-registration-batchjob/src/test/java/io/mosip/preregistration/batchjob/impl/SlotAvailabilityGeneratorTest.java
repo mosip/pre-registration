@@ -3,8 +3,10 @@ package io.mosip.preregistration.batchjob.impl;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -23,12 +25,14 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import io.mosip.preregistration.batchjob.code.PreRegBatchContants;
 import io.mosip.preregistration.batchjob.entity.AvailibityEntity;
 import io.mosip.preregistration.batchjob.helper.CancelAndNotifyHelper;
 import io.mosip.preregistration.batchjob.helper.PreRegBatchDBHelper;
 import io.mosip.preregistration.batchjob.helper.RestHelper;
 import io.mosip.preregistration.batchjob.model.RegistrationCenterDto;
 import io.mosip.preregistration.batchjob.repository.utils.BatchJpaRepositoryImpl;
+import io.mosip.preregistration.core.code.EventId;
 import io.mosip.preregistration.core.common.entity.RegistrationBookingEntity;
 
 /**
@@ -140,6 +144,9 @@ public class SlotAvailabilityGeneratorTest {
 		when(batchServiceDAO.findSlots(any(LocalDate.class), eq(CENTER_ID))).thenReturn(existingSlots);
 
 		slotAvailabilityGenerator.generateRegistrationAvailabilitySlots("partition", List.of("0"));
+
+		verify(restHelper).sendAuditDetails(eq(EventId.PRE_407.toString()), any(), any(), any(), any(), any(), any(),
+				any(), any(), any());
 	}
 
 	private void verifyNoBookingCancelled() {
@@ -152,8 +159,21 @@ public class SlotAvailabilityGeneratorTest {
 		verify(batchDBHelper, never()).saveAvailability(any(), any(), any(), any(), any(), any());
 	}
 
+	private void verifyLunchSaved(LocalTime lunchStart, LocalTime lunchEnd) {
+		verify(batchServiceDAO).deleteSlotsBetweenHours(eq(CENTER_ID), any(LocalDate.class), eq(lunchStart),
+				eq(lunchEnd.minusMinutes(1)));
+		verify(batchDBHelper).saveAvailability(eq(CENTER_ID), any(), eq(PreRegBatchContants.ZERO_KIOSK),
+				any(LocalDate.class), eq(lunchStart), eq(lunchEnd));
+	}
+
+	private void verifyFullSlotBookingsCancelled() {
+		verify(cancelAndNotifyHelper, times(2)).cancelAndNotifyApplicant(
+				argThat(booking -> FULL_SLOT.equals(booking.getSlotFromTime())), any(), any(), any());
+		verify(cancelAndNotifyHelper, never()).cancelAndNotifyApplicant(eq(laterBooking), any(), any(), any());
+	}
+
 	@Test
-	public void fullyBookedSlotBeforeLunchIsNotTreatedAsLunch() {
+	public void should_preserveBookings_when_fullyBookedSlotPrecedesLunch() {
 		generateSlots(slotsWithLunch(LUNCH_START, LUNCH_END), LUNCH_START, LUNCH_END);
 
 		verifyNoBookingCancelled();
@@ -161,48 +181,65 @@ public class SlotAvailabilityGeneratorTest {
 	}
 
 	@Test
-	public void fullyBookedSlotIsNotTreatedAsLunchWhenCenterHasNoLunch() {
+	public void should_preserveBookings_when_centerHasNoLunch() {
 		generateSlots(slots(OPEN, CLOSE), LocalTime.MIDNIGHT, LocalTime.MIDNIGHT);
 
 		verifyNoBookingCancelled();
 		verifySlotsUntouched();
 	}
 
-	/**
-	 * The configured lunch no longer matches the stored entry, so the entry has to be told apart from
-	 * the fully booked slot by its bookings.
-	 */
 	@Test
-	public void movedLunchIsRecalculatedFromStoredLunchEntry() {
+	public void should_recalculateLunch_when_lunchMoves() {
 		LocalTime newLunchStart = LocalTime.of(12, 0);
 
 		generateSlots(slotsWithLunch(LUNCH_START, LUNCH_END), newLunchStart, LUNCH_START);
 
 		verifyNoBookingCancelled();
-		verify(batchServiceDAO).deleteSlotsBetweenHours(eq(CENTER_ID), any(LocalDate.class), eq(newLunchStart),
-				eq(LUNCH_START));
+		verify(batchServiceDAO).deleteSlotForStartTimeEndTime(eq(CENTER_ID), any(LocalDate.class), eq(LUNCH_START),
+				eq(LUNCH_END));
+		verifyLunchSaved(newLunchStart, LUNCH_START);
 	}
 
 	@Test
-	public void bookingInsideMovedLunchIsCancelled() {
-		LocalTime newLunchEnd = LocalTime.of(12, 0);
+	public void should_cancelBooking_when_bookingIsInsideMovedLunch() {
+		generateSlots(slotsWithLunch(LUNCH_START, LUNCH_END), LATER_SLOT, LocalTime.of(12, 0));
 
-		generateSlots(slotsWithLunch(LUNCH_START, LUNCH_END), LATER_SLOT, newLunchEnd);
-
+		verify(cancelAndNotifyHelper).cancelAndNotifyApplicant(any(), any(), any(), any());
 		verify(cancelAndNotifyHelper).cancelAndNotifyApplicant(eq(laterBooking), any(), any(), any());
 	}
 
-	/**
-	 * Lunch is moved onto the fully booked slot. That slot matches the configured lunch, but it still
-	 * has bookings to cancel, so it must not be taken as the stored lunch entry.
-	 */
 	@Test
-	public void lunchMovedOntoFullyBookedSlotCancelsItsBookings() {
-		List<AvailibityEntity> slots = slotsWithLunch(LUNCH_START, LUNCH_START.plusMinutes(SLOT_MINUTES));
+	public void should_cancelOnlyFullSlotBookings_when_lunchMovesOntoFullyBookedSlot() {
+		LocalTime newLunchEnd = FULL_SLOT.plusMinutes(SLOT_MINUTES);
 
-		generateSlots(slots, FULL_SLOT, FULL_SLOT.plusMinutes(SLOT_MINUTES));
+		generateSlots(slotsWithLunch(LUNCH_START, LUNCH_START.plusMinutes(SLOT_MINUTES)), FULL_SLOT, newLunchEnd);
 
-		verify(batchServiceDAO).deleteSlotsBetweenHours(eq(CENTER_ID), any(LocalDate.class), eq(FULL_SLOT),
-				eq(LUNCH_START));
+		verifyFullSlotBookingsCancelled();
+		verifyLunchSaved(FULL_SLOT, newLunchEnd);
+	}
+
+	@Test
+	public void should_cancelOnlyFullSlotBookings_when_lunchIsAddedOnFullyBookedSlot() {
+		LocalTime lunchEnd = FULL_SLOT.plusMinutes(SLOT_MINUTES);
+
+		generateSlots(slots(OPEN, CLOSE), FULL_SLOT, lunchEnd);
+
+		verifyFullSlotBookingsCancelled();
+		verifyLunchSaved(FULL_SLOT, lunchEnd);
+	}
+
+	@Test
+	public void should_preserveBooking_when_bookingStartsAtLunchEnd() {
+		generateSlots(slotsWithLunch(LUNCH_START, LUNCH_END), FULL_SLOT, LATER_SLOT);
+
+		verifyFullSlotBookingsCancelled();
+	}
+
+	@Test
+	public void should_preserveBookings_when_lunchMovesLaterInTheDay() {
+		generateSlots(slotsWithLunch(LocalTime.of(9, 30), FULL_SLOT), LUNCH_START, LUNCH_END);
+
+		verifyNoBookingCancelled();
+		verifyLunchSaved(LUNCH_START, LUNCH_END);
 	}
 }
